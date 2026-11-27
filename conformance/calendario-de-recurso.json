@@ -1,0 +1,77 @@
+{
+ "name": "calendario-de-recurso",
+ "note": "A tiene calendario de lunes a sábado, pero su recurso trabaja de lunes a viernes: se programa en la intersección (como MS Project). 6 d desde el lun 4: lun–vie y lun 11. B no tiene calendario propio y su recurso trabaja de 14:00 a 22:00: 1 d el lun 4 de 14:00 a 22:00.",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "calendars": [
+   {
+    "id": "seis",
+    "workdays": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   {
+    "id": "tarde",
+    "shifts": [
+     "14:00-22:00"
+    ]
+   }
+  ],
+  "resources": [
+   {
+    "id": "r",
+    "name": "Equipo",
+    "calendar": "standard"
+   },
+   {
+    "id": "t",
+    "name": "Turno de tarde",
+    "calendar": "tarde"
+   }
+  ],
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P6D",
+    "calendar": "seis"
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "duration": "P1D"
+   }
+  ],
+  "links": [],
+  "assignments": [
+   {
+    "task": "A",
+    "resource": "r"
+   },
+   {
+    "task": "B",
+    "resource": "t"
+   }
+  ]
+ },
+ "expected": {
+  "A": [
+   "2027-01-04T08:00",
+   "2027-01-11T17:00",
+   0
+  ],
+  "B": [
+   "2027-01-04T14:00",
+   "2027-01-04T22:00",
+   null
+  ]
+ }
+}

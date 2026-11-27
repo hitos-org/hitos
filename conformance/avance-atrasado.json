@@ -1,0 +1,27 @@
+{
+ "name": "avance-atrasado",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04",
+   "statusDate": "2027-01-07"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P5D",
+    "actualStart": "2027-01-04",
+    "percentComplete": 50
+   }
+  ],
+  "links": []
+ },
+ "expected": {
+  "A": [
+   "2027-01-04T08:00",
+   "2027-01-11T12:00",
+   0
+  ]
+ }
+}

@@ -1,0 +1,130 @@
+{
+ "name": "referencia-entrega-a-tiempo",
+ "note": "montaje comparte solo lo publicado (share: published) y publica solo M7 (clave piezas), dentro del resumen S. Calculado solo: F (3 d) va del lun 4 08:00 al mié 6 17:00 y M7 queda en el mié 6 17:00. Desde obra se ven S y M7 (S porque contiene un publicado), no F ni X. M7 entra como fecha fija; montaje#piezas → T2 FS lleva T2 al siguiente instante laborable, jue 7 08:00, y T2 (2 d) termina el vie 8 17:00. T1 (2 d) va del lun 4 al mar 5 17:00 y puede esperar hasta el mié 6 17:00: 1 d = 480 min. S y montaje se resumen solo con M7: mié 6 17:00. El nombre corto local de la referencia es montaje; el id del otro plan es un UUID.",
+ "referenced": {
+  "montaje": {
+   "hitos": "0.2",
+   "project": {
+    "id": "3f2a9c1e-5b7d-4e2a-9c1f-8d6e4b2a7c10",
+    "name": "Montaje",
+    "start": "2027-01-04",
+    "share": "published"
+   },
+   "items": [
+    {
+     "id": "S",
+     "type": "summary",
+     "name": "Fabricación"
+    },
+    {
+     "id": "F",
+     "type": "task",
+     "name": "Fabricar piezas",
+     "duration": "P3D",
+     "parent": "S"
+    },
+    {
+     "id": "M7",
+     "type": "milestone",
+     "name": "Piezas en obra",
+     "parent": "S",
+     "publish": {
+      "key": "piezas",
+      "as": "delivers"
+     }
+    },
+    {
+     "id": "X",
+     "type": "task",
+     "name": "Interno",
+     "duration": "P2D"
+    }
+   ],
+   "links": [
+    {
+     "from": "F",
+     "to": "M7",
+     "type": "FS"
+    }
+   ]
+  }
+ },
+ "input": {
+  "hitos": "0.2",
+  "project": {
+   "id": "obra",
+   "name": "Obra",
+   "start": "2027-01-04"
+  },
+  "references": [
+   {
+    "id": "montaje",
+    "project": "3f2a9c1e-5b7d-4e2a-9c1f-8d6e4b2a7c10",
+    "source": "montaje.hitos"
+   }
+  ],
+  "items": [
+   {
+    "id": "T1",
+    "type": "task",
+    "name": "Preparar",
+    "duration": "P2D"
+   },
+   {
+    "id": "T2",
+    "type": "task",
+    "name": "Montaje mecánico",
+    "duration": "P2D",
+    "publish": {
+     "key": "montaje-mecanico",
+     "as": "needs",
+     "from": "montaje#piezas"
+    }
+   }
+  ],
+  "links": [
+   {
+    "from": "T1",
+    "to": "T2",
+    "type": "FS"
+   },
+   {
+    "from": "montaje#piezas",
+    "to": "T2",
+    "type": "FS"
+   }
+  ]
+ },
+ "expected": {
+  "T1": [
+   "2027-01-04T08:00",
+   "2027-01-05T17:00",
+   480
+  ],
+  "T2": [
+   "2027-01-07T08:00",
+   "2027-01-08T17:00",
+   0
+  ],
+  "montaje:M7": [
+   "2027-01-06T17:00",
+   "2027-01-06T17:00",
+   null
+  ],
+  "montaje:S": [
+   "2027-01-06T17:00",
+   "2027-01-06T17:00",
+   null
+  ],
+  "montaje": [
+   "2027-01-06T17:00",
+   "2027-01-06T17:00",
+   null
+  ]
+ },
+ "check": {
+  "/items/montaje:F": null,
+  "/items/montaje:X": null,
+  "/references/0/items/2/ref/key": "piezas"
+ }
+}

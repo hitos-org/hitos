@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hitos.org/schema/hitos-0.1.schema.json",
+  "title": "Hitos 0.1",
+  "description": "Project plan in the open Hitos format (.hitos). Unknown fields are accepted and preserved.",
+  "type": "object",
+  "required": ["hitos", "project"],
+  "anyOf": [{"required": ["items"]}, {"required": ["subprojects"]}],
+  "properties": {
+    "$schema": {"type": "string", "description": "URL of this schema, so editors can validate and autocomplete"},
+    "hitos": {"type": "string", "description": "Format version"},
+    "project": {
+      "type": "object",
+      "required": ["start"],
+      "properties": {
+        "id": {"type": "string"}, "name": {"type": "string"}, "timezone": {"type": "string"},
+        "start": {"$ref": "#/$defs/instant"}, "calendar": {"type": "string"}, "statusDate": {"$ref": "#/$defs/instant"},
+        "currency": {"type": "string"}, "baseline": {"type": "string", "description": "Active baseline"},
+        "owner": {"type": "string", "description": "Whoever controls the plan (§5.5, 0.2). If it is not you, it opens read-only. An agreement, not a permission"},
+        "share": {"enum": ["published", "full"], "description": "What whoever references this plan sees (§5.5, 0.2): everything (`full`, default) or only the published items (`published`)"},
+        "review": {
+          "type": "object",
+          "description": "Thresholds of the plan review (§6.2); missing values take the default",
+          "properties": {
+            "maxDurationDays": {"type": "number", "minimum": 0, "description": "Duration in working days above which splitting is suggested (20)"},
+            "maxLagDays": {"type": "number", "minimum": 0, "description": "Lag in working days above which it is flagged (10)"},
+            "nearCriticalDays": {"type": "number", "minimum": 0, "description": "Total slack below which a task is near-critical (2)"},
+            "projectSlipDays": {"type": "number", "minimum": 0, "description": "Tolerated slip of the project finish against the baseline (0)"},
+            "milestoneSlipDays": {"type": "number", "minimum": 0, "description": "Tolerated slip of a milestone against the baseline (5)"},
+            "progressTolerance": {"type": "number", "minimum": 0, "description": "Tolerated difference between expected and reported % complete, in points (25)"},
+            "groupAbove": {"type": "integer", "minimum": 0, "description": "More findings of one code than this are grouped into one (10); 0 = never group"},
+            "deadlineClasses": {"type": "array", "items": {"type": "string"}, "description": "Milestone classes that need a deadline ([\"payment\"])"},
+            "ignore": {"type": "array", "items": {"type": "string", "pattern": "^HIT-[A-Z][0-9]{3}$"}, "description": "Codes not to report"}
+          }
+        }
+      }
+    },
+    "calendars": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": {"type": "string"}, "name": {"type": "string"},
+          "base": {"type": "string", "description": "Calendar it inherits week, hours per day and exceptions from"},
+          "workdays": {"type": "array", "items": {"type": "integer", "minimum": 1, "maximum": 7}},
+          "shifts": {"$ref": "#/$defs/shifts"},
+          "week": {"type": "object", "patternProperties": {"^[1-7]$": {"$ref": "#/$defs/shifts"}}, "additionalProperties": false},
+          "hoursPerDay": {"type": "number", "exclusiveMinimum": 0, "maximum": 24},
+          "holidays": {"type": "array", "items": {"$ref": "#/$defs/instant"}},
+          "exceptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {"type": "string"}, "date": {"type": "string"}, "from": {"$ref": "#/$defs/instant"}, "to": {"$ref": "#/$defs/instant"},
+                "every": {"const": "year"}, "shifts": {"$ref": "#/$defs/shifts"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "items": {"type": "array", "items": {"$ref": "#/$defs/item"}},
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to"],
+        "properties": {
+          "from": {"type": "string"}, "to": {"type": "string"},
+          "type": {"enum": ["FS", "SS", "FF", "SF"]},
+          "lag": {"type": "string", "pattern": "^(-?P(\\d+D)?(T(\\d+H)?(\\d+M)?)?|-?\\d+%)$"},
+          "lagCalendar": {"type": "string"},
+          "strength": {"enum": ["hard", "preferred", "info"]},
+          "reason": {"type": "string"}
+        }
+      }
+    },
+    "triggers": {"type": "array", "items": {"type": "object", "required": ["id"]}},
+    "views": {"type": "array"},
+    "baselines": {"type": "array"},
+    "resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": {"type": "string"}, "name": {"type": "string"},
+          "type": {"enum": ["work", "material", "cost"]}, "kind": {"enum": ["internal", "external"]},
+          "calendar": {"type": "string"}, "maxUnits": {"$ref": "#/$defs/units"},
+          "accrue": {"enum": ["start", "prorated", "end"], "description": "When the resource's cost counts in time (default prorated)."},
+          "rates": {
+            "type": "array",
+            "items": {"type": "object", "properties": {"from": {"$ref": "#/$defs/instant"}, "hour": {"type": "number", "minimum": 0},
+              "overtime": {"type": "number", "minimum": 0}, "perUse": {"type": "number", "minimum": 0}, "perUnit": {"type": "number", "minimum": 0}}}
+          },
+          "availability": {
+            "type": "array",
+            "items": {"type": "object", "properties": {"from": {"$ref": "#/$defs/instant"}, "to": {"$ref": "#/$defs/instant"}, "units": {"$ref": "#/$defs/units"}}}
+          }
+        }
+      }
+    },
+    "assignments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["task", "resource"],
+        "properties": {
+          "task": {"type": "string"}, "resource": {"type": "string"}, "units": {"$ref": "#/$defs/units"},
+          "quantity": {"type": "number", "minimum": 0}, "amount": {"type": "number", "minimum": 0},
+          "overtimeWork": {"type": "number", "minimum": 0, "description": "Hours of the work paid at the overtime rate."},
+          "actualWork": {"type": "number", "minimum": 0, "description": "Hours actually worked by this resource on this task."}
+        }
+      }
+    },
+    "references": {
+      "description": "Other plans shown inside this one, read-only (§5.5, 0.2). Links to them use reference#key",
+      "type": "array",
+      "items": {"type": "object", "required": ["id", "project"], "properties": {
+        "id": {"type": "string", "pattern": "^[^:#/~]+$", "description": "Short local name: the id in id#key"},
+        "project": {"type": "string", "description": "project.id of the referenced plan, which identifies it"},
+        "source": {"type": "string", "description": "Relative path to its file"},
+        "refresh": {"enum": ["auto", "manual"]},
+        "edit": {"type": "boolean", "description": "Master mode: edit its items and save them to its file"},
+        "cache": {"type": "object", "description": "What was seen on the last read; written by the implementation", "properties": {"readAt": {"type": "string", "description": "UTC instant (ISO 8601) of the read"}, "name": {"type": "string"}, "items": {"type": "array"}}}}}
+    },
+    "subprojects": {
+      "description": "Program only: the projects it combines, each in its own file",
+      "type": "array",
+      "items": {"type": "object", "required": ["id", "source"], "properties": {"id": {"type": "string"}, "source": {"type": "string"}}}
+    },
+    "extensions": {"type": "object"},
+    "computed": {"type": "object"}
+  },
+  "$defs": {
+    "instant": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2})?$"},
+    "shifts": {"type": "array", "items": {"type": "string", "pattern": "^\\d{2}:\\d{2}-\\d{2}:\\d{2}$"}},
+    "units": {"oneOf": [{"type": "number", "minimum": 0}, {"type": "string", "pattern": "^\\d+(\\.\\d+)?\\s*%$"}]},
+    "item": {
+      "type": "object",
+      "required": ["id", "type"],
+      "properties": {
+        "id": {"type": "string"}, "name": {"type": "string"},
+        "type": {"enum": ["task", "milestone", "summary"]},
+        "parent": {"type": "string"}, "calendar": {"type": "string"},
+        "duration": {"type": "string"},
+        "constraint": {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": {"enum": ["ASAP", "ALAP", "SNET", "FNET", "SNLT", "FNLT", "MSO", "MFO"]},
+            "date": {"$ref": "#/$defs/instant"}
+          }
+        },
+        "deadline": {"$ref": "#/$defs/instant"},
+        "actualStart": {"$ref": "#/$defs/instant"},
+        "actualFinish": {"$ref": "#/$defs/instant"},
+        "percentComplete": {"type": "integer", "minimum": 0, "maximum": 100},
+        "fixedCost": {"type": "number", "minimum": 0},
+        "fixedCostAccrual": {"enum": ["start", "prorated", "end"], "description": "When the fixed cost counts in time (default prorated)."},
+        "actualCost": {"type": "number", "minimum": 0, "description": "Declared actual cost; the item's cost is this plus the remaining cost of the work still to do (§7.9)."},
+        "levelingDelay": {"type": "string", "description": "Resource leveling delay, in elapsed time: D is 24 hours, as in MS Project (§7.13)"},
+        "class": {"type": "string"},
+        "color": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Bar color (presentation only)"},
+        "responsible": {"type": "string", "description": "ID of the resource that answers for the item; on a summary, also for the items it contains that have none (§7.14)"},
+        "blocked": {"type": ["boolean", "string"], "description": "The item cannot progress for a reason the plan does not show; a string is the reason. It never moves dates (§7.14)"},
+        "publish": {"type": "object", "description": "Interface milestone that other plans can see and link to as reference#key (§5.5, 0.2)", "required": ["key", "as"],
+          "properties": {"key": {"type": "string", "pattern": "^[^:#/~]+$", "description": "Stable public name"},
+            "as": {"enum": ["delivers", "needs"], "description": "delivers: other plans may depend on this; needs: this depends on something outside"},
+            "from": {"type": "string", "description": "With needs: the reference#key it depends on"}}}
+      },
+      "if": {"properties": {"type": {"const": "task"}}},
+      "then": {"required": ["duration"]}
+    }
+  }
+}

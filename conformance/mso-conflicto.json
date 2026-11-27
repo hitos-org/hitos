@@ -1,0 +1,47 @@
+{
+ "name": "mso-conflicto",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P5D"
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "duration": "P1D",
+    "constraint": {
+     "type": "MSO",
+     "date": "2027-01-05"
+    }
+   }
+  ],
+  "links": [
+   {
+    "from": "A",
+    "to": "B",
+    "type": "FS"
+   }
+  ]
+ },
+ "expected": {
+  "A": [
+   "2027-01-04T08:00",
+   "2027-01-08T17:00",
+   -1920
+  ],
+  "B": [
+   "2027-01-05T08:00",
+   "2027-01-05T17:00",
+   null
+  ]
+ },
+ "codes": [
+  "HIT-C010"
+ ]
+}

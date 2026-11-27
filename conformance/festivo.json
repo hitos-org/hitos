@@ -1,0 +1,33 @@
+{
+ "name": "festivo",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04",
+   "calendar": "bay"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P3D"
+   }
+  ],
+  "links": [],
+  "calendars": [
+   {
+    "id": "bay",
+    "holidays": [
+     "2027-01-06"
+    ]
+   }
+  ]
+ },
+ "expected": {
+  "A": [
+   "2027-01-04T08:00",
+   "2027-01-07T17:00",
+   0
+  ]
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "name": "sobreasignacion",
+ "note": "Ana al 100 % en C y D, que van en paralelo el lun 4: 200 % de una persona.",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "resources": [
+   {
+    "id": "ana",
+    "name": "Ana"
+   }
+  ],
+  "items": [
+   {
+    "id": "C",
+    "type": "task",
+    "duration": "P1D"
+   },
+   {
+    "id": "D",
+    "type": "task",
+    "duration": "P1D"
+   }
+  ],
+  "links": [],
+  "assignments": [
+   {
+    "task": "C",
+    "resource": "ana"
+   },
+   {
+    "task": "D",
+    "resource": "ana"
+   }
+  ]
+ },
+ "expected": {
+  "C": [
+   "2027-01-04T08:00",
+   "2027-01-04T17:00",
+   0
+  ]
+ },
+ "codes": [
+  "HIT-Q040"
+ ]
+}

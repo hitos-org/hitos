@@ -1,0 +1,57 @@
+// Copyright (c) 2026 Henry Rasenack <info@hitos.org>
+// SPDX-License-Identifier: BUSL-1.1
+// Part of Hitos. Free to use, also in businesses; selling it or products built on it
+// requires a commercial license. Keep this notice. See LICENSE and NOTICE.
+//! Copy for sharing (`share.rs`). The `share.n.*` keys are «singular|plural» with `{n}`.
+
+use crate::i18n::E;
+
+pub const T: &[E] = &[
+    E("share.cat.costos", "Costs, rates and currency", "Costos, tarifas y moneda", "Kosten, Kostensätze und Währung"),
+    E("share.cat.emails", "Email addresses", "Correos electrónicos", "E-Mail-Adressen"),
+    E("share.cat.empresa", "Resource company and group", "Empresa y grupo de los recursos", "Firma und Gruppe der Ressourcen"),
+    E("share.cat.notas", "Notes and free text", "Notas y textos libres", "Notizen und Freitexte"),
+    E("share.cat.triggers", "Triggers and automations", "Triggers y automatizaciones", "Trigger und Automatisierungen"),
+    E("share.cat.extensiones", "Extensions (such as MS Project data)", "Extensiones (como los datos de MS Project)", "Erweiterungen (z. B. MS-Project-Daten)"),
+    E("share.cat.lineas-base", "Baselines", "Líneas base", "Basispläne"),
+    E("share.cat.avance", "Actual progress and status date", "Avance real y fecha de estado", "Aktueller Fortschritt und Statusdatum"),
+    E("share.cat.recursos", "Resource names (anonymised)", "Nombres de recursos (se anonimizan)", "Ressourcennamen (werden anonymisiert)"),
+    E("share.category_list", "costs, emails, company, notes, triggers, extensions, baselines, progress, resources", "costos, emails, empresa, notas, triggers, extensiones, lineas-base, avance, recursos", "kosten, emails, firma, notizen, trigger, erweiterungen, basisplaene, fortschritt, ressourcen"),
+    E("share.unknown_category", "Unknown category: {name}. Valid: {valid}", "Categoría desconocida: {name}. Válidas: {valid}", "Unbekannte Kategorie: {name}. Gültig: {valid}"),
+    E("share.n.rates", "{n} rate|{n} rates", "{n} tarifa|{n} tarifas", "{n} Kostensatz|{n} Kostensätze"),
+    E("share.n.fixed_costs", "{n} fixed cost|{n} fixed costs", "{n} costo fijo|{n} costos fijos", "{n} feste Kosten|{n} feste Kosten"),
+    E("share.n.actual_costs", "{n} actual cost|{n} actual costs", "{n} costo real|{n} costos reales", "{n} aktuelle Kosten|{n} aktuelle Kosten"),
+    E("share.n.amounts", "{n} assignment amount|{n} assignment amounts", "{n} importe de asignación|{n} importes de asignación", "{n} Zuordnungsbetrag|{n} Zuordnungsbeträge"),
+    E("share.n.baseline_costs", "{n} baseline cost|{n} baseline costs", "{n} costo de línea base|{n} costos de línea base", "{n} geplante Kosten|{n} geplante Kosten"),
+    E("share.n.currency", "the currency", "la moneda", "die Währung"),
+    E("share.n.emails", "{n} email|{n} emails", "{n} correo|{n} correos", "{n} E-Mail-Adresse|{n} E-Mail-Adressen"),
+    E("share.n.company", "{n} company or group field|{n} company or group fields", "{n} dato de empresa o grupo|{n} datos de empresa o grupo", "{n} Firmen- oder Gruppenangabe|{n} Firmen- oder Gruppenangaben"),
+    E("share.n.notes", "{n} note|{n} notes", "{n} nota|{n} notas", "{n} Notiz|{n} Notizen"),
+    E("share.n.blocked_reasons", "{n} reason for a blocked task|{n} reasons for blocked tasks", "{n} motivo de tarea bloqueada|{n} motivos de tareas bloqueadas", "{n} Grund für einen blockierten Vorgang|{n} Gründe für blockierte Vorgänge"),
+    E("share.n.link_reasons", "{n} link reason|{n} link reasons", "{n} motivo de relación|{n} motivos de relación", "{n} Beziehungsbegründung|{n} Beziehungsbegründungen"),
+    E("share.n.triggers", "{n} trigger|{n} triggers", "{n} trigger|{n} triggers", "{n} Trigger|{n} Trigger"),
+    E("share.n.extensions", "{n} extension block|{n} extension blocks", "{n} bloque de extensiones|{n} bloques de extensiones", "{n} Erweiterungsblock|{n} Erweiterungsblöcke"),
+    E("share.n.baselines", "{n} baseline|{n} baselines", "{n} línea base|{n} líneas base", "{n} Basisplan|{n} Basispläne"),
+    E("share.n.progress_items", "{n} item with progress|{n} items with progress", "{n} elemento con avance|{n} elementos con avance", "{n} Vorgang mit Fortschritt|{n} Vorgänge mit Fortschritt"),
+    E("share.n.status_date", "the status date", "la fecha de estado", "das Statusdatum"),
+    E("share.n.anonymized", "{n} resource anonymised|{n} resources anonymised", "{n} recurso anonimizado|{n} recursos anonimizados", "{n} Ressource anonymisiert|{n} Ressourcen anonymisiert"),
+    E("share.n.tasks", "{n} task|{n} tasks", "{n} tarea|{n} tareas", "{n} Vorgang|{n} Vorgänge"),
+    E("share.n.milestones", "{n} milestone|{n} milestones", "{n} hito|{n} hitos", "{n} Meilenstein|{n} Meilensteine"),
+    E("share.n.summaries", "{n} summary|{n} summaries", "{n} resumen|{n} resúmenes", "{n} Sammelvorgang|{n} Sammelvorgänge"),
+    E("share.n.links", "{n} link|{n} links", "{n} relación|{n} relaciones", "{n} Beziehung|{n} Beziehungen"),
+    E("share.n.calendars", "{n} calendar|{n} calendars", "{n} calendario|{n} calendarios", "{n} Kalender|{n} Kalender"),
+    E("share.n.resources_anonymized", "{n} resource, anonymised|{n} resources, anonymised", "{n} recurso anonimizado|{n} recursos anonimizados", "{n} Ressource, anonymisiert|{n} Ressourcen, anonymisiert"),
+    E("share.n.resources_named", "{n} resource with its name|{n} resources with their names", "{n} recurso con su nombre|{n} recursos con su nombre", "{n} Ressource mit Namen|{n} Ressourcen mit Namen"),
+    E("share.n.items_change", "{n} item changes date|{n} items change date", "{n} elemento cambia|{n} elementos cambian", "{n} Vorgang ändert seinen Termin|{n} Vorgänge ändern ihren Termin"),
+    E("share.n.texts_left", "1 text remains|{n} texts remain", "queda 1 texto|quedan {n} textos", "1 Text bleibt|{n} Texte bleiben"),
+    E("share.visible", "Still visible: {parts}; names, durations, calculated dates and critical path.", "Queda visible: {parts}; nombres, duraciones, fechas calculadas y ruta crítica.", "Weiterhin sichtbar: {parts}; Namen, Dauern, berechnete Termine und kritischer Pfad."),
+    E("share.removed", "Removed. {label}: {parts}.", "Quitado. {label}: {parts}.", "Entfernt. {label}: {parts}."),
+    E("share.nothing_to_remove", "No data to remove: {list}.", "Sin datos que quitar: {list}.", "Keine Daten zu entfernen: {list}."),
+    E("share.kept", "Kept. {label}: {found}.", "Se conserva. {label}: {found}.", "Bleibt erhalten. {label}: {found}."),
+    E("share.progress_moved", "Without progress, {moved}: the copy shows the plan as if nothing had started.", "Sin el avance, {moved} de fecha: la copia muestra el plan como si nada hubiera empezado.", "Ohne Fortschritt: {moved}; die Kopie zeigt den Plan, als hätte nichts begonnen."),
+    E("share.emails_left", "Warning: {what} that look like email addresses in other fields (kept names, triggers or extensions).", "Aviso: {what} con forma de correo en otros campos (nombres, triggers o extensiones conservados).", "Hinweis: {what} wie E-Mail-Adressen in anderen Feldern (erhaltene Namen, Trigger oder Erweiterungen)."),
+    E("share.warn_extensions", "Warning: the kept MS Project extensions may include the real resource names.", "Aviso: las extensiones conservadas de MS Project pueden incluir los nombres reales de los recursos.", "Hinweis: die erhaltenen MS-Project-Erweiterungen können die echten Ressourcennamen enthalten."),
+    E("share.warn_triggers", "Warning: the kept triggers may name resources by their original id.", "Aviso: los triggers conservados pueden nombrar recursos por su id original.", "Hinweis: die erhaltenen Trigger können Ressourcen mit ihrer ursprünglichen ID nennen."),
+    E("share.resource_n", "Resource {n}", "Recurso {n}", "Ressource {n}"),
+    E("share.resource_calendar_n", "Resource Calendar {n}", "Calendario de Recurso {n}", "Ressourcenkalender {n}"),
+];

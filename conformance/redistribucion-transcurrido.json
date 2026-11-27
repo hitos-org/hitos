@@ -1,0 +1,46 @@
+{
+ "name": "redistribucion-transcurrido",
+ "note": "Calendario estándar (08-12 y 13-17, lunes a viernes). El retraso de redistribución es tiempo transcurrido, como en MS Project. P: lun 4 08:00 a mié 6 17:00. Q (FS tras P, retraso 3 d): P le permite el jue 7 08:00; + 72 h = dom 10 08:00, que se lleva al lun 11 08:00; termina el lun 11 17:00, fin del proyecto (en tiempo laborable serían 3 días hábiles: mar 12). Holguras: Q 0; P 480: si P acaba el jue 7 17:00, Q puede empezar el vie 8 08:00 + 72 h = lun 11 08:00 y no se mueve; P cuenta 480 de mié 17:00 a jue 17:00.",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "items": [
+   {
+    "id": "P",
+    "type": "task",
+    "duration": "P3D"
+   },
+   {
+    "id": "Q",
+    "type": "task",
+    "duration": "P1D",
+    "levelingDelay": "P3D"
+   }
+  ],
+  "links": [
+   {
+    "from": "P",
+    "to": "Q",
+    "type": "FS"
+   }
+  ]
+ },
+ "expected": {
+  "P": [
+   "2027-01-04T08:00",
+   "2027-01-06T17:00",
+   480
+  ],
+  "Q": [
+   "2027-01-11T08:00",
+   "2027-01-11T17:00",
+   0
+  ]
+ },
+ "check": {
+  "/items/Q/driver/kind": "leveling",
+  "/finish": "2027-01-11T17:00"
+ }
+}

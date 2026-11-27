@@ -1,0 +1,115 @@
+{
+ "name": "eventos-fecha-estado",
+ "note": "Antes: A lun 4–mar 5, B mié 6–jue 7. Después: estado jue 7 y A al 50 % (1 d hecho el lun 4). Lo pendiente de A no empieza antes del jue 7: termina jue 7 (+2 d). B pasa a vie 8–lun 11 (+2 d), supera su fecha límite (fin del jue 7) en 2 d y debía empezar el mié 6. La fecha de estado aparece (antes no había): hitos.project.status_date_changed sin deltaDays.",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "id": "p",
+   "start": "2027-01-04"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P2D"
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "duration": "P2D",
+    "deadline": "2027-01-07"
+   }
+  ],
+  "links": [
+   {
+    "from": "A",
+    "to": "B",
+    "type": "FS"
+   }
+  ]
+ },
+ "after": {
+  "hitos": "0.1",
+  "project": {
+   "id": "p",
+   "start": "2027-01-04",
+   "statusDate": "2027-01-07"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P2D",
+    "actualStart": "2027-01-04",
+    "percentComplete": 50
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "duration": "P2D",
+    "deadline": "2027-01-07"
+   }
+  ],
+  "links": [
+   {
+    "from": "A",
+    "to": "B",
+    "type": "FS"
+   }
+  ]
+ },
+ "expected": {
+  "A": [
+   "2027-01-04T08:00",
+   "2027-01-05T17:00",
+   0
+  ],
+  "B": [
+   "2027-01-06T08:00",
+   "2027-01-07T17:00",
+   0
+  ]
+ },
+ "events": [
+  [
+   "hitos.project.finish_changed",
+   null,
+   2.0
+  ],
+  [
+   "hitos.project.status_date_changed",
+   null,
+   null
+  ],
+  [
+   "hitos.item.finish_changed",
+   "A",
+   2.0
+  ],
+  [
+   "hitos.item.started",
+   "A",
+   null
+  ],
+  [
+   "hitos.item.start_changed",
+   "B",
+   2.0
+  ],
+  [
+   "hitos.item.finish_changed",
+   "B",
+   2.0
+  ],
+  [
+   "hitos.item.deadline_at_risk",
+   "B",
+   2.0
+  ],
+  [
+   "hitos.item.start_overdue",
+   "B",
+   null
+  ]
+ ]
+}

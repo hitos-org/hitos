@@ -1,0 +1,18 @@
+[package]
+name = "hitos-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+readme = "../../README.md"
+description = "WebAssembly build of the Hitos engine (JSON in, JSON out). Distributed as the npm package `hitos`."
+keywords = ["project-management", "scheduling", "wasm"]
+categories = ["wasm", "date-and-time"]
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+hitos-core.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,89 @@
+{
+ "name": "referencia-no-disponible",
+ "note": "No se pudo leer el archivo de montaje: se usa la caché del 03/01 con HIT-M001. E1 (lun 11 08:00 → mar 12 17:00) entra con esas fechas fijas; montaje#estructura → T1 FS lleva T1 (1 d) al mié 13 08:00 → 17:00. F1 y montaje se resumen con E1.",
+ "referenced": {
+  "montaje": null
+ },
+ "input": {
+  "hitos": "0.2",
+  "project": {
+   "id": "obra",
+   "start": "2027-01-04"
+  },
+  "references": [
+   {
+    "id": "montaje",
+    "project": "montaje",
+    "source": "montaje.hitos",
+    "cache": {
+     "readAt": "2027-01-03T10:00",
+     "name": "Montaje",
+     "items": [
+      {
+       "id": "F1",
+       "type": "summary",
+       "name": "Fase 1",
+       "start": "2027-01-11T08:00",
+       "finish": "2027-01-12T17:00"
+      },
+      {
+       "id": "E1",
+       "type": "task",
+       "name": "Estructura",
+       "parent": "F1",
+       "start": "2027-01-11T08:00",
+       "finish": "2027-01-12T17:00",
+       "publish": {
+        "key": "estructura",
+        "as": "delivers"
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "items": [
+   {
+    "id": "T1",
+    "type": "task",
+    "duration": "P1D"
+   }
+  ],
+  "links": [
+   {
+    "from": "montaje#estructura",
+    "to": "T1",
+    "type": "FS"
+   }
+  ]
+ },
+ "expected": {
+  "T1": [
+   "2027-01-13T08:00",
+   "2027-01-13T17:00",
+   0
+  ],
+  "montaje:E1": [
+   "2027-01-11T08:00",
+   "2027-01-12T17:00",
+   null
+  ],
+  "montaje:F1": [
+   "2027-01-11T08:00",
+   "2027-01-12T17:00",
+   null
+  ],
+  "montaje": [
+   "2027-01-11T08:00",
+   "2027-01-12T17:00",
+   null
+  ]
+ },
+ "check": {
+  "/references/0/stale": true,
+  "/references/0/readAt": "2027-01-03T10:00"
+ },
+ "codes": [
+  "HIT-M001"
+ ]
+}

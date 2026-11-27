@@ -1,0 +1,80 @@
+{
+ "name": "spec-ejemplo",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P5D"
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "duration": "P3D"
+   },
+   {
+    "id": "C",
+    "type": "task",
+    "duration": "P4D"
+   },
+   {
+    "id": "D",
+    "type": "milestone"
+   }
+  ],
+  "links": [
+   {
+    "from": "A",
+    "to": "B",
+    "type": "FS"
+   },
+   {
+    "from": "A",
+    "to": "C",
+    "type": "FS",
+    "lag": "P2D"
+   },
+   {
+    "from": "B",
+    "to": "D",
+    "type": "FS"
+   },
+   {
+    "from": "C",
+    "to": "D",
+    "type": "FS"
+   }
+  ]
+ },
+ "expected": {
+  "A": [
+   "2027-01-04T08:00",
+   "2027-01-08T17:00",
+   0
+  ],
+  "B": [
+   "2027-01-11T08:00",
+   "2027-01-13T17:00",
+   1440
+  ],
+  "C": [
+   "2027-01-13T08:00",
+   "2027-01-18T17:00",
+   0
+  ],
+  "D": [
+   "2027-01-18T17:00",
+   "2027-01-18T17:00",
+   0
+  ]
+ },
+ "critical": [
+  "A",
+  "C",
+  "D"
+ ]
+}

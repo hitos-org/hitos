@@ -1,0 +1,140 @@
+{
+ "name": "referencia-clave-rota",
+ "note": "montaje comparte solo lo publicado (share: published) y dejó de publicar piezas (y ahora F dura 9 d). El vínculo no se borra: queda roto (HIT-M024) y sigue con la última fecha conocida de la caché, M7 mié 6 17:00, así que T2 no se mueve (jue 7 08:00 → vie 8 17:00). Montaje ya no publica nada: se muestra como una sola barra con el inicio y el fin de todo su plan (F, 9 d, lun 4 08:00 → jue 14 17:00; X, 2 d, termina antes), y M7 entra suelto, marcado como roto.",
+ "referenced": {
+  "montaje": {
+   "hitos": "0.2",
+   "project": {
+    "id": "montaje",
+    "name": "Montaje",
+    "start": "2027-01-04",
+    "share": "published"
+   },
+   "items": [
+    {
+     "id": "S",
+     "type": "summary",
+     "name": "Fabricación"
+    },
+    {
+     "id": "F",
+     "type": "task",
+     "name": "Fabricar piezas",
+     "duration": "P9D",
+     "parent": "S"
+    },
+    {
+     "id": "M7",
+     "type": "milestone",
+     "name": "Piezas en obra",
+     "parent": "S"
+    },
+    {
+     "id": "X",
+     "type": "task",
+     "name": "Interno",
+     "duration": "P2D"
+    }
+   ],
+   "links": [
+    {
+     "from": "F",
+     "to": "M7",
+     "type": "FS"
+    }
+   ]
+  }
+ },
+ "input": {
+  "hitos": "0.2",
+  "project": {
+   "id": "obra",
+   "name": "Obra",
+   "start": "2027-01-04"
+  },
+  "references": [
+   {
+    "id": "montaje",
+    "project": "montaje",
+    "source": "montaje.hitos",
+    "cache": {
+     "readAt": "2027-01-02T09:00",
+     "name": "Montaje",
+     "items": [
+      {
+       "id": "S",
+       "type": "summary",
+       "name": "Fabricación",
+       "start": "2027-01-06T17:00",
+       "finish": "2027-01-06T17:00"
+      },
+      {
+       "id": "M7",
+       "type": "milestone",
+       "name": "Piezas en obra",
+       "parent": "S",
+       "start": "2027-01-06T17:00",
+       "finish": "2027-01-06T17:00",
+       "publish": {
+        "key": "piezas",
+        "as": "delivers"
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "items": [
+   {
+    "id": "T1",
+    "type": "task",
+    "name": "Preparar",
+    "duration": "P2D"
+   },
+   {
+    "id": "T2",
+    "type": "task",
+    "name": "Montaje mecánico",
+    "duration": "P2D",
+    "publish": {
+     "key": "montaje-mecanico",
+     "as": "needs",
+     "from": "montaje#piezas"
+    }
+   }
+  ],
+  "links": [
+   {
+    "from": "T1",
+    "to": "T2",
+    "type": "FS"
+   },
+   {
+    "from": "montaje#piezas",
+    "to": "T2",
+    "type": "FS"
+   }
+  ]
+ },
+ "expected": {
+  "T2": [
+   "2027-01-07T08:00",
+   "2027-01-08T17:00",
+   0
+  ],
+  "montaje:M7": [
+   "2027-01-06T17:00",
+   "2027-01-06T17:00",
+   null
+  ],
+  "montaje": [
+   "2027-01-04T08:00",
+   "2027-01-14T17:00",
+   null
+  ]
+ },
+ "check": {},
+ "codes": [
+  "HIT-M024"
+ ]
+}

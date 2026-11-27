@@ -1,0 +1,19 @@
+{
+ "name": "ciclo-con-sucesora",
+ "note": "B y C forman un ciclo y A va después de C. A tiene el ID menor: el recorrido del ciclo no puede empezar por ella ni caerse; informa B → C → B.",
+ "input": {
+  "hitos": "0.1",
+  "project": {"start": "2027-01-04"},
+  "items": [
+   {"id": "A", "type": "task", "duration": "P1D"},
+   {"id": "B", "type": "task", "duration": "P1D"},
+   {"id": "C", "type": "task", "duration": "P1D"}
+  ],
+  "links": [
+   {"from": "B", "to": "C"},
+   {"from": "C", "to": "B"},
+   {"from": "C", "to": "A"}
+  ]
+ },
+ "fails": "HIT-G001"
+}

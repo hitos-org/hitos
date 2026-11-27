@@ -1,0 +1,41 @@
+{
+ "name": "jornada-propia",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-09",
+   "calendar": "c"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P1D"
+   }
+  ],
+  "links": [],
+  "calendars": [
+   {
+    "id": "c",
+    "shifts": [
+     "06:00-14:00"
+    ],
+    "workdays": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   }
+  ]
+ },
+ "expected": {
+  "A": [
+   "2027-01-09T06:00",
+   "2027-01-09T14:00",
+   0
+  ]
+ }
+}

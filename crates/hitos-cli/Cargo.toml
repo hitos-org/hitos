@@ -1,0 +1,25 @@
+[package]
+name = "hitos-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+readme = "../../README.md"
+description = "Command-line tool for Hitos project plans (.hitos): schedule, edit, import MS Project XML, export HTML, run triggers."
+keywords = ["project-management", "scheduling", "gantt", "ms-project", "cli"]
+categories = ["command-line-utilities", "date-and-time"]
+
+[[bin]]
+name = "hitos"
+path = "src/main.rs"
+
+[[bin]]
+name = "hitosw"
+path = "src/hitosw.rs"
+
+[dependencies]
+hitos-core.workspace = true
+hitos-runtime.workspace = true
+serde_json.workspace = true
+calamine = "0.38"
+rusqlite = { version = "0.41", features = ["bundled"] }

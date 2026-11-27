@@ -1,0 +1,108 @@
+{
+ "name": "referencia-tarea-interna",
+ "note": "Vínculos a tareas no publicadas, en los dos sentidos (aviso HIT-M027 en cada uno). montaje lo comparte todo: F (3 d) lun 4 08:00 → mié 6 17:00; X (2 d) lun 4 08:00 → mar 5 17:00. montaje:F → T2 FS: T2 (2 d) va del jue 7 08:00 al vie 8 17:00, holgura 0. T1 → montaje:X FS: X no se mueve; T1 (2 d) termina el mar 5 17:00 y X empezó el lun 4 08:00, así que llega lun 4 + mar 5 = 2 d tarde (HIT-M023); su fin tardío es el vie 1 17:00 (antes del inicio de X) y su holgura −960.",
+ "referenced": {
+  "montaje": {
+   "hitos": "0.2",
+   "project": {
+    "id": "montaje",
+    "name": "Montaje",
+    "start": "2027-01-04"
+   },
+   "items": [
+    {
+     "id": "F",
+     "type": "task",
+     "name": "Fabricar",
+     "duration": "P3D"
+    },
+    {
+     "id": "X",
+     "type": "task",
+     "name": "Preparar zona",
+     "duration": "P2D"
+    },
+    {
+     "id": "M7",
+     "type": "milestone",
+     "name": "Piezas en obra",
+     "publish": {
+      "key": "piezas",
+      "as": "delivers"
+     }
+    }
+   ],
+   "links": [
+    {
+     "from": "F",
+     "to": "M7",
+     "type": "FS"
+    }
+   ]
+  }
+ },
+ "input": {
+  "hitos": "0.2",
+  "project": {
+   "id": "obra",
+   "start": "2027-01-04"
+  },
+  "references": [
+   {
+    "id": "montaje",
+    "project": "montaje",
+    "source": "montaje.hitos"
+   }
+  ],
+  "items": [
+   {
+    "id": "T1",
+    "type": "task",
+    "duration": "P2D"
+   },
+   {
+    "id": "T2",
+    "type": "task",
+    "duration": "P2D"
+   }
+  ],
+  "links": [
+   {
+    "from": "montaje:F",
+    "to": "T2",
+    "type": "FS"
+   },
+   {
+    "from": "T1",
+    "to": "montaje:X",
+    "type": "FS"
+   }
+  ]
+ },
+ "expected": {
+  "T1": [
+   "2027-01-04T08:00",
+   "2027-01-05T17:00",
+   -960
+  ],
+  "T2": [
+   "2027-01-07T08:00",
+   "2027-01-08T17:00",
+   0
+  ],
+  "montaje:F": [
+   "2027-01-04T08:00",
+   "2027-01-06T17:00",
+   null
+  ],
+  "montaje:X": [
+   "2027-01-04T08:00",
+   "2027-01-05T17:00",
+   null
+  ]
+ },
+ "codes": [
+  "HIT-M027",
+  "HIT-M023"
+ ]
+}

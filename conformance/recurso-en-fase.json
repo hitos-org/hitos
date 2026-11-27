@@ -1,0 +1,108 @@
+{
+ "name": "recurso-en-fase",
+ "note": "Calendario estándar (08-12 y 13-17), 8 h por día. La fase F va del lun 4 08:00 (inicio de A) al vie 8 17:00 (fin de B): 5 días = 2400 min. El supervisor «sup» (50/h) está al 20 % en F y al 100 % en B. Trabajo en F: 2400 × 0,2 = 480 min = 8 h; costo 400. En B (mié 6 a vie 8, 3 días): 24 h, 1200. Carga diaria de sup: lun y mar 20 %; mié a vie 20 % + 100 % = 120 % > 100 %: 3 días sobreasignado, el primero el mié 6. Avance de F: A (2 días) terminada y B (3 días) sin empezar: (960 × 100 + 1440 × 0) / 2400 = 40 %; costo real propio de F = 400 × 40 % = 160. F: costo 400 + 1200 = 1600, real 160, trabajo 8 + 24 = 32 h. Valor ganado con fecha de estado mié 6 00:00 y línea base igual al plan (ownCost de F 400): PV propio = 400 × 960 / 2400 = 160 (lun y mar de los 5 días); EV propio = 400 × 40 % = 160; AC = 160. B aún no debía empezar: PV = EV = AC = 0. F y el proyecto: PV 160, EV 160, AC 160, BAC 1600, SPI 1, CPI 1, EAC = 160 + (1600 − 160) × 160 / 160 = 1600, VAC 0.",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04",
+   "statusDate": "2027-01-06",
+   "baseline": "BL0"
+  },
+  "resources": [
+   {
+    "id": "sup",
+    "name": "Supervisor",
+    "rates": [
+     {
+      "hour": 50
+     }
+    ]
+   }
+  ],
+  "items": [
+   {
+    "id": "F",
+    "type": "summary"
+   },
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P2D",
+    "parent": "F",
+    "actualStart": "2027-01-04",
+    "actualFinish": "2027-01-05T17:00"
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "duration": "P3D",
+    "parent": "F"
+   }
+  ],
+  "links": [
+   {
+    "from": "A",
+    "to": "B",
+    "type": "FS"
+   }
+  ],
+  "assignments": [
+   {
+    "task": "F",
+    "resource": "sup",
+    "units": "20%"
+   },
+   {
+    "task": "B",
+    "resource": "sup"
+   }
+  ],
+  "baselines": [
+   {
+    "id": "BL0",
+    "items": {
+     "F": {
+      "start": "2027-01-04T08:00",
+      "finish": "2027-01-08T17:00",
+      "cost": 1600,
+      "ownCost": 400
+     },
+     "A": {
+      "start": "2027-01-04T08:00",
+      "finish": "2027-01-05T17:00",
+      "duration": "P2D",
+      "cost": 0
+     },
+     "B": {
+      "start": "2027-01-06T08:00",
+      "finish": "2027-01-08T17:00",
+      "duration": "P3D",
+      "cost": 1200
+     }
+    }
+   }
+  ]
+ },
+ "check": {
+  "/items/F/cost": 1600,
+  "/items/F/actualCost": 160,
+  "/items/F/workHours": 32,
+  "/items/F/assignments/0/resource": "sup",
+  "/items/F/assignments/0/workHours": 8,
+  "/items/F/assignments/0/cost": 400,
+  "/items/B/cost": 1200,
+  "/resources/sup/overallocatedDays": 3,
+  "/resources/sup/firstOverallocation": "2027-01-06",
+  "/items/F/plannedValue": 160,
+  "/items/F/earnedValue": 160,
+  "/items/F/spi": 1,
+  "/items/F/cpi": 1,
+  "/items/F/eac": 1600,
+  "/cost": 1600,
+  "/plannedValue": 160,
+  "/earnedValue": 160,
+  "/actualCost": 160,
+  "/eac": 1600,
+  "/vac": 0
+ }
+}

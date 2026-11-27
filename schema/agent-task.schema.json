@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hitos.org/schema/agent-task.schema.json",
+  "title": "Task for a Hitos agent",
+  "type": "object",
+  "required": ["kind", "version", "taskId", "instruction", "event", "project", "allowed", "limits"],
+  "properties": {
+    "kind": { "const": "hitos.agent.task" },
+    "version": { "const": "0.1" },
+    "taskId": { "type": "string", "minLength": 1 },
+    "role": { "enum": ["planner", "reviewer"], "default": "planner", "description": "planner: resolve the event. reviewer: review the whole plan with context.review and return report" },
+    "language": { "enum": ["en", "es", "de"], "description": "Plan language: rationales and new names are written in this language" },
+    "instruction": { "type": "string" },
+    "trigger": { "type": "string" },
+    "event": {
+      "type": "object",
+      "required": ["specversion", "type", "id", "data"],
+      "properties": { "specversion": { "const": "1.0" }, "type": { "type": "string" }, "id": { "type": "string" } }
+    },
+    "project": {
+      "type": "object",
+      "required": ["id"],
+      "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "statusDate": { "type": "string" } }
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "finish": { "type": "string" },
+        "baselineFinish": { "type": "string" },
+        "criticalPath": { "type": "array", "items": { "type": "string" } },
+        "review": {
+          "type": "object",
+          "description": "Only with role reviewer: the engine's deterministic review (hitos review), capped at 60 findings, most severe first",
+          "properties": {
+            "findings": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["code", "severity", "category", "message"],
+                "properties": {
+                  "code": { "type": "string", "pattern": "^HIT-" }, "severity": { "enum": ["error", "warning", "info"] },
+                  "category": { "enum": ["structure", "schedule", "resources", "tracking"] }, "item": { "type": "string" },
+                  "items": { "type": "array", "items": { "type": "string" }, "maxItems": 10 },
+                  "message": { "type": "string" }, "hint": { "type": "string" }, "data": { "type": "object" }
+                }
+              }
+            },
+            "summary": { "type": "object" },
+            "omitted": { "type": "integer", "minimum": 1, "description": "Findings that do not fit; the MCP review tool returns all of them" },
+            "error": { "type": "string", "description": "The plan cannot be reviewed" }
+          }
+        },
+        "items": {
+          "description": "At most 40; with role reviewer, the items named by findings first",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": { "type": "string" }, "name": { "type": "string" }, "type": { "type": "string" },
+              "start": { "type": "string" }, "finish": { "type": "string" }, "duration": { "type": "string" },
+              "totalSlackDays": { "type": "number" }, "driver": { "type": "object" }, "critical": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "access": {
+      "type": "object",
+      "properties": {
+        "mcp": {
+          "type": "object",
+          "required": ["transport", "token"],
+          "properties": {
+            "transport": { "enum": ["stdio", "http"] },
+            "command": { "type": "string", "description": "Program that launches the MCP server over stdio (hitos)" },
+            "args": { "type": "array", "items": { "type": "string" }, "description": "mcp <plan> --task <taskId> [--state folder]" },
+            "url": { "type": "string", "description": "Streamable HTTP (POST); only with transport http" },
+            "token": { "type": "string", "description": "Task token: Authorization: Bearer <token> over HTTP" },
+            "instructions": { "type": "string" }
+          }
+        },
+        "callback": { "type": "object", "required": ["url", "token"], "properties": { "url": { "type": "string" }, "token": { "type": "string" } } }
+      }
+    },
+    "allowed": { "type": "array", "items": { "enum": ["propose"] } },
+    "report": {
+      "type": "object",
+      "description": "Only with role reviewer: the report expected in the result",
+      "properties": { "weekly": { "type": "boolean", "description": "true: also fill in report.weekly" } }
+    },
+    "limits": {
+      "type": "object",
+      "required": ["deadline"],
+      "properties": {
+        "deadline": { "type": "string", "description": "UTC ISO 8601 instant when the task expires" },
+        "maxProposals": { "type": "integer", "minimum": 1, "default": 3 },
+        "maxChangesPerProposal": { "type": "integer", "minimum": 1, "default": 10 }
+      }
+    }
+  }
+}

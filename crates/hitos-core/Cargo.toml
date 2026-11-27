@@ -1,0 +1,16 @@
+[package]
+name = "hitos-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+readme = "../../README.md"
+description = "Engine of the open Hitos project-plan format (.hitos): critical path, calendars, resources, costs, baselines, events and triggers."
+keywords = ["project-management", "scheduling", "critical-path", "gantt", "ms-project"]
+categories = ["date-and-time", "parser-implementations"]
+
+[dependencies]
+serde_json.workspace = true
+sha2.workspace = true
+roxmltree.workspace = true
+cel.workspace = true

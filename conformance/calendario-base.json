@@ -1,0 +1,89 @@
+{
+ "name": "calendario-base",
+ "note": "«ana» hereda de «obra» (festivo el mié 6) y cambia el viernes a 08:00-14:00 y añade vacaciones el jue 7. A (obra, 3 d = 1440 min): lun 480, mar 480, mié festivo, jue 480 → jue 7 17:00. B (ana; 1 d sigue siendo 480, la jornada más larga): lun 480, mar 480, mié festivo heredado, jue vacaciones, vie 360 = 1320; faltan 120 → lun 11 10:00. Semana de ana: 4 × 8 + 6 = 38 h.",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04",
+   "calendar": "obra"
+  },
+  "calendars": [
+   {
+    "id": "ana",
+    "base": "obra",
+    "week": {
+     "5": [
+      "08:00-14:00"
+     ]
+    },
+    "exceptions": [
+     {
+      "name": "Vacaciones",
+      "date": "2027-01-07"
+     }
+    ]
+   },
+   {
+    "id": "obra",
+    "workdays": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "shifts": [
+     "08:00-12:00",
+     "13:00-17:00"
+    ],
+    "exceptions": [
+     {
+      "name": "Reyes",
+      "date": "2027-01-06"
+     }
+    ]
+   }
+  ],
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P3D"
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "duration": "P3D",
+    "calendar": "ana"
+   }
+  ],
+  "links": []
+ },
+ "expected": {
+  "A": [
+   "2027-01-04T08:00",
+   "2027-01-07T17:00",
+   null
+  ],
+  "B": [
+   "2027-01-04T08:00",
+   "2027-01-11T10:00",
+   null
+  ]
+ },
+ "check": {
+  "/calendars/ana/hoursPerWeek": 38.0,
+  "/calendars/ana/hoursPerDay": 8.0,
+  "/calendars/ana/base": "obra",
+  "/calendars/ana/week/5": [
+   "08:00-14:00"
+  ],
+  "/calendars/ana/week/1": [
+   "08:00-12:00",
+   "13:00-17:00"
+  ],
+  "/calendars/ana/week/6": [],
+  "/calendars/ana/exceptions/0/source": "obra",
+  "/calendars/ana/exceptions/1/source": "ana"
+ }
+}

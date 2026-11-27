@@ -1,0 +1,36 @@
+{
+ "name": "lag-porcentaje",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P4D"
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "duration": "P1D"
+   }
+  ],
+  "links": [
+   {
+    "from": "A",
+    "to": "B",
+    "type": "FS",
+    "lag": "50%"
+   }
+  ]
+ },
+ "expected": {
+  "B": [
+   "2027-01-12T08:00",
+   "2027-01-12T17:00",
+   0
+  ]
+ }
+}

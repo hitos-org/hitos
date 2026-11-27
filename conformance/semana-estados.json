@@ -1,0 +1,147 @@
+{
+ "name": "semana-estados",
+ "note": "Vista semanal (§7.14) con fecha de estado jueves 7 de enero (00:00). Semanas: 4–10 y 11–17. A terminada. B empezó el 6 con 25 %: planificada 6–11 (plan sin fecha de estado), a las 00:00 del 7 lleva 1 de 4 días = 25 % esperado: en curso; responsable de la fase F (ana); el resto (3 días) va del 7 al 11. C bloqueada (gana a atrasada); sin responsable, la hace luis (asignado). D sigue a B, que no ha terminado: en espera; empieza el 12 (semana 2). E (5 días, planificada 4–8) sin empezar debía empezar el 4 a las 08:00 y aún no debía terminar: atrasada por inicio; nadie responde por ella. M sigue a D: en espera, semana 2. Orden: semana y luego fila.",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04",
+   "statusDate": "2027-01-07"
+  },
+  "resources": [
+   {
+    "id": "ana",
+    "name": "Ana"
+   },
+   {
+    "id": "luis",
+    "name": "Luis"
+   }
+  ],
+  "items": [
+   {
+    "id": "F",
+    "type": "summary",
+    "name": "Fase",
+    "responsible": "ana"
+   },
+   {
+    "id": "A",
+    "type": "task",
+    "parent": "F",
+    "duration": "P2D",
+    "actualStart": "2027-01-04",
+    "actualFinish": "2027-01-05"
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "parent": "F",
+    "duration": "P4D",
+    "actualStart": "2027-01-06",
+    "percentComplete": 25
+   },
+   {
+    "id": "C",
+    "type": "task",
+    "duration": "P3D",
+    "blocked": "Falta material"
+   },
+   {
+    "id": "D",
+    "type": "task",
+    "duration": "P2D",
+    "responsible": "luis"
+   },
+   {
+    "id": "E",
+    "type": "task",
+    "duration": "P5D"
+   },
+   {
+    "id": "M",
+    "type": "milestone"
+   }
+  ],
+  "links": [
+   {
+    "from": "A",
+    "to": "B"
+   },
+   {
+    "from": "B",
+    "to": "D"
+   },
+   {
+    "from": "D",
+    "to": "M"
+   }
+  ],
+  "assignments": [
+   {
+    "task": "C",
+    "resource": "luis"
+   }
+  ]
+ },
+ "week": {
+  "weeks": 2,
+  "check": {
+   "/basis": "statusDate",
+   "/reference": "2027-01-07T00:00",
+   "/weeks/1/from": "2027-01-11",
+   "/weeks/1/to": "2027-01-17",
+   "/items/0/id": "A",
+   "/items/0/status": "done",
+   "/items/0/week": 0,
+   "/items/1/id": "B",
+   "/items/1/status": "inProgress",
+   "/items/1/responsibleSource": "phase",
+   "/items/1/responsible/id": "ana",
+   "/items/1/finish": "2027-01-11T17:00",
+   "/items/2/id": "C",
+   "/items/2/status": "blocked",
+   "/items/2/blocked": "Falta material",
+   "/items/2/responsibleSource": "none",
+   "/items/2/assigned/0/id": "luis",
+   "/items/3/id": "E",
+   "/items/3/status": "late",
+   "/items/3/late/0/reason": "start",
+   "/items/3/late/0/date": "2027-01-04T08:00",
+   "/items/3/responsibleSource": "none",
+   "/items/4/id": "D",
+   "/items/4/status": "waiting",
+   "/items/4/week": 1,
+   "/items/4/start": "2027-01-12T08:00",
+   "/items/4/waitingFor/0/id": "B",
+   "/items/4/responsibleSource": "item",
+   "/items/5/id": "M",
+   "/items/5/status": "waiting",
+   "/items/5/waitingFor/0/id": "D",
+   "/owners/0/id": "ana",
+   "/owners/0/items": [
+    "A",
+    "B"
+   ],
+   "/owners/1/id": "luis",
+   "/owners/1/items": [
+    "D"
+   ],
+   "/workers/0/id": "luis",
+   "/workers/0/items": [
+    "C"
+   ],
+   "/withoutOwner": [
+    "C",
+    "E",
+    "M"
+   ],
+   "/withoutWorker": [
+    "A",
+    "B",
+    "E",
+    "D",
+    "M"
+   ]
+  }
+ }
+}

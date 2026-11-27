@@ -1,0 +1,47 @@
+{
+ "name": "viernes-corto",
+ "note": "Viernes de 08:00 a 14:00. A (3 d = 1440 min) desde el mié 6: mié 480, jue 480, vie 360; faltan 120 → lun 11 a las 10:00.",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-06",
+   "calendar": "c"
+  },
+  "calendars": [
+   {
+    "id": "c",
+    "workdays": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "shifts": [
+     "08:00-12:00",
+     "13:00-17:00"
+    ],
+    "week": {
+     "5": [
+      "08:00-14:00"
+     ]
+    }
+   }
+  ],
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P3D"
+   }
+  ],
+  "links": []
+ },
+ "expected": {
+  "A": [
+   "2027-01-06T08:00",
+   "2027-01-11T10:00",
+   0
+  ]
+ }
+}

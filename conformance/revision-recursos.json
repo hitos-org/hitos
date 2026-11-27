@@ -1,0 +1,109 @@
+{
+ "name": "revision-recursos",
+ "note": "Revisión, recursos. Filas: A1 B2 C3 D4. A (3 d) 04–06/01 y B (2 d, SS con A) 04–05/01, las dos con ana al 100 %: el 04 y el 05 ana carga 960 min en jornadas de 480 → sobreasignada 2 días, pico 200 % → Q040 con A y B. C (3 d) tras A: 07, 08 y 11/01 con bob, que tiene 0 % el 08/01 → V021 (1 día) y, por esa capacidad 0, también Q040 (1 día). D (1 d) tras B y C, el 12/01, sin recurso → V020. Orden: Q040 de ana (fila 1), Q040 de bob y V021 (fila 3, por código), V020 (fila 4).",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "resources": [
+   {
+    "id": "ana",
+    "name": "Ana"
+   },
+   {
+    "id": "bob",
+    "name": "Bob",
+    "availability": [
+     {
+      "from": "2027-01-08",
+      "to": "2027-01-08",
+      "units": 0
+     }
+    ]
+   }
+  ],
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "name": "Alpha",
+    "duration": "P3D"
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "name": "Beta",
+    "duration": "P2D"
+   },
+   {
+    "id": "C",
+    "type": "task",
+    "name": "Gamma",
+    "duration": "P3D"
+   },
+   {
+    "id": "D",
+    "type": "task",
+    "name": "Delta",
+    "duration": "P1D"
+   }
+  ],
+  "links": [
+   {
+    "from": "A",
+    "to": "B",
+    "type": "SS"
+   },
+   {
+    "from": "A",
+    "to": "C"
+   },
+   {
+    "from": "B",
+    "to": "D"
+   },
+   {
+    "from": "C",
+    "to": "D"
+   }
+  ],
+  "assignments": [
+   {
+    "task": "A",
+    "resource": "ana"
+   },
+   {
+    "task": "B",
+    "resource": "ana"
+   },
+   {
+    "task": "C",
+    "resource": "bob"
+   }
+  ]
+ },
+ "review": [
+  "HIT-Q040",
+  "HIT-Q040",
+  "HIT-V021",
+  "HIT-V020"
+ ],
+ "reviewCheck": {
+  "/findings/0/items": [
+   "A",
+   "B"
+  ],
+  "/findings/0/data/days": 2,
+  "/findings/0/data/peakPercent": 200,
+  "/findings/0/data/first": "2027-01-04",
+  "/findings/1/data/resource": "bob",
+  "/findings/1/items": [
+   "C"
+  ],
+  "/findings/2/item": "C",
+  "/findings/2/data/zeroDays": 1,
+  "/findings/2/data/first": "2027-01-08",
+  "/findings/3/item": "D"
+ }
+}

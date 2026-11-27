@@ -1,0 +1,28 @@
+{
+ "name": "snet",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P1D",
+    "constraint": {
+     "type": "SNET",
+     "date": "2027-01-11"
+    }
+   }
+  ],
+  "links": []
+ },
+ "expected": {
+  "A": [
+   "2027-01-11T08:00",
+   "2027-01-11T17:00",
+   0
+  ]
+ }
+}

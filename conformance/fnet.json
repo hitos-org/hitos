@@ -1,0 +1,28 @@
+{
+ "name": "fnet",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P2D",
+    "constraint": {
+     "type": "FNET",
+     "date": "2027-01-08"
+    }
+   }
+  ],
+  "links": []
+ },
+ "expected": {
+  "A": [
+   "2027-01-07T08:00",
+   "2027-01-08T17:00",
+   0
+  ]
+ }
+}

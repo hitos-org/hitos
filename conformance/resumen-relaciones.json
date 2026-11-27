@@ -1,0 +1,72 @@
+{
+ "name": "resumen-relaciones",
+ "note": "F agrupa B (2 d) y C (4 d). A (3 d) termina el mié 6; A → F hace que B y C empiecen el jue 7. C termina el mar 12; F → D hace que D espere a la última tarea de F y vaya el mié 13. B termina el vie 8: holgura de 2 d (960 min).",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P3D"
+   },
+   {
+    "id": "F",
+    "type": "summary"
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "duration": "P2D",
+    "parent": "F"
+   },
+   {
+    "id": "C",
+    "type": "task",
+    "duration": "P4D",
+    "parent": "F"
+   },
+   {
+    "id": "D",
+    "type": "task",
+    "duration": "P1D"
+   }
+  ],
+  "links": [
+   {
+    "from": "A",
+    "to": "F",
+    "type": "FS"
+   },
+   {
+    "from": "F",
+    "to": "D",
+    "type": "FS"
+   }
+  ]
+ },
+ "expected": {
+  "B": [
+   "2027-01-07T08:00",
+   "2027-01-08T17:00",
+   960
+  ],
+  "C": [
+   "2027-01-07T08:00",
+   "2027-01-12T17:00",
+   0
+  ],
+  "F": [
+   "2027-01-07T08:00",
+   "2027-01-12T17:00",
+   null
+  ],
+  "D": [
+   "2027-01-13T08:00",
+   "2027-01-13T17:00",
+   0
+  ]
+ }
+}

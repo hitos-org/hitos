@@ -1,0 +1,84 @@
+{
+ "name": "costo-real-y-restante",
+ "note": "Costo = real + restante (§7.9). Ana a 50/h. A (10 d, 80 h, estimado 4000) va al 50 % y ya gastó 8000: restante = 4000 − 2000 = 2000, costo 10000 (el sobrecosto se ve). B (5 d, 40 h, estimado 2000) terminada con real 1500: restante 0, costo 1500. C (2 d, 16 h) sin empezar: 800. Proyecto: 10000 + 1500 + 800 = 12300; real 9500. Todo es de Ana: su costo 12300 y su real 9500.",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04",
+   "statusDate": "2027-01-08T17:00"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P10D",
+    "actualStart": "2027-01-04",
+    "percentComplete": 50,
+    "actualCost": 8000
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "duration": "P5D",
+    "actualStart": "2027-01-04",
+    "actualFinish": "2027-01-08T17:00",
+    "percentComplete": 100,
+    "actualCost": 1500
+   },
+   {
+    "id": "C",
+    "type": "task",
+    "duration": "P2D"
+   }
+  ],
+  "links": [
+   {
+    "from": "B",
+    "to": "C"
+   }
+  ],
+  "resources": [
+   {
+    "id": "ana",
+    "name": "Ana",
+    "rates": [
+     {
+      "hour": 50
+     }
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "task": "A",
+    "resource": "ana"
+   },
+   {
+    "task": "B",
+    "resource": "ana"
+   },
+   {
+    "task": "C",
+    "resource": "ana"
+   }
+  ]
+ },
+ "costs": {
+  "A": 10000,
+  "B": 1500,
+  "C": 800,
+  "": 12300
+ },
+ "check": {
+  "/items/A/actualCost": 8000,
+  "/items/A/remainingCost": 2000,
+  "/items/B/remainingCost": 0,
+  "/actualCost": 9500,
+  "/items/A/assignments/0/cost": 10000,
+  "/items/A/assignments/0/actualCost": 8000,
+  "/resources/ana/cost": 12300,
+  "/resources/ana/actualCost": 9500,
+  "/costByKind/internal": 12300,
+  "/costByKind/fixed": 0
+ }
+}

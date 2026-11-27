@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hitos.org/schema/agent-result.schema.json",
+  "title": "Result of a Hitos agent",
+  "type": "object",
+  "required": ["kind", "version", "taskId", "status", "summary"],
+  "properties": {
+    "kind": { "const": "hitos.agent.result" },
+    "version": { "const": "0.1" },
+    "taskId": { "type": "string" },
+    "status": { "enum": ["proposal", "no_change", "needs_info", "failed"] },
+    "summary": { "type": "string", "maxLength": 600 },
+    "proposals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "rationale", "changes"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "rationale": { "type": "string" },
+          "changes": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["op", "path", "reason"],
+              "properties": {
+                "op": { "enum": ["add", "remove", "replace"] },
+                "path": {
+                  "type": "string",
+                  "pattern": "^/(items/[^/]+/(duration|remainingDuration|constraint|calendar|name|notes|parent|deadline|percentComplete|actualStart|actualFinish)|items/-|links/[^/]+/[^/]+|assignments/[^/]+/[^/]+)$"
+                },
+                "value": {},
+                "reason": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "claimed": {
+            "type": "object",
+            "properties": { "finishDeltaDays": { "type": "number" } }
+          }
+        }
+      }
+    },
+    "questions": { "type": "array", "items": { "type": "string" } },
+    "report": {
+      "type": "object",
+      "description": "Report for people; returned mainly by the reviewer (role reviewer). Text only: the runtime strips control characters and bidirectional marks, truncates what exceeds the limits and flags it with truncated. Any other field or type invalidates the result.",
+      "additionalProperties": false,
+      "properties": {
+        "summary": { "type": "string", "maxLength": 600 },
+        "findings": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["severity", "text"],
+            "properties": {
+              "code": { "type": "string", "pattern": "^(HIT-|AI-)[A-Za-z0-9_-]{1,32}$" },
+              "severity": { "enum": ["error", "warning", "info"] },
+              "item": { "type": "string", "maxLength": 64 },
+              "text": { "type": "string", "maxLength": 600 }
+            }
+          }
+        },
+        "weekly": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "headline": { "type": "string", "maxLength": 300 },
+            "moved": { "type": "array", "maxItems": 30, "items": { "type": "string", "maxLength": 300 } },
+            "decisions": { "type": "array", "maxItems": 30, "items": { "type": "string", "maxLength": 300 } },
+            "perPerson": {
+              "type": "object",
+              "maxProperties": 30,
+              "propertyNames": { "maxLength": 64 },
+              "additionalProperties": { "type": "array", "maxItems": 10, "items": { "type": "string", "maxLength": 300 } }
+            }
+          }
+        }
+      }
+    },
+    "error": { "type": "string" },
+    "agent": {
+      "type": "object",
+      "properties": { "name": { "type": "string" }, "model": { "type": "string" }, "version": { "type": "string" } }
+    }
+  },
+  "allOf": [
+    { "if": { "properties": { "status": { "const": "proposal" } } }, "then": { "required": ["proposals"], "properties": { "proposals": { "minItems": 1 } } } },
+    { "if": { "properties": { "status": { "const": "needs_info" } } }, "then": { "required": ["questions"], "properties": { "questions": { "minItems": 1 } } } },
+    { "if": { "properties": { "status": { "const": "failed" } } }, "then": { "required": ["error"] } }
+  ]
+}

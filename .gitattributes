@@ -1,0 +1,4 @@
+# LF line endings across the repository: bash scripts fail with CRLF.
+* text=auto eol=lf
+*.mpp binary
+*.wasm binary

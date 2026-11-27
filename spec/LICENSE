@@ -1,0 +1,16 @@
+The Hitos specification (the files in this folder), together with the JSON
+schemas in ../schema/, the conformance suite in ../conformance/ and the agent
+contract in ../agentes/, is licensed under the Creative Commons Attribution 4.0
+International License (CC BY 4.0).
+
+You are free to share and adapt it for any purpose, including commercially,
+and to write your own implementations of the .hitos format, as long as you
+give appropriate credit, provide a link to the license, and indicate if
+changes were made. Required attribution:
+
+  "Hitos format specification, by Henry Rasenack <info@hitos.org>"
+
+Full legal text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+The source code of the reference implementation is licensed separately under
+the Business Source License 1.1 (see ../LICENSE and ../NOTICE).

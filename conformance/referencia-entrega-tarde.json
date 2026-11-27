@@ -1,0 +1,75 @@
+{
+ "name": "referencia-entrega-tarde",
+ "note": "ingenieria empieza el mié 6 y su C (2 d, mié 6 08:00 → jue 7 17:00) necesita el tablero (clave tablero, needs). En obra, T1 (4 d) fabrica el tablero del lun 4 al jue 7 17:00 y T1 → ingenieria#tablero FS. C no se mueve. T1 debía terminar antes del mié 6 08:00: llega mié 6 08:00 → jue 7 17:00 = 2 d tarde (960 min), HIT-M023 con 2 días. Su fin tardío es el mar 5 17:00: holgura −960 y HIT-C010 de aviso.",
+ "referenced": {
+  "ingenieria": {
+   "hitos": "0.2",
+   "project": {
+    "id": "ingenieria",
+    "name": "Ingeniería",
+    "start": "2027-01-06"
+   },
+   "items": [
+    {
+     "id": "C",
+     "type": "task",
+     "name": "Conexionado",
+     "duration": "P2D",
+     "publish": {
+      "key": "tablero",
+      "as": "needs"
+     }
+    }
+   ]
+  }
+ },
+ "input": {
+  "hitos": "0.2",
+  "project": {
+   "id": "obra",
+   "start": "2027-01-04"
+  },
+  "references": [
+   {
+    "id": "ingenieria",
+    "project": "ingenieria",
+    "source": "ingenieria.hitos"
+   }
+  ],
+  "items": [
+   {
+    "id": "T1",
+    "type": "task",
+    "name": "Fabricar tablero",
+    "duration": "P4D",
+    "publish": {
+     "key": "tablero",
+     "as": "delivers"
+    }
+   }
+  ],
+  "links": [
+   {
+    "from": "T1",
+    "to": "ingenieria#tablero",
+    "type": "FS"
+   }
+  ]
+ },
+ "expected": {
+  "T1": [
+   "2027-01-04T08:00",
+   "2027-01-07T17:00",
+   -960
+  ],
+  "ingenieria:C": [
+   "2027-01-06T08:00",
+   "2027-01-07T17:00",
+   null
+  ]
+ },
+ "codes": [
+  "HIT-M023",
+  "HIT-C010"
+ ]
+}

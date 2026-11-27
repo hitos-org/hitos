@@ -1,0 +1,112 @@
+{
+ "name": "valor-ganado",
+ "note": "Fecha de estado: mié 6 a las 00:00. A (línea base lun 4 a jue 7, 3200) lleva 2 de sus 4 días previstos: PV = 3200 × 960 / 1920 = 1600. Al 25 %: EV = 800; AC = 1000 (declarado). SV = −800, CV = −200, SPI = 0,5, CPI = 0,8, EAC = 1000 + (3200 − 800) × 1000 / 800 = 4000, VAC = −800. B (línea base vie 8 a lun 11, 1600) aún no debía empezar: PV = EV = AC = 0, SPI y CPI nulos, EAC = 1600. F y el proyecto suman: PV 1600, EV 800, AC 1000, BAC 4800, EAC = 1000 + 4000 × 1000 / 800 = 6000, VAC = −1200.",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04",
+   "statusDate": "2027-01-06",
+   "baseline": "BL0"
+  },
+  "resources": [
+   {
+    "id": "ana",
+    "name": "Ana",
+    "rates": [
+     {
+      "hour": 100
+     }
+    ]
+   }
+  ],
+  "items": [
+   {
+    "id": "F",
+    "type": "summary"
+   },
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P4D",
+    "parent": "F",
+    "actualStart": "2027-01-04",
+    "percentComplete": 25,
+    "actualCost": 1000
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "duration": "P2D",
+    "parent": "F"
+   }
+  ],
+  "links": [
+   {
+    "from": "A",
+    "to": "B",
+    "type": "FS"
+   }
+  ],
+  "assignments": [
+   {
+    "task": "A",
+    "resource": "ana"
+   },
+   {
+    "task": "B",
+    "resource": "ana"
+   }
+  ],
+  "baselines": [
+   {
+    "id": "BL0",
+    "items": {
+     "F": {
+      "start": "2027-01-04T08:00",
+      "finish": "2027-01-11T17:00",
+      "cost": 4800
+     },
+     "A": {
+      "start": "2027-01-04T08:00",
+      "finish": "2027-01-07T17:00",
+      "duration": "P4D",
+      "cost": 3200
+     },
+     "B": {
+      "start": "2027-01-08T08:00",
+      "finish": "2027-01-11T17:00",
+      "duration": "P2D",
+      "cost": 1600
+     }
+    }
+   }
+  ]
+ },
+ "check": {
+  "/items/A/plannedValue": 1600,
+  "/items/A/earnedValue": 800,
+  "/items/A/actualCost": 1000,
+  "/items/A/scheduleVariance": -800,
+  "/items/A/earnedCostVariance": -200,
+  "/items/A/spi": 0.5,
+  "/items/A/cpi": 0.8,
+  "/items/A/eac": 4000,
+  "/items/A/vac": -800,
+  "/items/B/plannedValue": 0,
+  "/items/B/earnedValue": 0,
+  "/items/B/spi": null,
+  "/items/B/cpi": null,
+  "/items/B/eac": 1600,
+  "/items/F/plannedValue": 1600,
+  "/items/F/earnedValue": 800,
+  "/items/F/eac": 6000,
+  "/plannedValue": 1600,
+  "/earnedValue": 800,
+  "/actualCost": 1000,
+  "/baselineCost": 4800,
+  "/spi": 0.5,
+  "/cpi": 0.8,
+  "/eac": 6000,
+  "/vac": -1200
+ }
+}

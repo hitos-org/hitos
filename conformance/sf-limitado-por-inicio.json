@@ -1,0 +1,35 @@
+{
+ "name": "sf-limitado-por-inicio",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P2D"
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "duration": "P3D"
+   }
+  ],
+  "links": [
+   {
+    "from": "A",
+    "to": "B",
+    "type": "SF"
+   }
+  ]
+ },
+ "expected": {
+  "B": [
+   "2027-01-04T08:00",
+   "2027-01-06T17:00",
+   null
+  ]
+ }
+}

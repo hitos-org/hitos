@@ -1,0 +1,102 @@
+{
+ "name": "revision-estructura",
+ "note": "Revisión, estructura (calendario estándar, 8 h/día). Filas: S1 A2 B3 C4 X5 P6 Y7. X (MSO 04/01, 2 d) termina el 05/01 17:00; X→S se expande a X→A, X→B, X→C. A (30 d) va del 06/01 al 16/02 17:00 = fin del proyecto: es la primera actividad y la última, sin Q021 ni Q020; 30 d > 20 → V001. B (2 d) 06–07/01; B→C con 12 d de posposición (> 10 → V003, sobre C); C (1 d) el 26/01, sin sucesora y sin acabar en el fin → Q020. B y C se llaman «Beta» bajo S → V006 (B, C). X tiene MSO → V002 (holgura 0); sin predecesora, pero con fecha de restricción: sin Q021. A→P con -2 d → V004 (adelanto 2 d, sobre P); P es de clase payment y no tiene fecha límite → V005; P (15/02 08:00) tiene holgura 2 d exactos, que no es < 2: sin V010. Y (1 d) sin relaciones → Q021 y Q020. S tiene 1 relación → V007. Orden: avisos por fila (B3 V006, C4 Q020, X5 V002, P6 V004 y V005, Y7 Q020 y Q021), luego notas (S1 V007, A2 V001, C4 V003).",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "items": [
+   {
+    "id": "S",
+    "type": "summary",
+    "name": "Phase"
+   },
+   {
+    "id": "A",
+    "type": "task",
+    "name": "Alpha",
+    "parent": "S",
+    "duration": "P30D"
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "name": "Beta",
+    "parent": "S",
+    "duration": "P2D"
+   },
+   {
+    "id": "C",
+    "type": "task",
+    "name": "Beta",
+    "parent": "S",
+    "duration": "P1D"
+   },
+   {
+    "id": "X",
+    "type": "task",
+    "name": "Fixed",
+    "duration": "P2D",
+    "constraint": {
+     "type": "MSO",
+     "date": "2027-01-04"
+    }
+   },
+   {
+    "id": "P",
+    "type": "milestone",
+    "name": "Pay",
+    "class": "payment"
+   },
+   {
+    "id": "Y",
+    "type": "task",
+    "name": "Loose",
+    "duration": "P1D"
+   }
+  ],
+  "links": [
+   {
+    "from": "X",
+    "to": "S"
+   },
+   {
+    "from": "A",
+    "to": "P",
+    "lag": "-P2D"
+   },
+   {
+    "from": "B",
+    "to": "C",
+    "lag": "P12D"
+   }
+  ]
+ },
+ "review": [
+  "HIT-V006",
+  "HIT-Q020",
+  "HIT-V002",
+  "HIT-V004",
+  "HIT-V005",
+  "HIT-Q020",
+  "HIT-Q021",
+  "HIT-V007",
+  "HIT-V001",
+  "HIT-V003"
+ ],
+ "reviewCheck": {
+  "/findings/0/items": [
+   "B",
+   "C"
+  ],
+  "/findings/2/data/totalSlackDays": 0,
+  "/findings/3/item": "P",
+  "/findings/3/data/lagDays": -2,
+  "/findings/8/data/durationDays": 30,
+  "/findings/9/item": "C",
+  "/findings/9/data/lagDays": 12,
+  "/summary/warnings": 7,
+  "/summary/infos": 3
+ }
+}

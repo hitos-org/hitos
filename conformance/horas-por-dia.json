@@ -1,0 +1,47 @@
+{
+ "name": "horas-por-dia",
+ "note": "Jornada de 9 h (07:00-12:00 y 13:00-17:00) pero 1 d = 8 h (hoursPerDay). A = 2 d = 960 min: lun 540; mar 07:00-12:00 300, faltan 120 → 13:00-15:00. Sin hoursPerDay, 2 d serían 18 h y terminaría el mar a las 17:00.",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04",
+   "calendar": "c"
+  },
+  "calendars": [
+   {
+    "id": "c",
+    "workdays": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "shifts": [
+     "07:00-12:00",
+     "13:00-17:00"
+    ],
+    "hoursPerDay": 8
+   }
+  ],
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P2D"
+   }
+  ],
+  "links": []
+ },
+ "expected": {
+  "A": [
+   "2027-01-04T07:00",
+   "2027-01-05T15:00",
+   0
+  ]
+ },
+ "check": {
+  "/calendars/c/hoursPerDay": 8.0,
+  "/calendars/c/hoursPerWeek": 45.0
+ }
+}

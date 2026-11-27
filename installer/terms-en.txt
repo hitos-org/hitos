@@ -1,0 +1,20 @@
+﻿Hitos: terms of use. Please read before installing.
+
+1. What Hitos is
+Hitos is a free, private and non-commercial project by Henry Rasenack. It is a planning aid: it calculates dates, costs and workloads from the data you enter.
+
+2. You use it at your own risk
+By installing and using Hitos you accept that you use it at your own risk and under your own responsibility. In particular you are responsible for:
+- checking its results (dates, costs, resources, reports) before relying on them for decisions, offers, contracts or deadlines;
+- the data you enter, and keeping backup copies of your plans;
+- what you connect it to (AI providers, email servers, webhooks) and the data you send there.
+
+3. No warranty, limited liability
+Hitos is provided "as is", free of charge and without warranty of any kind. To the extent permitted by law, the author is not liable for any damage caused by using or not being able to use Hitos, such as lost data, delays, costs or lost profits. Liability remains only where the law does not allow it to be excluded: for intent and gross negligence, for injury to life, body or health, and under product liability law (German law, §§ 521, 523, 524 BGB).
+
+4. License
+Free for everyone, also for companies, for their own projects and their clients' projects. Selling Hitos, selling a product built on it or offering it as a paid hosted service requires a separate license. The full license (Business Source License 1.1, file LICENSE) is installed with the program.
+
+Contact: info@hitos.org
+
+By choosing "I accept the agreement" you agree to these terms.

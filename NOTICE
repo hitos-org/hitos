@@ -1,0 +1,59 @@
+Hitos
+Copyright (c) 2026 Henry Rasenack <info@hitos.org>
+
+Created by Henry Rasenack. This NOTICE, including the author's name and
+contact email, must be kept in every copy, fork, modified version and
+derivative work of Hitos, and shown wherever the work's credits, "about"
+information or license notices are shown.
+
+Licenses
+--------
+
+Code (crates/, viewer/, packages/, scripts/ and everything else not listed
+below): Business Source License 1.1 (see LICENSE).
+
+  - Free for everyone, including businesses, to use for their own projects
+    and their clients' projects.
+  - Selling Hitos, selling a product or service that includes or is built on
+    it, or offering it as a paid hosted service requires a commercial license
+    from Henry Rasenack <info@hitos.org>.
+  - Each version becomes available under the Apache License 2.0 four years
+    after it is first published.
+
+Format specification, JSON schemas, conformance suite and agent contract
+(spec/, schema/, conformance/, agentes/): Creative Commons Attribution 4.0
+International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/.
+Anyone may implement the .hitos format. Required attribution:
+"Hitos format specification, by Henry Rasenack <info@hitos.org>".
+
+No warranty, limited liability
+-------------------------------
+
+Hitos is a private, non-commercial project and is provided free of charge.
+It is a planning aid: check its results before you rely on them for
+decisions, contracts or deadlines. There is no warranty of any kind (see
+LICENSE). To the extent permitted by applicable law, the author is liable
+only for intent and gross negligence and for injury to life, body or health;
+liability under mandatory product liability law remains unaffected.
+
+Deutsch: Hitos ist ein privates, nicht kommerzielles Projekt und wird
+unentgeltlich überlassen. Es ist ein Planungshilfsmittel; prüfen Sie die
+Ergebnisse, bevor Sie sich bei Entscheidungen, Verträgen oder Terminen
+darauf verlassen. Der Autor haftet nur für Vorsatz und grobe Fahrlässigkeit
+sowie bei Verletzung von Leben, Körper oder Gesundheit; für Sach- und
+Rechtsmängel nur, wenn er sie arglistig verschwiegen hat (§§ 521, 523, 524
+BGB). Die Haftung nach dem Produkthaftungsgesetz bleibt unberührt.
+
+Trademark
+---------
+
+"Hitos" and its logos are trademarks of Henry Rasenack. The licenses above do
+not grant permission to use them, except to describe the origin of the work.
+Implementations of the format may say they "read and write .hitos files".
+
+Third-party software
+--------------------
+
+The compiled program includes open source libraries under their own
+permissive licenses (MIT, Apache-2.0, BSD and similar). Their notices are
+listed in THIRD-PARTY-LICENSES when the program is distributed in binary form.

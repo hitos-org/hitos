@@ -1,0 +1,56 @@
+{
+ "name": "programa-dos-proyectos",
+ "note": "Programa con dos subproyectos. norte empieza el lun 4: A (3 d) va del lun 4 al mié 6 17:00 y el hito M3 queda en el mié 6 17:00. sur empieza el mié 6: su hito sintético sur:^inicio (SNET mié 6 08:00, el primer instante laborable de su inicio) va a E1 y E3, que no tienen predecesora interna. La relación del programa norte:M3 → sur:E1 FS +1 d lleva E1 al fin del jue 7, es decir al vie 8 08:00; E1 (2 d) termina el lun 11 y E2 (1 d) va el mar 12. E3 no depende de norte y empieza en el inicio propio de sur (mié 6), no en el del programa (lun 4); su holgura llega al fin del programa el mar 12: jue, vie, lun, mar = 4 d = 1920 min. sur:^inicio puede esperar hasta el vie 8 08:00, cuando E1 empieza tarde: 2 d = 960 min. M3 es crítico: su fin tardío es el inicio tardío de E1 (vie 8 08:00) menos 1 d = jue 7 08:00, sin tiempo laborable desde el mié 6 17:00.",
+ "program": {
+  "hitos": "0.1",
+  "project": {"id": "plantas", "name": "Plantas", "start": "2027-01-04"},
+  "subprojects": [{"id": "norte", "source": "norte.hitos"}, {"id": "sur", "source": "sur.hitos"}],
+  "links": [{"from": "norte:M3", "to": "sur:E1", "type": "FS", "lag": "P1D"}]
+ },
+ "subprojects": {
+  "norte": {
+   "hitos": "0.1",
+   "project": {"id": "norte", "name": "Planta norte", "start": "2027-01-04"},
+   "items": [{"id": "A", "type": "task", "duration": "P3D"}, {"id": "M3", "type": "milestone"}],
+   "links": [{"from": "A", "to": "M3", "type": "FS"}]
+  },
+  "sur": {
+   "hitos": "0.1",
+   "project": {"id": "sur", "name": "Planta sur", "start": "2027-01-06"},
+   "items": [{"id": "E1", "type": "task", "duration": "P2D"}, {"id": "E2", "type": "task", "duration": "P1D"}, {"id": "E3", "type": "task", "duration": "P1D"}],
+   "links": [{"from": "E1", "to": "E2", "type": "FS"}]
+  }
+ },
+ "input": {
+  "hitos": "0.1",
+  "project": {"id": "plantas", "name": "Plantas", "start": "2027-01-04"},
+  "items": [
+   {"id": "norte", "type": "summary", "name": "Planta norte", "source": "norte.hitos"},
+   {"id": "norte:A", "type": "task", "duration": "P3D", "parent": "norte"},
+   {"id": "norte:M3", "type": "milestone", "parent": "norte"},
+   {"id": "sur", "type": "summary", "name": "Planta sur", "source": "sur.hitos"},
+   {"id": "sur:^inicio", "type": "milestone", "name": "Inicio de Planta sur", "parent": "sur", "constraint": {"type": "SNET", "date": "2027-01-06T08:00"}},
+   {"id": "sur:E1", "type": "task", "duration": "P2D", "parent": "sur"},
+   {"id": "sur:E2", "type": "task", "duration": "P1D", "parent": "sur"},
+   {"id": "sur:E3", "type": "task", "duration": "P1D", "parent": "sur"}
+  ],
+  "links": [
+   {"from": "norte:A", "to": "norte:M3", "type": "FS"},
+   {"from": "sur:^inicio", "to": "sur:E1", "type": "FS"},
+   {"from": "sur:^inicio", "to": "sur:E3", "type": "FS"},
+   {"from": "sur:E1", "to": "sur:E2", "type": "FS"},
+   {"from": "norte:M3", "to": "sur:E1", "type": "FS", "lag": "P1D"}
+  ]
+ },
+ "expected": {
+  "norte:A": ["2027-01-04T08:00", "2027-01-06T17:00", 0],
+  "norte:M3": ["2027-01-06T17:00", "2027-01-06T17:00", 0],
+  "sur:^inicio": ["2027-01-06T08:00", "2027-01-06T08:00", 960],
+  "sur:E1": ["2027-01-08T08:00", "2027-01-11T17:00", 0],
+  "sur:E2": ["2027-01-12T08:00", "2027-01-12T17:00", 0],
+  "sur:E3": ["2027-01-06T08:00", "2027-01-06T17:00", 1920],
+  "norte": ["2027-01-04T08:00", "2027-01-06T17:00", null],
+  "sur": ["2027-01-06T08:00", "2027-01-12T17:00", null]
+ },
+ "critical": ["norte:A", "norte:M3", "sur:E1", "sur:E2"]
+}

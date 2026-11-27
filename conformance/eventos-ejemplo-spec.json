@@ -1,0 +1,160 @@
+{
+ "name": "eventos-ejemplo-spec",
+ "note": "Ejemplo completo de la especificación. C pasa de 4 a 9 d: termina el lun 25 en vez del lun 18; D lo sigue (+5 d). B no cambia de fechas ni deja de ser no crítica.",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "id": "spec",
+   "start": "2027-01-04"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "name": "Ingeniería",
+    "duration": "P5D"
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "name": "Compras",
+    "duration": "P3D"
+   },
+   {
+    "id": "C",
+    "type": "task",
+    "name": "Fabricación",
+    "duration": "P4D"
+   },
+   {
+    "id": "D",
+    "type": "milestone",
+    "name": "Diseño aprobado",
+    "class": "payment"
+   }
+  ],
+  "links": [
+   {
+    "from": "A",
+    "to": "B",
+    "type": "FS"
+   },
+   {
+    "from": "A",
+    "to": "C",
+    "type": "FS",
+    "lag": "P2D"
+   },
+   {
+    "from": "B",
+    "to": "D",
+    "type": "FS"
+   },
+   {
+    "from": "C",
+    "to": "D",
+    "type": "FS"
+   }
+  ]
+ },
+ "after": {
+  "hitos": "0.1",
+  "project": {
+   "id": "spec",
+   "start": "2027-01-04"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "name": "Ingeniería",
+    "duration": "P5D"
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "name": "Compras",
+    "duration": "P3D"
+   },
+   {
+    "id": "C",
+    "type": "task",
+    "name": "Fabricación",
+    "duration": "P9D"
+   },
+   {
+    "id": "D",
+    "type": "milestone",
+    "name": "Diseño aprobado",
+    "class": "payment"
+   }
+  ],
+  "links": [
+   {
+    "from": "A",
+    "to": "B",
+    "type": "FS"
+   },
+   {
+    "from": "A",
+    "to": "C",
+    "type": "FS",
+    "lag": "P2D"
+   },
+   {
+    "from": "B",
+    "to": "D",
+    "type": "FS"
+   },
+   {
+    "from": "C",
+    "to": "D",
+    "type": "FS"
+   }
+  ]
+ },
+ "expected": {
+  "A": [
+   "2027-01-04T08:00",
+   "2027-01-08T17:00",
+   0
+  ],
+  "B": [
+   "2027-01-11T08:00",
+   "2027-01-13T17:00",
+   1440
+  ],
+  "C": [
+   "2027-01-13T08:00",
+   "2027-01-18T17:00",
+   0
+  ],
+  "D": [
+   "2027-01-18T17:00",
+   "2027-01-18T17:00",
+   0
+  ]
+ },
+ "events": [
+  [
+   "hitos.project.finish_changed",
+   null,
+   5.0
+  ],
+  [
+   "hitos.item.finish_changed",
+   "C",
+   5.0
+  ],
+  [
+   "hitos.item.start_changed",
+   "D",
+   5.0
+  ],
+  [
+   "hitos.item.finish_changed",
+   "D",
+   5.0
+  ]
+ ]
+}

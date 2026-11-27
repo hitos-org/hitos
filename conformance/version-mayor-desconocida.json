@@ -1,0 +1,19 @@
+{
+ "name": "version-mayor-desconocida",
+ "note": "Formato 1.0: otra versión mayor; este motor no conoce sus reglas y no lo calcula (§3.3).",
+ "input": {
+  "hitos": "1.0",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P2D"
+   }
+  ],
+  "links": []
+ },
+ "fails": "HIT-E002"
+}

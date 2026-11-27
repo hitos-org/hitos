@@ -1,0 +1,335 @@
+{
+  "hitos": "0.1",
+  "project": {
+    "id": "demo-oficina-01",
+    "name": "Reforma de oficina (plan de ejemplo)",
+    "timezone": "Europe/Berlin",
+    "start": "2027-01-11",
+    "calendar": "oficina"
+  },
+  "calendars": [
+    {
+      "id": "oficina",
+      "workdays": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "shifts": [
+        "08:00-12:00",
+        "13:00-17:00"
+      ],
+      "holidays": [
+        "2027-03-26",
+        "2027-03-29",
+        "2027-05-06",
+        "2027-05-17",
+        "2027-05-27"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "F1",
+      "type": "summary",
+      "name": "Diseño"
+    },
+    {
+      "id": "M0",
+      "type": "milestone",
+      "name": "Contrato firmado y anticipo",
+      "parent": "F1",
+      "class": "payment"
+    },
+    {
+      "id": "E1",
+      "type": "task",
+      "name": "Necesidades de espacio",
+      "duration": "P15D",
+      "parent": "F1"
+    },
+    {
+      "id": "E2",
+      "type": "task",
+      "name": "Plano de distribución y mobiliario",
+      "duration": "P8D",
+      "parent": "F1"
+    },
+    {
+      "id": "E3",
+      "type": "task",
+      "name": "Proyecto de interiorismo y permisos",
+      "duration": "P25D",
+      "parent": "F1"
+    },
+    {
+      "id": "M1",
+      "type": "milestone",
+      "name": "Diseño aprobado",
+      "parent": "F1",
+      "class": "gate"
+    },
+    {
+      "id": "F2",
+      "type": "summary",
+      "name": "Compras"
+    },
+    {
+      "id": "C1",
+      "type": "task",
+      "name": "Mobiliario a medida",
+      "duration": "P30D",
+      "parent": "F2"
+    },
+    {
+      "id": "C2",
+      "type": "task",
+      "name": "Equipos de informática y red",
+      "duration": "P20D",
+      "parent": "F2"
+    },
+    {
+      "id": "C3",
+      "type": "task",
+      "name": "Mamparas y puertas",
+      "duration": "P18D",
+      "parent": "F2"
+    },
+    {
+      "id": "F3",
+      "type": "summary",
+      "name": "Preparación en taller"
+    },
+    {
+      "id": "B1",
+      "type": "task",
+      "name": "Fabricación del mobiliario",
+      "duration": "P20D",
+      "parent": "F3"
+    },
+    {
+      "id": "B2",
+      "type": "task",
+      "name": "Configuración de los equipos",
+      "duration": "P22D",
+      "parent": "F3"
+    },
+    {
+      "id": "B3",
+      "type": "task",
+      "name": "Revisión de calidad en taller",
+      "duration": "P6D",
+      "parent": "F3"
+    },
+    {
+      "id": "M2",
+      "type": "milestone",
+      "name": "Mobiliario aprobado",
+      "parent": "F3",
+      "class": "payment",
+      "deadline": "2027-07-16"
+    },
+    {
+      "id": "F4",
+      "type": "summary",
+      "name": "Obra"
+    },
+    {
+      "id": "I1",
+      "type": "task",
+      "name": "Entrega en la oficina",
+      "duration": "P5D",
+      "parent": "F4"
+    },
+    {
+      "id": "I2",
+      "type": "task",
+      "name": "Paredes, suelos y techos",
+      "duration": "P12D",
+      "parent": "F4",
+      "calendar": "oficina"
+    },
+    {
+      "id": "I3",
+      "type": "task",
+      "name": "Montaje de mobiliario y cableado",
+      "duration": "P12D",
+      "parent": "F4"
+    },
+    {
+      "id": "F5",
+      "type": "summary",
+      "name": "Mudanza"
+    },
+    {
+      "id": "P1",
+      "type": "task",
+      "name": "Pruebas de red y sistemas",
+      "duration": "P6D",
+      "parent": "F5"
+    },
+    {
+      "id": "P2",
+      "type": "task",
+      "name": "Mudanza de los puestos de trabajo",
+      "duration": "P8D",
+      "parent": "F5"
+    },
+    {
+      "id": "M3",
+      "type": "milestone",
+      "name": "Entrega y aceptación final",
+      "parent": "F5",
+      "class": "payment"
+    }
+  ],
+  "links": [
+    {
+      "from": "M0",
+      "to": "E1",
+      "type": "FS"
+    },
+    {
+      "from": "E1",
+      "to": "E2",
+      "type": "SS",
+      "lag": "P5D"
+    },
+    {
+      "from": "E1",
+      "to": "E3",
+      "type": "FS"
+    },
+    {
+      "from": "E2",
+      "to": "E3",
+      "type": "FS",
+      "reason": "technical"
+    },
+    {
+      "from": "E3",
+      "to": "M1",
+      "type": "FS"
+    },
+    {
+      "from": "E1",
+      "to": "C1",
+      "type": "FS",
+      "reason": "supplier"
+    },
+    {
+      "from": "E3",
+      "to": "C2",
+      "type": "SS",
+      "lag": "P15D"
+    },
+    {
+      "from": "M1",
+      "to": "C3",
+      "type": "FS"
+    },
+    {
+      "from": "C3",
+      "to": "B1",
+      "type": "FS"
+    },
+    {
+      "from": "C1",
+      "to": "B1",
+      "type": "FS",
+      "strength": "hard",
+      "reason": "supplier"
+    },
+    {
+      "from": "C2",
+      "to": "B2",
+      "type": "FS"
+    },
+    {
+      "from": "B1",
+      "to": "B2",
+      "type": "SS",
+      "lag": "P5D"
+    },
+    {
+      "from": "B1",
+      "to": "B3",
+      "type": "FS"
+    },
+    {
+      "from": "B2",
+      "to": "B3",
+      "type": "FS"
+    },
+    {
+      "from": "B3",
+      "to": "M2",
+      "type": "FS",
+      "reason": "contractual"
+    },
+    {
+      "from": "M2",
+      "to": "I1",
+      "type": "FS"
+    },
+    {
+      "from": "M1",
+      "to": "I2",
+      "type": "FS",
+      "strength": "preferred"
+    },
+    {
+      "from": "I1",
+      "to": "I3",
+      "type": "FS"
+    },
+    {
+      "from": "I2",
+      "to": "I3",
+      "type": "FS",
+      "reason": "permit"
+    },
+    {
+      "from": "I3",
+      "to": "P1",
+      "type": "FS"
+    },
+    {
+      "from": "P1",
+      "to": "P2",
+      "type": "FS"
+    },
+    {
+      "from": "P2",
+      "to": "M3",
+      "type": "FS",
+      "reason": "contractual"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "TR-1",
+      "on": {
+        "event": "hitos.item.completed",
+        "target": "M2"
+      },
+      "if": "item.class == 'payment'",
+      "do": [
+        {
+          "action": "agent.run",
+          "connector": "agente-finanzas"
+        },
+        {
+          "action": "email.send",
+          "connector": "correo-empresa"
+        }
+      ],
+      "approval": {
+        "required": true
+      }
+    }
+  ],
+  "extensions": {}
+}

@@ -1,0 +1,37 @@
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Runtime tests spawn Python (found as python3 or python).
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - run: rustup target add wasm32-unknown-unknown
+      - run: cargo test --workspace
+      # WASM engine, release CLI and the viewers in dist/.
+      - run: bash scripts/build-wasm.sh
+      # npm package: tests (WASM against the native CLI, schema against the plans) and package contents.
+      - run: bash scripts/build-npm.sh --test
+      # Public viewer site (published by pages.yml).
+      - run: bash scripts/build-site.sh
+      # The core can be packaged for crates.io (not published).
+      - run: cargo package -p hitos-core --allow-dirty
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visor
+          path: |
+            dist/
+            !dist/site/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sitio
+          path: dist/site/
+          include-hidden-files: true

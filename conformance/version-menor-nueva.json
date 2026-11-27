@@ -1,0 +1,31 @@
+{
+ "name": "version-menor-nueva",
+ "note": "Formato 0.9: misma versión mayor y menor más nueva. Se calcula, con el aviso HIT-Q001 de que lo guardó un Hitos más nuevo. Los campos que no entiende se conservan.",
+ "input": {
+  "hitos": "0.9",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P2D"
+   }
+  ],
+  "links": [],
+  "x-nuevo": {
+   "a": 1
+  }
+ },
+ "expected": {
+  "A": [
+   "2027-01-04T08:00",
+   "2027-01-05T17:00",
+   0
+  ]
+ },
+ "codes": [
+  "HIT-Q001"
+ ]
+}

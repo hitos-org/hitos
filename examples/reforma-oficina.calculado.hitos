@@ -1,0 +1,752 @@
+{
+  "hitos": "0.1",
+  "project": {
+    "id": "demo-oficina-01",
+    "name": "Reforma de oficina (plan de ejemplo)",
+    "timezone": "Europe/Berlin",
+    "start": "2027-01-11",
+    "calendar": "oficina"
+  },
+  "calendars": [
+    {
+      "id": "oficina",
+      "workdays": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "shifts": [
+        "08:00-12:00",
+        "13:00-17:00"
+      ],
+      "holidays": [
+        "2027-03-26",
+        "2027-03-29",
+        "2027-05-06",
+        "2027-05-17",
+        "2027-05-27"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "F1",
+      "type": "summary",
+      "name": "Diseño"
+    },
+    {
+      "id": "M0",
+      "type": "milestone",
+      "name": "Contrato firmado y anticipo",
+      "parent": "F1",
+      "class": "payment"
+    },
+    {
+      "id": "E1",
+      "type": "task",
+      "name": "Necesidades de espacio",
+      "duration": "P15D",
+      "parent": "F1"
+    },
+    {
+      "id": "E2",
+      "type": "task",
+      "name": "Plano de distribución y mobiliario",
+      "duration": "P8D",
+      "parent": "F1"
+    },
+    {
+      "id": "E3",
+      "type": "task",
+      "name": "Proyecto de interiorismo y permisos",
+      "duration": "P25D",
+      "parent": "F1"
+    },
+    {
+      "id": "M1",
+      "type": "milestone",
+      "name": "Diseño aprobado",
+      "parent": "F1",
+      "class": "gate"
+    },
+    {
+      "id": "F2",
+      "type": "summary",
+      "name": "Compras"
+    },
+    {
+      "id": "C1",
+      "type": "task",
+      "name": "Mobiliario a medida",
+      "duration": "P30D",
+      "parent": "F2"
+    },
+    {
+      "id": "C2",
+      "type": "task",
+      "name": "Equipos de informática y red",
+      "duration": "P20D",
+      "parent": "F2"
+    },
+    {
+      "id": "C3",
+      "type": "task",
+      "name": "Mamparas y puertas",
+      "duration": "P18D",
+      "parent": "F2"
+    },
+    {
+      "id": "F3",
+      "type": "summary",
+      "name": "Preparación en taller"
+    },
+    {
+      "id": "B1",
+      "type": "task",
+      "name": "Fabricación del mobiliario",
+      "duration": "P20D",
+      "parent": "F3"
+    },
+    {
+      "id": "B2",
+      "type": "task",
+      "name": "Configuración de los equipos",
+      "duration": "P22D",
+      "parent": "F3"
+    },
+    {
+      "id": "B3",
+      "type": "task",
+      "name": "Revisión de calidad en taller",
+      "duration": "P6D",
+      "parent": "F3"
+    },
+    {
+      "id": "M2",
+      "type": "milestone",
+      "name": "Mobiliario aprobado",
+      "parent": "F3",
+      "class": "payment",
+      "deadline": "2027-07-16"
+    },
+    {
+      "id": "F4",
+      "type": "summary",
+      "name": "Obra"
+    },
+    {
+      "id": "I1",
+      "type": "task",
+      "name": "Entrega en la oficina",
+      "duration": "P5D",
+      "parent": "F4"
+    },
+    {
+      "id": "I2",
+      "type": "task",
+      "name": "Paredes, suelos y techos",
+      "duration": "P12D",
+      "parent": "F4",
+      "calendar": "oficina"
+    },
+    {
+      "id": "I3",
+      "type": "task",
+      "name": "Montaje de mobiliario y cableado",
+      "duration": "P12D",
+      "parent": "F4"
+    },
+    {
+      "id": "F5",
+      "type": "summary",
+      "name": "Mudanza"
+    },
+    {
+      "id": "P1",
+      "type": "task",
+      "name": "Pruebas de red y sistemas",
+      "duration": "P6D",
+      "parent": "F5"
+    },
+    {
+      "id": "P2",
+      "type": "task",
+      "name": "Mudanza de los puestos de trabajo",
+      "duration": "P8D",
+      "parent": "F5"
+    },
+    {
+      "id": "M3",
+      "type": "milestone",
+      "name": "Entrega y aceptación final",
+      "parent": "F5",
+      "class": "payment"
+    }
+  ],
+  "links": [
+    {
+      "from": "M0",
+      "to": "E1",
+      "type": "FS"
+    },
+    {
+      "from": "E1",
+      "to": "E2",
+      "type": "SS",
+      "lag": "P5D"
+    },
+    {
+      "from": "E1",
+      "to": "E3",
+      "type": "FS"
+    },
+    {
+      "from": "E2",
+      "to": "E3",
+      "type": "FS",
+      "reason": "technical"
+    },
+    {
+      "from": "E3",
+      "to": "M1",
+      "type": "FS"
+    },
+    {
+      "from": "E1",
+      "to": "C1",
+      "type": "FS",
+      "reason": "supplier"
+    },
+    {
+      "from": "E3",
+      "to": "C2",
+      "type": "SS",
+      "lag": "P15D"
+    },
+    {
+      "from": "M1",
+      "to": "C3",
+      "type": "FS"
+    },
+    {
+      "from": "C3",
+      "to": "B1",
+      "type": "FS"
+    },
+    {
+      "from": "C1",
+      "to": "B1",
+      "type": "FS",
+      "strength": "hard",
+      "reason": "supplier"
+    },
+    {
+      "from": "C2",
+      "to": "B2",
+      "type": "FS"
+    },
+    {
+      "from": "B1",
+      "to": "B2",
+      "type": "SS",
+      "lag": "P5D"
+    },
+    {
+      "from": "B1",
+      "to": "B3",
+      "type": "FS"
+    },
+    {
+      "from": "B2",
+      "to": "B3",
+      "type": "FS"
+    },
+    {
+      "from": "B3",
+      "to": "M2",
+      "type": "FS",
+      "reason": "contractual"
+    },
+    {
+      "from": "M2",
+      "to": "I1",
+      "type": "FS"
+    },
+    {
+      "from": "M1",
+      "to": "I2",
+      "type": "FS",
+      "strength": "preferred"
+    },
+    {
+      "from": "I1",
+      "to": "I3",
+      "type": "FS"
+    },
+    {
+      "from": "I2",
+      "to": "I3",
+      "type": "FS",
+      "reason": "permit"
+    },
+    {
+      "from": "I3",
+      "to": "P1",
+      "type": "FS"
+    },
+    {
+      "from": "P1",
+      "to": "P2",
+      "type": "FS"
+    },
+    {
+      "from": "P2",
+      "to": "M3",
+      "type": "FS",
+      "reason": "contractual"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "TR-1",
+      "on": {
+        "event": "hitos.item.completed",
+        "target": "M2"
+      },
+      "if": "item.class == 'payment'",
+      "do": [
+        {
+          "action": "agent.run",
+          "connector": "agente-finanzas"
+        },
+        {
+          "action": "email.send",
+          "connector": "correo-empresa"
+        }
+      ],
+      "approval": {
+        "required": true
+      }
+    }
+  ],
+  "extensions": {},
+  "computed": {
+    "engine": "hitos-core/0.1.2",
+    "inputHash": "sha256:ef6c2abaddf03b6917e792e26424cd0a9e0b97be4fee4699f89b12bc67d38a86",
+    "options": {},
+    "finish": "2027-07-06T17:00",
+    "baseline": null,
+    "baselineFinish": null,
+    "finishVarianceDays": null,
+    "criticalPath": [
+      "M0",
+      "E1",
+      "E3",
+      "M1",
+      "C3",
+      "B1",
+      "B2",
+      "B3",
+      "M2",
+      "I1",
+      "I3",
+      "P1",
+      "P2",
+      "M3"
+    ],
+    "items": {
+      "F1": {
+        "start": "2027-01-11T08:00",
+        "finish": "2027-03-05T17:00",
+        "summary": true,
+        "row": 1
+      },
+      "M0": {
+        "start": "2027-01-11T08:00",
+        "finish": "2027-01-11T08:00",
+        "lateStart": "2027-01-11T08:00",
+        "lateFinish": "2027-01-11T08:00",
+        "totalSlackMinutes": 0,
+        "freeSlackMinutes": 0,
+        "totalSlackDays": 0.0,
+        "critical": true,
+        "driver": {
+          "kind": "project_start"
+        },
+        "remainingMinutes": 0,
+        "row": 2
+      },
+      "E1": {
+        "start": "2027-01-11T08:00",
+        "finish": "2027-01-29T17:00",
+        "lateStart": "2027-01-11T08:00",
+        "lateFinish": "2027-01-29T17:00",
+        "totalSlackMinutes": 0,
+        "freeSlackMinutes": 0,
+        "totalSlackDays": 0.0,
+        "critical": true,
+        "driver": {
+          "kind": "project_start"
+        },
+        "remainingMinutes": 7200,
+        "row": 3
+      },
+      "E2": {
+        "start": "2027-01-18T08:00",
+        "finish": "2027-01-27T17:00",
+        "lateStart": "2027-01-20T08:00",
+        "lateFinish": "2027-01-29T17:00",
+        "totalSlackMinutes": 960,
+        "freeSlackMinutes": 960,
+        "totalSlackDays": 2.0,
+        "critical": false,
+        "driver": {
+          "kind": "link",
+          "from": "E1",
+          "type": "SS"
+        },
+        "remainingMinutes": 3840,
+        "row": 4
+      },
+      "E3": {
+        "start": "2027-02-01T08:00",
+        "finish": "2027-03-05T17:00",
+        "lateStart": "2027-02-01T08:00",
+        "lateFinish": "2027-03-05T17:00",
+        "totalSlackMinutes": 0,
+        "freeSlackMinutes": 0,
+        "totalSlackDays": 0.0,
+        "critical": true,
+        "driver": {
+          "kind": "link",
+          "from": "E1",
+          "type": "FS"
+        },
+        "remainingMinutes": 12000,
+        "row": 5
+      },
+      "M1": {
+        "start": "2027-03-05T17:00",
+        "finish": "2027-03-05T17:00",
+        "lateStart": "2027-03-08T08:00",
+        "lateFinish": "2027-03-08T08:00",
+        "totalSlackMinutes": 0,
+        "freeSlackMinutes": 0,
+        "totalSlackDays": 0.0,
+        "critical": true,
+        "driver": {
+          "kind": "link",
+          "from": "E3",
+          "type": "FS"
+        },
+        "remainingMinutes": 0,
+        "row": 6
+      },
+      "F2": {
+        "start": "2027-02-01T08:00",
+        "finish": "2027-04-02T17:00",
+        "summary": true,
+        "row": 7
+      },
+      "C1": {
+        "start": "2027-02-01T08:00",
+        "finish": "2027-03-12T17:00",
+        "lateStart": "2027-02-18T08:00",
+        "lateFinish": "2027-04-02T17:00",
+        "totalSlackMinutes": 6240,
+        "freeSlackMinutes": 6240,
+        "totalSlackDays": 13.0,
+        "critical": false,
+        "driver": {
+          "kind": "link",
+          "from": "E1",
+          "type": "FS"
+        },
+        "remainingMinutes": 14400,
+        "row": 8
+      },
+      "C2": {
+        "start": "2027-02-22T08:00",
+        "finish": "2027-03-19T17:00",
+        "lateStart": "2027-03-11T08:00",
+        "lateFinish": "2027-04-09T17:00",
+        "totalSlackMinutes": 6240,
+        "freeSlackMinutes": 6240,
+        "totalSlackDays": 13.0,
+        "critical": false,
+        "driver": {
+          "kind": "link",
+          "from": "E3",
+          "type": "SS"
+        },
+        "remainingMinutes": 9600,
+        "row": 9
+      },
+      "C3": {
+        "start": "2027-03-08T08:00",
+        "finish": "2027-04-02T17:00",
+        "lateStart": "2027-03-08T08:00",
+        "lateFinish": "2027-04-02T17:00",
+        "totalSlackMinutes": 0,
+        "freeSlackMinutes": 0,
+        "totalSlackDays": 0.0,
+        "critical": true,
+        "driver": {
+          "kind": "link",
+          "from": "M1",
+          "type": "FS"
+        },
+        "remainingMinutes": 8640,
+        "row": 10
+      },
+      "F3": {
+        "start": "2027-04-05T08:00",
+        "finish": "2027-05-21T17:00",
+        "summary": true,
+        "row": 11
+      },
+      "B1": {
+        "start": "2027-04-05T08:00",
+        "finish": "2027-04-30T17:00",
+        "lateStart": "2027-04-05T08:00",
+        "lateFinish": "2027-04-30T17:00",
+        "totalSlackMinutes": 0,
+        "freeSlackMinutes": 0,
+        "totalSlackDays": 0.0,
+        "critical": true,
+        "driver": {
+          "kind": "link",
+          "from": "C3",
+          "type": "FS"
+        },
+        "remainingMinutes": 9600,
+        "row": 12
+      },
+      "B2": {
+        "start": "2027-04-12T08:00",
+        "finish": "2027-05-12T17:00",
+        "lateStart": "2027-04-12T08:00",
+        "lateFinish": "2027-05-12T17:00",
+        "totalSlackMinutes": 0,
+        "freeSlackMinutes": 0,
+        "totalSlackDays": 0.0,
+        "critical": true,
+        "driver": {
+          "kind": "link",
+          "from": "B1",
+          "type": "SS"
+        },
+        "remainingMinutes": 10560,
+        "row": 13
+      },
+      "B3": {
+        "start": "2027-05-13T08:00",
+        "finish": "2027-05-21T17:00",
+        "lateStart": "2027-05-13T08:00",
+        "lateFinish": "2027-05-21T17:00",
+        "totalSlackMinutes": 0,
+        "freeSlackMinutes": 0,
+        "totalSlackDays": 0.0,
+        "critical": true,
+        "driver": {
+          "kind": "link",
+          "from": "B2",
+          "type": "FS"
+        },
+        "remainingMinutes": 2880,
+        "row": 14
+      },
+      "M2": {
+        "start": "2027-05-21T17:00",
+        "finish": "2027-05-21T17:00",
+        "lateStart": "2027-05-24T08:00",
+        "lateFinish": "2027-05-24T08:00",
+        "totalSlackMinutes": 0,
+        "freeSlackMinutes": 0,
+        "totalSlackDays": 0.0,
+        "critical": true,
+        "driver": {
+          "kind": "link",
+          "from": "B3",
+          "type": "FS"
+        },
+        "remainingMinutes": 0,
+        "row": 15
+      },
+      "F4": {
+        "start": "2027-03-08T08:00",
+        "finish": "2027-06-16T17:00",
+        "summary": true,
+        "row": 16
+      },
+      "I1": {
+        "start": "2027-05-24T08:00",
+        "finish": "2027-05-31T17:00",
+        "lateStart": "2027-05-24T08:00",
+        "lateFinish": "2027-05-31T17:00",
+        "totalSlackMinutes": 0,
+        "freeSlackMinutes": 0,
+        "totalSlackDays": 0.0,
+        "critical": true,
+        "driver": {
+          "kind": "link",
+          "from": "M2",
+          "type": "FS"
+        },
+        "remainingMinutes": 2400,
+        "row": 17
+      },
+      "I2": {
+        "start": "2027-03-08T08:00",
+        "finish": "2027-03-23T17:00",
+        "lateStart": "2027-05-12T08:00",
+        "lateFinish": "2027-05-31T17:00",
+        "totalSlackMinutes": 21120,
+        "freeSlackMinutes": 21120,
+        "totalSlackDays": 44.0,
+        "critical": false,
+        "driver": {
+          "kind": "link",
+          "from": "M1",
+          "type": "FS"
+        },
+        "remainingMinutes": 5760,
+        "row": 18
+      },
+      "I3": {
+        "start": "2027-06-01T08:00",
+        "finish": "2027-06-16T17:00",
+        "lateStart": "2027-06-01T08:00",
+        "lateFinish": "2027-06-16T17:00",
+        "totalSlackMinutes": 0,
+        "freeSlackMinutes": 0,
+        "totalSlackDays": 0.0,
+        "critical": true,
+        "driver": {
+          "kind": "link",
+          "from": "I1",
+          "type": "FS"
+        },
+        "remainingMinutes": 5760,
+        "row": 19
+      },
+      "F5": {
+        "start": "2027-06-17T08:00",
+        "finish": "2027-07-06T17:00",
+        "summary": true,
+        "row": 20
+      },
+      "P1": {
+        "start": "2027-06-17T08:00",
+        "finish": "2027-06-24T17:00",
+        "lateStart": "2027-06-17T08:00",
+        "lateFinish": "2027-06-24T17:00",
+        "totalSlackMinutes": 0,
+        "freeSlackMinutes": 0,
+        "totalSlackDays": 0.0,
+        "critical": true,
+        "driver": {
+          "kind": "link",
+          "from": "I3",
+          "type": "FS"
+        },
+        "remainingMinutes": 2880,
+        "row": 21
+      },
+      "P2": {
+        "start": "2027-06-25T08:00",
+        "finish": "2027-07-06T17:00",
+        "lateStart": "2027-06-25T08:00",
+        "lateFinish": "2027-07-06T17:00",
+        "totalSlackMinutes": 0,
+        "freeSlackMinutes": 0,
+        "totalSlackDays": 0.0,
+        "critical": true,
+        "driver": {
+          "kind": "link",
+          "from": "P1",
+          "type": "FS"
+        },
+        "remainingMinutes": 3840,
+        "row": 22
+      },
+      "M3": {
+        "start": "2027-07-06T17:00",
+        "finish": "2027-07-06T17:00",
+        "lateStart": "2027-07-06T17:00",
+        "lateFinish": "2027-07-06T17:00",
+        "totalSlackMinutes": 0,
+        "freeSlackMinutes": 0,
+        "totalSlackDays": 0.0,
+        "critical": true,
+        "driver": {
+          "kind": "link",
+          "from": "P2",
+          "type": "FS"
+        },
+        "remainingMinutes": 0,
+        "row": 23
+      }
+    },
+    "calendars": {
+      "oficina": {
+        "week": {
+          "1": [
+            "08:00-12:00",
+            "13:00-17:00"
+          ],
+          "2": [
+            "08:00-12:00",
+            "13:00-17:00"
+          ],
+          "3": [
+            "08:00-12:00",
+            "13:00-17:00"
+          ],
+          "4": [
+            "08:00-12:00",
+            "13:00-17:00"
+          ],
+          "5": [
+            "08:00-12:00",
+            "13:00-17:00"
+          ],
+          "6": [],
+          "7": []
+        },
+        "hoursPerDay": 8.0,
+        "hoursPerWeek": 40.0,
+        "base": null,
+        "exceptions": [
+          {
+            "date": "2027-03-26",
+            "shifts": [],
+            "source": "oficina"
+          },
+          {
+            "date": "2027-03-29",
+            "shifts": [],
+            "source": "oficina"
+          },
+          {
+            "date": "2027-05-06",
+            "shifts": [],
+            "source": "oficina"
+          },
+          {
+            "date": "2027-05-17",
+            "shifts": [],
+            "source": "oficina"
+          },
+          {
+            "date": "2027-05-27",
+            "shifts": [],
+            "source": "oficina"
+          }
+        ]
+      }
+    }
+  }
+}

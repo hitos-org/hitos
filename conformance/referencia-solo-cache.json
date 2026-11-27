@@ -1,0 +1,72 @@
+{
+ "name": "referencia-solo-cache",
+ "note": "Sin leer ningún archivo (como hace el visor): se calcula con la caché, sin aviso de desactualizado. Mismo resultado que referencia-no-disponible: T1 el mié 13.",
+ "input": {
+  "hitos": "0.2",
+  "project": {
+   "id": "obra",
+   "start": "2027-01-04"
+  },
+  "references": [
+   {
+    "id": "montaje",
+    "project": "montaje",
+    "source": "montaje.hitos",
+    "cache": {
+     "readAt": "2027-01-03T10:00",
+     "name": "Montaje",
+     "items": [
+      {
+       "id": "F1",
+       "type": "summary",
+       "name": "Fase 1",
+       "start": "2027-01-11T08:00",
+       "finish": "2027-01-12T17:00"
+      },
+      {
+       "id": "E1",
+       "type": "task",
+       "name": "Estructura",
+       "parent": "F1",
+       "start": "2027-01-11T08:00",
+       "finish": "2027-01-12T17:00",
+       "publish": {
+        "key": "estructura",
+        "as": "delivers"
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "items": [
+   {
+    "id": "T1",
+    "type": "task",
+    "duration": "P1D"
+   }
+  ],
+  "links": [
+   {
+    "from": "montaje#estructura",
+    "to": "T1",
+    "type": "FS"
+   }
+  ]
+ },
+ "expected": {
+  "T1": [
+   "2027-01-13T08:00",
+   "2027-01-13T17:00",
+   0
+  ],
+  "montaje:E1": [
+   "2027-01-11T08:00",
+   "2027-01-12T17:00",
+   null
+  ]
+ },
+ "check": {
+  "/references/0/stale": null
+ }
+}

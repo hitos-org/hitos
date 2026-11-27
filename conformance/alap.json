@@ -1,0 +1,52 @@
+{
+ "name": "alap",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "items": [
+   {
+    "id": "X",
+    "type": "task",
+    "duration": "P1D",
+    "constraint": {
+     "type": "ALAP"
+    }
+   },
+   {
+    "id": "Y",
+    "type": "task",
+    "duration": "P5D"
+   },
+   {
+    "id": "Z",
+    "type": "milestone"
+   }
+  ],
+  "links": [
+   {
+    "from": "X",
+    "to": "Z",
+    "type": "FS"
+   },
+   {
+    "from": "Y",
+    "to": "Z",
+    "type": "FS"
+   }
+  ]
+ },
+ "expected": {
+  "X": [
+   "2027-01-08T08:00",
+   "2027-01-08T17:00",
+   0
+  ],
+  "Z": [
+   "2027-01-08T17:00",
+   "2027-01-08T17:00",
+   0
+  ]
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "name": "recursos-costos",
+ "note": "A (2 d) con Ana al 100 %: 16 h × 50 = 800. B (3 d) con Ana al 50 % (12 h × 50 = 600), Montajes al 100 % (24 h × 80 + 100 por uso = 2020), 12,5 m³ de hormigón × 10 = 125, un viaje de 300 y 500 de costo fijo: 3545. Proyecto: 4345.",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04",
+   "currency": "EUR"
+  },
+  "resources": [
+   {
+    "id": "ana",
+    "name": "Ana",
+    "rates": [
+     {
+      "hour": 50
+     }
+    ]
+   },
+   {
+    "id": "montajes",
+    "name": "Montajes SL",
+    "kind": "external",
+    "rates": [
+     {
+      "hour": 80,
+      "perUse": 100
+     }
+    ]
+   },
+   {
+    "id": "hormigon",
+    "name": "Hormigón",
+    "type": "material",
+    "rates": [
+     {
+      "perUnit": 10
+     }
+    ]
+   },
+   {
+    "id": "viaje",
+    "name": "Viaje",
+    "type": "cost"
+   }
+  ],
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P2D"
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "duration": "P3D",
+    "fixedCost": 500
+   }
+  ],
+  "links": [
+   {
+    "from": "A",
+    "to": "B",
+    "type": "FS"
+   }
+  ],
+  "assignments": [
+   {
+    "task": "A",
+    "resource": "ana"
+   },
+   {
+    "task": "B",
+    "resource": "ana",
+    "units": "50%"
+   },
+   {
+    "task": "B",
+    "resource": "montajes",
+    "units": 1
+   },
+   {
+    "task": "B",
+    "resource": "hormigon",
+    "quantity": 12.5
+   },
+   {
+    "task": "B",
+    "resource": "viaje",
+    "amount": 300
+   }
+  ]
+ },
+ "expected": {
+  "A": [
+   "2027-01-04T08:00",
+   "2027-01-05T17:00",
+   0
+  ],
+  "B": [
+   "2027-01-06T08:00",
+   "2027-01-08T17:00",
+   0
+  ]
+ },
+ "costs": {
+  "A": 800,
+  "B": 3545,
+  "": 4345
+ }
+}

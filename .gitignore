@@ -1,0 +1,18 @@
+# Build output
+/target/
+/dist/
+
+# Local runtime state: activations, queue and logs of each installation
+.hitos-runtime/
+
+# Microsoft templates (Aspose.Tasks examples): local testing only, not distributed
+/muestras/msproject/
+.hitos-history/
+
+# Editing in progress (hitos serve): temporary, per machine
+*.hitos.lock
+
+# Private notes, not part of the project
+/privado/
+
+/CLAUDE.md

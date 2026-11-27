@@ -1,0 +1,45 @@
+{
+ "name": "ciclo",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P1D"
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "duration": "P1D"
+   },
+   {
+    "id": "C",
+    "type": "task",
+    "duration": "P1D"
+   }
+  ],
+  "links": [
+   {
+    "from": "A",
+    "to": "B",
+    "type": "FS"
+   },
+   {
+    "from": "B",
+    "to": "C",
+    "type": "FS"
+   },
+   {
+    "from": "C",
+    "to": "A",
+    "type": "FS"
+   }
+  ]
+ },
+ "expected": {},
+ "fails": "HIT-G001"
+}

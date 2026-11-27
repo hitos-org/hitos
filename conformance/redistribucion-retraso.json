@@ -1,0 +1,58 @@
+{
+ "name": "redistribucion-retraso",
+ "note": "Calendario estándar (08-12 y 13-17). El retraso es tiempo transcurrido (24 h por día). A: lun 4 08:00 a mar 5 17:00. B (retraso 1 d, sin predecesoras): lun 4 08:00 + 24 h = mar 5 08:00; termina el mié 6 17:00. C (FS tras A, retraso 4 h): A le permite el mié 6 08:00; + 4 h = 12:00, en la pausa, que se lleva a las 13:00; 1 d termina el jue 7 12:00, fin del proyecto. Holguras: C 0; A 60 (si A acaba el mié 09:00, 09:00 + 4 h = 13:00 y C no se mueve; a las 09:01, sí); B 240 (jue 08:00 a 12:00).",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P2D"
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "duration": "P2D",
+    "levelingDelay": "P1D"
+   },
+   {
+    "id": "C",
+    "type": "task",
+    "duration": "P1D",
+    "levelingDelay": "PT4H"
+   }
+  ],
+  "links": [
+   {
+    "from": "A",
+    "to": "C",
+    "type": "FS"
+   }
+  ]
+ },
+ "expected": {
+  "A": [
+   "2027-01-04T08:00",
+   "2027-01-05T17:00",
+   60
+  ],
+  "B": [
+   "2027-01-05T08:00",
+   "2027-01-06T17:00",
+   240
+  ],
+  "C": [
+   "2027-01-06T13:00",
+   "2027-01-07T12:00",
+   0
+  ]
+ },
+ "check": {
+  "/items/B/driver/kind": "leveling",
+  "/items/C/driver/kind": "leveling",
+  "/finish": "2027-01-07T12:00"
+ }
+}

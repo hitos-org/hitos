@@ -1,0 +1,36 @@
+{
+ "name": "sf-lag",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P2D"
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "duration": "P3D"
+   }
+  ],
+  "links": [
+   {
+    "from": "A",
+    "to": "B",
+    "type": "SF",
+    "lag": "P5D"
+   }
+  ]
+ },
+ "expected": {
+  "B": [
+   "2027-01-06T08:00",
+   "2027-01-08T17:00",
+   0
+  ]
+ }
+}

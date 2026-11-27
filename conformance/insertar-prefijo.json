@@ -1,0 +1,38 @@
+{
+ "name": "insertar-prefijo",
+ "note": "Se inserta el proyecto «otro» en «obra». Su A choca con la A del destino y pasa a ser otro.A; C no choca y conserva su id. Ambos quedan bajo el resumen nuevo «otro» y la relación A → C se reasigna a otro.A → C. Fechas: en obra, A (2 d) lun 4–mar 5 y B (1 d) mié 6, críticas. otro.A (1 d) va el lun 4 y C (1 d) el mar 5; el plan termina el mié 6 17:00, así que les queda 1 d = 480 min de holgura.",
+ "target": {
+  "hitos": "0.1",
+  "project": {"id": "obra", "name": "Obra", "start": "2027-01-04"},
+  "items": [{"id": "A", "type": "task", "duration": "P2D"}, {"id": "B", "type": "task", "duration": "P1D"}],
+  "links": [{"from": "A", "to": "B", "type": "FS"}]
+ },
+ "other": {
+  "hitos": "0.1",
+  "project": {"id": "otro", "name": "Otro", "start": "2027-01-04"},
+  "items": [{"id": "A", "type": "task", "duration": "P1D"}, {"id": "C", "type": "task", "duration": "P1D"}],
+  "links": [{"from": "A", "to": "C", "type": "FS"}]
+ },
+ "under": null,
+ "prefix": null,
+ "input": {
+  "hitos": "0.1",
+  "project": {"id": "obra", "name": "Obra", "start": "2027-01-04"},
+  "items": [
+   {"id": "A", "type": "task", "duration": "P2D"},
+   {"id": "B", "type": "task", "duration": "P1D"},
+   {"id": "otro", "type": "summary", "name": "Otro"},
+   {"id": "otro.A", "type": "task", "duration": "P1D", "parent": "otro"},
+   {"id": "C", "type": "task", "duration": "P1D", "parent": "otro"}
+  ],
+  "links": [{"from": "A", "to": "B", "type": "FS"}, {"from": "otro.A", "to": "C", "type": "FS"}]
+ },
+ "expected": {
+  "A": ["2027-01-04T08:00", "2027-01-05T17:00", 0],
+  "B": ["2027-01-06T08:00", "2027-01-06T17:00", 0],
+  "otro.A": ["2027-01-04T08:00", "2027-01-04T17:00", 480],
+  "C": ["2027-01-05T08:00", "2027-01-05T17:00", 480],
+  "otro": ["2027-01-04T08:00", "2027-01-05T17:00", null]
+ },
+ "critical": ["A", "B"]
+}

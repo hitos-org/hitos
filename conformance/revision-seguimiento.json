@@ -1,0 +1,158 @@
+{
+ "name": "revision-seguimiento",
+ "note": "Revisión, seguimiento. Fecha de estado 14/01 (00:00). Filas: A1 B2 C3 D4 E5 F6. A terminada: no cuenta. B (5 d, LB 11–15/01) empezada el 11 con 10 %: esperado = 3 d de 5 transcurridos el 14 → 1440/2400 = 60 %; diferencia 50 > 25 → V032. Lo pendiente (2160 min) se reanuda el 14 → fin 20/01 12:00, 2,5 d después de su fin en LB (15/01 17:00) → V034. C (2 d, LB 11–12/01) sin empezar: su fin previsto ya pasó → V031 con 1 d de retraso (el día 13). D (3 d, LB 13–15/01) sin empezar: debía comenzar el 13 → V030, 1 d. E (hito tras B, C y D, LB 15/01 17:00) se prevé el 20/01 12:00: +2,5 d > 2 (project.review.milestoneSlipDays) → V035. F (10 d, LB 11–22/01) empezada el 11 con 90 %: esperado 1440/4800 = 30 %; diferencia -60 → V033 (adelantada); termina el 22/01 17:00 = su LB, sin V034. Fin del proyecto = fin de LB → sin V013. Holguras: B y E 2,5 d, C 5 d, D 4 d → sin V010.",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04",
+   "statusDate": "2027-01-14",
+   "baseline": "BL0",
+   "review": {
+    "milestoneSlipDays": 2
+   }
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "name": "Alpha",
+    "duration": "P5D",
+    "actualStart": "2027-01-04",
+    "actualFinish": "2027-01-08",
+    "percentComplete": 100
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "name": "Beta",
+    "duration": "P5D",
+    "actualStart": "2027-01-11",
+    "percentComplete": 10
+   },
+   {
+    "id": "C",
+    "type": "task",
+    "name": "Gamma",
+    "duration": "P2D"
+   },
+   {
+    "id": "D",
+    "type": "task",
+    "name": "Delta",
+    "duration": "P3D"
+   },
+   {
+    "id": "E",
+    "type": "milestone",
+    "name": "Ready"
+   },
+   {
+    "id": "F",
+    "type": "task",
+    "name": "Phi",
+    "duration": "P10D",
+    "actualStart": "2027-01-11",
+    "percentComplete": 90
+   }
+  ],
+  "links": [
+   {
+    "from": "A",
+    "to": "B"
+   },
+   {
+    "from": "A",
+    "to": "C"
+   },
+   {
+    "from": "A",
+    "to": "D"
+   },
+   {
+    "from": "A",
+    "to": "F"
+   },
+   {
+    "from": "B",
+    "to": "E"
+   },
+   {
+    "from": "C",
+    "to": "E"
+   },
+   {
+    "from": "D",
+    "to": "E"
+   }
+  ],
+  "baselines": [
+   {
+    "id": "BL0",
+    "items": {
+     "A": {
+      "start": "2027-01-04T08:00",
+      "finish": "2027-01-08T17:00"
+     },
+     "B": {
+      "start": "2027-01-11T08:00",
+      "finish": "2027-01-15T17:00"
+     },
+     "C": {
+      "start": "2027-01-11T08:00",
+      "finish": "2027-01-12T17:00"
+     },
+     "D": {
+      "start": "2027-01-13T08:00",
+      "finish": "2027-01-15T17:00"
+     },
+     "E": {
+      "start": "2027-01-15T17:00",
+      "finish": "2027-01-15T17:00"
+     },
+     "F": {
+      "start": "2027-01-11T08:00",
+      "finish": "2027-01-22T17:00"
+     }
+    }
+   }
+  ]
+ },
+ "expected": {
+  "B": [
+   "2027-01-11T08:00",
+   "2027-01-20T12:00",
+   null
+  ],
+  "E": [
+   "2027-01-20T12:00",
+   "2027-01-20T12:00",
+   null
+  ],
+  "F": [
+   "2027-01-11T08:00",
+   "2027-01-22T17:00",
+   0
+  ]
+ },
+ "review": [
+  "HIT-V032",
+  "HIT-V034",
+  "HIT-V031",
+  "HIT-V030",
+  "HIT-V035",
+  "HIT-V033"
+ ],
+ "reviewCheck": {
+  "/findings/0/data/expectedPercent": 60,
+  "/findings/0/data/percentComplete": 10,
+  "/findings/1/data/varianceDays": 2.5,
+  "/findings/2/item": "C",
+  "/findings/2/data/lateDays": 1,
+  "/findings/2/data/basis": "baseline",
+  "/findings/3/item": "D",
+  "/findings/3/data/lateDays": 1,
+  "/findings/4/data/varianceDays": 2.5,
+  "/findings/5/data/expectedPercent": 30,
+  "/options/milestoneSlipDays": 2
+ }
+}

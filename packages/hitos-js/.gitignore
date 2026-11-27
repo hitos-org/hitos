@@ -1,0 +1,6 @@
+# Generados por scripts/build-npm.sh
+/hitos.wasm
+/schema/
+/LICENSE
+/NOTICE
+*.tgz

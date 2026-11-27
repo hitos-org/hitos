@@ -1,0 +1,43 @@
+{
+  "hitos": "0.1",
+  "project": {
+    "id": "sur",
+    "name": "Edificio sur",
+    "start": "2027-03-08",
+    "calendar": "lun-vie-8-17",
+    "currency": "EUR"
+  },
+  "calendars": [
+    {
+      "id": "lun-vie-8-17",
+      "name": "lun-vie-8-17",
+      "workdays": [1, 2, 3, 4, 5],
+      "shifts": ["08:00-12:00", "13:00-17:00"],
+      "holidays": ["2027-03-19"]
+    }
+  ],
+  "resources": [
+    { "id": "ana", "name": "Ana Ruiz (jefa de obra)", "rates": [{ "hour": 45 }] },
+    { "id": "luis", "name": "Luis Gómez (montador)", "rates": [{ "hour": 30 }] },
+    { "id": "marta", "name": "Marta Vidal (ingeniera)", "rates": [{ "hour": 50 }] }
+  ],
+  "items": [
+    { "id": "S1", "type": "task", "name": "Ingeniería de detalle", "duration": "P4D" },
+    { "id": "S3", "type": "task", "name": "Permisos y replanteo", "duration": "P5D" },
+    { "id": "E1", "type": "task", "name": "Montaje con los equipos de norte", "duration": "P5D" },
+    { "id": "S2", "type": "task", "name": "Puesta en marcha", "duration": "P3D" },
+    { "id": "H", "type": "milestone", "name": "Edificio sur en servicio" }
+  ],
+  "links": [
+    { "from": "S1", "to": "E1", "type": "FS" },
+    { "from": "S3", "to": "E1", "type": "FS" },
+    { "from": "E1", "to": "S2", "type": "FS" },
+    { "from": "S2", "to": "H", "type": "FS" }
+  ],
+  "assignments": [
+    { "task": "S1", "resource": "marta" },
+    { "task": "S3", "resource": "ana" },
+    { "task": "E1", "resource": "luis" },
+    { "task": "S2", "resource": "marta" }
+  ]
+}

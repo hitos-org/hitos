@@ -1,0 +1,24 @@
+{
+ "name": "id-duplicado",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P1D"
+   },
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P1D"
+   }
+  ],
+  "links": []
+ },
+ "expected": {},
+ "fails": "HIT-R002"
+}

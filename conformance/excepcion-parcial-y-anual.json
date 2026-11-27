@@ -1,0 +1,44 @@
+{
+ "name": "excepcion-parcial-y-anual",
+ "note": "Mar 5 solo de 08:00 a 12:00; el 6 de enero no se trabaja ningún año. A (1440 min) desde el lun 4: lun 480, mar 240, mié 0, jue 480, vie 240 → vie 8 a las 12:00.",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04",
+   "calendar": "c"
+  },
+  "calendars": [
+   {
+    "id": "c",
+    "exceptions": [
+     {
+      "date": "2027-01-05",
+      "shifts": [
+       "08:00-12:00"
+      ]
+     },
+     {
+      "every": "year",
+      "date": "01-06",
+      "name": "Reyes"
+     }
+    ]
+   }
+  ],
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P3D"
+   }
+  ],
+  "links": []
+ },
+ "expected": {
+  "A": [
+   "2027-01-04T08:00",
+   "2027-01-08T12:00",
+   0
+  ]
+ }
+}

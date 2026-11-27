@@ -1,0 +1,122 @@
+{
+ "name": "referencia-fin-propio",
+ "note": "El fin de un plan es el de sus propios elementos. montaje publica M7 (piezas, mié 6 17:00) y ACE (aceptacion), que sigue a X (10 d, lun 4 08:00 → vie 15 17:00) y queda en el vie 15 17:00. Obra solo depende de piezas: T1 (2 d) lun 4 → mar 5 17:00; T2 (2 d) jue 7 08:00 → vie 8 17:00. El fin de obra es el vie 8 17:00, no el vie 15: T2 tiene holgura 0 y T1 1 d = 480 min, como si ACE no existiera. Ni ACE ni M7 entran en la ruta crítica de obra. Montaje lo comparte todo (por defecto): su resumen va del lun 4 08:00 (F y X) al vie 15 17:00.",
+ "referenced": {
+  "montaje": {
+   "hitos": "0.2",
+   "project": {
+    "id": "montaje",
+    "name": "Montaje",
+    "start": "2027-01-04"
+   },
+   "items": [
+    {
+     "id": "F",
+     "type": "task",
+     "duration": "P3D"
+    },
+    {
+     "id": "M7",
+     "type": "milestone",
+     "name": "Piezas en obra",
+     "publish": {
+      "key": "piezas",
+      "as": "delivers"
+     }
+    },
+    {
+     "id": "X",
+     "type": "task",
+     "duration": "P10D"
+    },
+    {
+     "id": "ACE",
+     "type": "milestone",
+     "name": "Pruebas de aceptación",
+     "publish": {
+      "key": "aceptacion",
+      "as": "delivers"
+     }
+    }
+   ],
+   "links": [
+    {
+     "from": "F",
+     "to": "M7",
+     "type": "FS"
+    },
+    {
+     "from": "X",
+     "to": "ACE",
+     "type": "FS"
+    }
+   ]
+  }
+ },
+ "input": {
+  "hitos": "0.2",
+  "project": {
+   "id": "obra",
+   "start": "2027-01-04"
+  },
+  "references": [
+   {
+    "id": "montaje",
+    "project": "montaje",
+    "source": "montaje.hitos"
+   }
+  ],
+  "items": [
+   {
+    "id": "T1",
+    "type": "task",
+    "duration": "P2D"
+   },
+   {
+    "id": "T2",
+    "type": "task",
+    "duration": "P2D"
+   }
+  ],
+  "links": [
+   {
+    "from": "T1",
+    "to": "T2",
+    "type": "FS"
+   },
+   {
+    "from": "montaje#piezas",
+    "to": "T2",
+    "type": "FS"
+   }
+  ]
+ },
+ "expected": {
+  "T1": [
+   "2027-01-04T08:00",
+   "2027-01-05T17:00",
+   480
+  ],
+  "T2": [
+   "2027-01-07T08:00",
+   "2027-01-08T17:00",
+   0
+  ],
+  "montaje:ACE": [
+   "2027-01-15T17:00",
+   "2027-01-15T17:00",
+   null
+  ],
+  "montaje": [
+   "2027-01-04T08:00",
+   "2027-01-15T17:00",
+   null
+  ]
+ },
+ "check": {
+  "/finish": "2027-01-08T17:00"
+ },
+ "critical": [
+  "T2"
+ ]
+}

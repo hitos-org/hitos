@@ -1,0 +1,143 @@
+{
+ "name": "costo-por-periodo",
+ "note": "Costo por semana (§7.9.1), lunes a domingo. A (4 a 15 de enero) con Ana a 50/h: 4000 repartidos, 400 por día; costo fijo 1000 al inicio (fixedCostAccrual start), el lunes 4. B (18 a 29) con Bob a 40/h y accrue end: 80 h × 40 = 3200 el viernes 29. Semanas: 3000, 2000, 0, 3200; acumulado 3000, 5000, 5000, 8200. Línea base (como el valor planificado): A 5000 en 10 días = 500/día → 2500, 2500; B 3200 = 320/día → 1600, 1600; acumulado 2500, 5000, 6600, 8200.",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04",
+   "baseline": "BL0"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P10D",
+    "fixedCost": 1000,
+    "fixedCostAccrual": "start"
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "duration": "P10D"
+   }
+  ],
+  "links": [
+   {
+    "from": "A",
+    "to": "B"
+   }
+  ],
+  "resources": [
+   {
+    "id": "ana",
+    "name": "Ana",
+    "rates": [
+     {
+      "hour": 50
+     }
+    ]
+   },
+   {
+    "id": "bob",
+    "name": "Bob",
+    "kind": "external",
+    "accrue": "end",
+    "rates": [
+     {
+      "hour": 40
+     }
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "task": "A",
+    "resource": "ana"
+   },
+   {
+    "task": "B",
+    "resource": "bob"
+   }
+  ],
+  "baselines": [
+   {
+    "id": "BL0",
+    "name": "Inicial",
+    "items": {
+     "A": {
+      "start": "2027-01-04T08:00",
+      "finish": "2027-01-15T17:00",
+      "cost": 5000
+     },
+     "B": {
+      "start": "2027-01-18T08:00",
+      "finish": "2027-01-29T17:00",
+      "cost": 3200
+     }
+    }
+   }
+  ]
+ },
+ "costs": {
+  "A": 5000,
+  "B": 3200,
+  "": 8200
+ },
+ "check": {
+  "/costByKind/internal": 4000,
+  "/costByKind/external": 3200,
+  "/costByKind/fixed": 1000
+ },
+ "periods": {
+  "from": "2027-01-04",
+  "to": "2027-01-31",
+  "step": "week",
+  "check": {
+   "/cost": [
+    3000,
+    2000,
+    0,
+    3200
+   ],
+   "/cumCost": [
+    3000,
+    5000,
+    5000,
+    8200
+   ],
+   "/baseline": [
+    2500,
+    2500,
+    1600,
+    1600
+   ],
+   "/cumBaseline": [
+    2500,
+    5000,
+    6600,
+    8200
+   ],
+   "/rows/0/cost": [
+    2000,
+    2000,
+    0,
+    0
+   ],
+   "/rows/1/cost": [
+    0,
+    0,
+    0,
+    3200
+   ],
+   "/rows/2/id": "",
+   "/rows/2/kind": "fixed",
+   "/rows/2/cost": [
+    1000,
+    0,
+    0,
+    0
+   ],
+   "/totals/external": 3200
+  }
+ }
+}

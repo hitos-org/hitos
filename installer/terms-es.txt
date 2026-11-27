@@ -1,0 +1,20 @@
+﻿Hitos: condiciones de uso. Léelas antes de instalar.
+
+1. Qué es Hitos
+Hitos es un proyecto gratuito, privado y no comercial de Henry Rasenack. Es una ayuda para planificar: calcula fechas, costos y cargas de trabajo a partir de los datos que introduces.
+
+2. Lo usas bajo tu propia responsabilidad
+Al instalar y usar Hitos aceptas que lo usas por tu cuenta y riesgo y bajo tu propia responsabilidad. En particular, eres responsable de:
+- comprobar sus resultados (fechas, costos, recursos, informes) antes de basarte en ellos para decisiones, ofertas, contratos o plazos;
+- los datos que introduces y de guardar copias de seguridad de tus planes;
+- lo que conectas a él (proveedores de IA, servidores de correo, webhooks) y los datos que envías allí.
+
+3. Sin garantía, responsabilidad limitada
+Hitos se ofrece "tal cual", gratis y sin garantía de ningún tipo. En la medida en que la ley lo permita, el autor no responde de ningún daño causado por usar Hitos o por no poder usarlo, como pérdida de datos, retrasos, costos o lucro cesante. Solo queda la responsabilidad que la ley no permite excluir: por dolo y negligencia grave, por daños a la vida, el cuerpo o la salud, y la responsabilidad por productos (derecho alemán, §§ 521, 523 y 524 del BGB).
+
+4. Licencia
+Gratis para todos, también para empresas, en sus proyectos y en los de sus clientes. Vender Hitos, vender un producto basado en él u ofrecerlo como servicio alojado de pago requiere una licencia aparte. La licencia completa (Business Source License 1.1, archivo LICENSE) se instala con el programa.
+
+Contacto: info@hitos.org
+
+Al elegir "Acepto el acuerdo" aceptas estas condiciones.

@@ -1,0 +1,81 @@
+{
+ "name": "tarifa-por-fecha-y-horas-extra",
+ "note": "A (5 d, lunes 4 a viernes 8) con Ana: su tarifa pasa de 50 a 100 el viernes 8. Lunes a jueves 32 h × 50 = 1600; viernes 8 h × 100 = 800; costo por uso de la tarifa del inicio, 10: 2410 (antes, todo a 50: 2010). B (2 d, 16 h) con Bob a 40/h y 60/h en horas extra, 4 h de horas extra: 12 h × 40 + 4 h × 60 = 720. Proyecto 3130.",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P5D"
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "duration": "P2D"
+   }
+  ],
+  "links": [],
+  "resources": [
+   {
+    "id": "ana",
+    "name": "Ana",
+    "rates": [
+     {
+      "hour": 50,
+      "perUse": 10
+     },
+     {
+      "from": "2027-01-08",
+      "hour": 100,
+      "perUse": 20
+     }
+    ]
+   },
+   {
+    "id": "bob",
+    "name": "Bob",
+    "rates": [
+     {
+      "hour": 40,
+      "overtime": 60
+     }
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "task": "A",
+    "resource": "ana"
+   },
+   {
+    "task": "B",
+    "resource": "bob",
+    "overtimeWork": 4
+   }
+  ]
+ },
+ "expected": {
+  "A": [
+   "2027-01-04T08:00",
+   "2027-01-08T17:00",
+   null
+  ],
+  "B": [
+   "2027-01-04T08:00",
+   "2027-01-05T17:00",
+   null
+  ]
+ },
+ "costs": {
+  "A": 2410,
+  "B": 720,
+  "": 3130
+ },
+ "check": {
+  "/items/B/workHours": 16
+ }
+}

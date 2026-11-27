@@ -1,0 +1,36 @@
+{
+ "name": "lag-negativo",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P5D"
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "duration": "P1D"
+   }
+  ],
+  "links": [
+   {
+    "from": "A",
+    "to": "B",
+    "type": "FS",
+    "lag": "-P2D"
+   }
+  ]
+ },
+ "expected": {
+  "B": [
+   "2027-01-07T08:00",
+   "2027-01-07T17:00",
+   null
+  ]
+ }
+}

@@ -1,0 +1,21 @@
+[package]
+name = "hitos-runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+readme = "../../README.md"
+description = "Local runtime for Hitos plans: triggers, connectors (webhook, command, outbox), agents and MCP server."
+keywords = ["project-management", "scheduling", "triggers", "mcp", "agents"]
+categories = ["date-and-time", "network-programming"]
+
+[dependencies]
+hitos-core.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+# Secure random tokens (already in the tree through ring).
+getrandom = "0.2"
+ureq = "3"
+# SMTP connector: the same TLS that ureq already uses.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "1"

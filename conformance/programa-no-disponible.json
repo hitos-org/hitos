@@ -1,0 +1,43 @@
+{
+ "name": "programa-no-disponible",
+ "note": "El archivo de sur no se pudo leer: entra como una tarea fija (MSO) con sus últimas fechas conocidas, lun 11 08:00 → mar 12 17:00 = 2 d = 960 min, y aviso HIT-M001. La relación norte:M3 → sur:E1 apunta a esa tarea, pero queda como informativa: E1 era una tarea interna de sur y una fecha vieja no debe empujar ni ser empujada. norte termina el mié 6 17:00 (A, 3 d desde el lun 4); el programa termina con sur el mar 12 17:00, así que A y M3 tienen de holgura jue, vie, lun y mar = 1920 min.",
+ "program": {
+  "hitos": "0.1",
+  "project": {"id": "plantas", "name": "Plantas", "start": "2027-01-04"},
+  "subprojects": [
+   {"id": "norte", "source": "norte.hitos"},
+   {"id": "sur", "source": "sur.hitos", "lastKnown": {"name": "Planta sur", "start": "2027-01-11T08:00", "finish": "2027-01-12T17:00"}}
+  ],
+  "links": [{"from": "norte:M3", "to": "sur:E1", "type": "FS"}]
+ },
+ "subprojects": {
+  "norte": {
+   "hitos": "0.1",
+   "project": {"id": "norte", "name": "Planta norte", "start": "2027-01-04"},
+   "items": [{"id": "A", "type": "task", "duration": "P3D"}, {"id": "M3", "type": "milestone"}],
+   "links": [{"from": "A", "to": "M3", "type": "FS"}]
+  },
+  "sur": null
+ },
+ "input": {
+  "hitos": "0.1",
+  "project": {"id": "plantas", "name": "Plantas", "start": "2027-01-04"},
+  "items": [
+   {"id": "norte", "type": "summary", "name": "Planta norte", "source": "norte.hitos"},
+   {"id": "norte:A", "type": "task", "duration": "P3D", "parent": "norte"},
+   {"id": "norte:M3", "type": "milestone", "parent": "norte"},
+   {"id": "sur", "type": "task", "name": "Planta sur (desactualizado)", "constraint": {"type": "MSO", "date": "2027-01-11T08:00"}, "stale": true, "source": "sur.hitos", "duration": "PT960M"}
+  ],
+  "links": [
+   {"from": "norte:A", "to": "norte:M3", "type": "FS"},
+   {"from": "norte:M3", "to": "sur", "type": "FS", "strength": "info"}
+  ]
+ },
+ "expected": {
+  "norte:A": ["2027-01-04T08:00", "2027-01-06T17:00", 1920],
+  "norte:M3": ["2027-01-06T17:00", "2027-01-06T17:00", 1920],
+  "sur": ["2027-01-11T08:00", "2027-01-12T17:00", 0]
+ },
+ "critical": ["sur"],
+ "combineCodes": ["HIT-M001"]
+}

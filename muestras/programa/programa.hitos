@@ -1,0 +1,36 @@
+{
+  "hitos": "0.1",
+  "project": {
+    "id": "plantas-2027",
+    "name": "Programa de edificios 2027",
+    "start": "2027-03-01"
+  },
+  "subprojects": [
+    {
+      "id": "norte",
+      "source": "edificio-norte.hitos",
+      "lastKnown": {
+        "name": "Planta norte",
+        "start": "2027-03-01T08:00",
+        "finish": "2027-03-24T17:00"
+      }
+    },
+    {
+      "id": "sur",
+      "source": "edificio-sur.hitos",
+      "lastKnown": {
+        "name": "Planta sur",
+        "start": "2027-03-08T08:00",
+        "finish": "2027-04-05T17:00"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "norte:M3",
+      "to": "sur:E1",
+      "type": "FS",
+      "lag": "P2D"
+    }
+  ]
+}

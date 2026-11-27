@@ -1,0 +1,30 @@
+{
+ "name": "resumen-dentro-de-si",
+ "note": "Una tarea no puede relacionarse con el resumen que la contiene.",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "items": [
+   {
+    "id": "F",
+    "type": "summary"
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "duration": "P2D",
+    "parent": "F"
+   }
+  ],
+  "links": [
+   {
+    "from": "B",
+    "to": "F",
+    "type": "FS"
+   }
+  ]
+ },
+ "fails": "HIT-G004"
+}

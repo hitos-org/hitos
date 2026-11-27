@@ -1,0 +1,125 @@
+{
+ "name": "referencia-compartir-todo",
+ "note": "El mismo montaje con share full: se ven todos sus elementos con sus fechas. F lun 4 08:00 → mié 6 17:00, X (2 d) lun 4 → mar 5 17:00, M7 mié 6 17:00; S resume F y M7 (lun 4 → mié 6 17:00) y montaje resume todo (lun 4 → mié 6 17:00). Obra queda igual que en referencia-entrega-a-tiempo.",
+ "referenced": {
+  "montaje": {
+   "hitos": "0.2",
+   "project": {
+    "id": "montaje",
+    "name": "Montaje",
+    "start": "2027-01-04",
+    "share": "full"
+   },
+   "items": [
+    {
+     "id": "S",
+     "type": "summary",
+     "name": "Fabricación"
+    },
+    {
+     "id": "F",
+     "type": "task",
+     "name": "Fabricar piezas",
+     "duration": "P3D",
+     "parent": "S"
+    },
+    {
+     "id": "M7",
+     "type": "milestone",
+     "name": "Piezas en obra",
+     "parent": "S",
+     "publish": {
+      "key": "piezas",
+      "as": "delivers"
+     }
+    },
+    {
+     "id": "X",
+     "type": "task",
+     "name": "Interno",
+     "duration": "P2D"
+    }
+   ],
+   "links": [
+    {
+     "from": "F",
+     "to": "M7",
+     "type": "FS"
+    }
+   ]
+  }
+ },
+ "input": {
+  "hitos": "0.2",
+  "project": {
+   "id": "obra",
+   "name": "Obra",
+   "start": "2027-01-04"
+  },
+  "references": [
+   {
+    "id": "montaje",
+    "project": "montaje",
+    "source": "montaje.hitos"
+   }
+  ],
+  "items": [
+   {
+    "id": "T1",
+    "type": "task",
+    "name": "Preparar",
+    "duration": "P2D"
+   },
+   {
+    "id": "T2",
+    "type": "task",
+    "name": "Montaje mecánico",
+    "duration": "P2D",
+    "publish": {
+     "key": "montaje-mecanico",
+     "as": "needs",
+     "from": "montaje#piezas"
+    }
+   }
+  ],
+  "links": [
+   {
+    "from": "T1",
+    "to": "T2",
+    "type": "FS"
+   },
+   {
+    "from": "montaje#piezas",
+    "to": "T2",
+    "type": "FS"
+   }
+  ]
+ },
+ "expected": {
+  "T2": [
+   "2027-01-07T08:00",
+   "2027-01-08T17:00",
+   0
+  ],
+  "montaje:F": [
+   "2027-01-04T08:00",
+   "2027-01-06T17:00",
+   null
+  ],
+  "montaje:X": [
+   "2027-01-04T08:00",
+   "2027-01-05T17:00",
+   null
+  ],
+  "montaje:S": [
+   "2027-01-04T08:00",
+   "2027-01-06T17:00",
+   null
+  ],
+  "montaje": [
+   "2027-01-04T08:00",
+   "2027-01-06T17:00",
+   null
+  ]
+ }
+}

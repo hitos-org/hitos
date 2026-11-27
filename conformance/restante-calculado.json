@@ -1,0 +1,68 @@
+{
+ "name": "restante-calculado",
+ "note": "Calendario estándar. A: 4 d, empezada el lun 4, al 50 %: 2 d hechos (lun 4 y mar 5). Fecha de estado mié 6 00:00: lo pendiente se reanuda ahí (resume) y quedan 2 d = 960 min (mié 6 y jue 7). B: 3 d sin empezar tras A: vie 8 a mar 12, le faltan sus 3 d = 1440 min. C: terminada, le falta 0. M: hito, 0.",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04",
+   "statusDate": "2027-01-06"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P4D",
+    "actualStart": "2027-01-04",
+    "percentComplete": 50
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "duration": "P3D"
+   },
+   {
+    "id": "C",
+    "type": "task",
+    "duration": "P1D",
+    "actualStart": "2027-01-04",
+    "actualFinish": "2027-01-04",
+    "percentComplete": 100
+   },
+   {
+    "id": "M",
+    "type": "milestone"
+   }
+  ],
+  "links": [
+   {
+    "from": "A",
+    "to": "B",
+    "type": "FS"
+   },
+   {
+    "from": "B",
+    "to": "M",
+    "type": "FS"
+   }
+  ]
+ },
+ "expected": {
+  "A": [
+   "2027-01-04T08:00",
+   "2027-01-07T17:00",
+   0
+  ],
+  "B": [
+   "2027-01-08T08:00",
+   "2027-01-12T17:00",
+   0
+  ]
+ },
+ "check": {
+  "/items/A/remainingMinutes": 960,
+  "/items/A/resume": "2027-01-06T00:00",
+  "/items/B/remainingMinutes": 1440,
+  "/items/C/remainingMinutes": 0,
+  "/items/M/remainingMinutes": 0
+ }
+}

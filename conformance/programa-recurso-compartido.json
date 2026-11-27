@@ -1,0 +1,47 @@
+{
+ "name": "programa-recurso-compartido",
+ "note": "Ana es la misma persona en los dos subproyectos (mismo id). En norte trabaja T1 (3 d) del lun 4 al mié 6; en sur, que empieza el mar 5, trabaja U1 (2 d) del mar 5 al mié 6. Por separado ninguno la sobreasigna; combinados, el mar 5 y el mié 6 está al 200 %: HIT-Q040. Las dos tareas terminan el mié 6 17:00, el fin del programa: holgura 0.",
+ "program": {
+  "hitos": "0.1",
+  "project": {"id": "plantas", "name": "Plantas", "start": "2027-01-04"},
+  "subprojects": [{"id": "norte", "source": "norte.hitos"}, {"id": "sur", "source": "sur.hitos"}],
+  "links": []
+ },
+ "subprojects": {
+  "norte": {
+   "hitos": "0.1",
+   "project": {"id": "norte", "name": "Planta norte", "start": "2027-01-04"},
+   "resources": [{"id": "ana", "name": "Ana"}],
+   "items": [{"id": "T1", "type": "task", "duration": "P3D"}],
+   "links": [],
+   "assignments": [{"task": "T1", "resource": "ana"}]
+  },
+  "sur": {
+   "hitos": "0.1",
+   "project": {"id": "sur", "name": "Planta sur", "start": "2027-01-05"},
+   "resources": [{"id": "ana", "name": "Ana"}],
+   "items": [{"id": "U1", "type": "task", "duration": "P2D"}],
+   "links": [],
+   "assignments": [{"task": "U1", "resource": "ana"}]
+  }
+ },
+ "input": {
+  "hitos": "0.1",
+  "project": {"id": "plantas", "name": "Plantas", "start": "2027-01-04"},
+  "items": [
+   {"id": "norte", "type": "summary", "name": "Planta norte", "source": "norte.hitos"},
+   {"id": "norte:T1", "type": "task", "duration": "P3D", "parent": "norte"},
+   {"id": "sur", "type": "summary", "name": "Planta sur", "source": "sur.hitos"},
+   {"id": "sur:^inicio", "type": "milestone", "name": "Inicio de Planta sur", "parent": "sur", "constraint": {"type": "SNET", "date": "2027-01-05T08:00"}},
+   {"id": "sur:U1", "type": "task", "duration": "P2D", "parent": "sur"}
+  ],
+  "links": [{"from": "sur:^inicio", "to": "sur:U1", "type": "FS"}],
+  "resources": [{"id": "ana", "name": "Ana"}],
+  "assignments": [{"task": "norte:T1", "resource": "ana"}, {"task": "sur:U1", "resource": "ana"}]
+ },
+ "expected": {
+  "norte:T1": ["2027-01-04T08:00", "2027-01-06T17:00", 0],
+  "sur:U1": ["2027-01-05T08:00", "2027-01-06T17:00", 0]
+ },
+ "codes": ["HIT-Q040"]
+}

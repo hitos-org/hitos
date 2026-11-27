@@ -1,0 +1,51 @@
+{
+  "name": "hitos",
+  "version": "0.1.2",
+  "description": "Scheduling engine for the open .hitos project-plan format (critical path, calendars, resources, costs), compiled to WebAssembly.",
+  "license": "BUSL-1.1",
+  "author": "Henry Rasenack",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./hitos.wasm": "./hitos.wasm",
+    "./schema/*": "./schema/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "hitos.wasm",
+    "schema/",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "project-management",
+    "scheduling",
+    "critical-path",
+    "cpm",
+    "gantt",
+    "ms-project",
+    "wasm",
+    "hitos"
+  ],
+  "homepage": "https://hitos.org/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/hitos.git",
+    "directory": "packages/hitos-js"
+  }
+}

@@ -1,0 +1,50 @@
+{
+ "name": "disponibilidad",
+ "note": "Ana al 100 % en C (lun 4 y mar 5). Desde el mar 5 solo está disponible al 50 %: el martes queda sobreasignada; el lunes no.",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "resources": [
+   {
+    "id": "ana",
+    "name": "Ana",
+    "availability": [
+     {
+      "from": "2027-01-05",
+      "units": "50%"
+     }
+    ]
+   }
+  ],
+  "items": [
+   {
+    "id": "C",
+    "type": "task",
+    "duration": "P2D"
+   }
+  ],
+  "links": [],
+  "assignments": [
+   {
+    "task": "C",
+    "resource": "ana"
+   }
+  ]
+ },
+ "expected": {
+  "C": [
+   "2027-01-04T08:00",
+   "2027-01-05T17:00",
+   0
+  ]
+ },
+ "codes": [
+  "HIT-Q040"
+ ],
+ "check": {
+  "/resources/ana/overallocatedDays": 1,
+  "/resources/ana/firstOverallocation": "2027-01-05"
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "name": "linea-base",
+ "note": "A pasa de 5 a 7 d: termina el mar 12 en vez del vie 8 (+2 d). B empieza el mié 13 en vez del lun 11 (+2 d) y termina el vie 15 (+2 d). Fin del proyecto: vie 15 frente al mié 13 de la línea base (+2 d).",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04",
+   "baseline": "BL0"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P7D"
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "duration": "P3D"
+   }
+  ],
+  "links": [
+   {
+    "from": "A",
+    "to": "B",
+    "type": "FS"
+   }
+  ],
+  "baselines": [
+   {
+    "id": "BL0",
+    "name": "Contrato",
+    "items": {
+     "A": {
+      "start": "2027-01-04T08:00",
+      "finish": "2027-01-08T17:00",
+      "duration": "P5D"
+     },
+     "B": {
+      "start": "2027-01-11T08:00",
+      "finish": "2027-01-13T17:00",
+      "duration": "P3D"
+     }
+    }
+   }
+  ]
+ },
+ "expected": {
+  "A": [
+   "2027-01-04T08:00",
+   "2027-01-12T17:00",
+   0
+  ],
+  "B": [
+   "2027-01-13T08:00",
+   "2027-01-15T17:00",
+   0
+  ]
+ },
+ "variance": {
+  "A": [
+   0.0,
+   2.0
+  ],
+  "B": [
+   2.0,
+   2.0
+  ]
+ },
+ "projectVariance": 2.0
+}

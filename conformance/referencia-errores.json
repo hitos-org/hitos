@@ -1,0 +1,87 @@
+{
+ "name": "referencia-errores",
+ "note": "El archivo de a contiene el proyecto b (HIT-M020) y no hay caché (HIT-M011): a no se muestra. T1 y T2 publican la misma clave (HIT-M021). x#k → T1 apunta a un proyecto no declarado y a#p → a#q une dos elementos ajenos (HIT-M022): se ignoran. T1 y T2 (1 d) quedan en el lun 4.",
+ "referenced": {
+  "a": {
+   "hitos": "0.2",
+   "project": {
+    "id": "b",
+    "start": "2027-01-04"
+   },
+   "items": [
+    {
+     "id": "P",
+     "type": "milestone",
+     "publish": {
+      "key": "p",
+      "as": "delivers"
+     }
+    }
+   ]
+  }
+ },
+ "input": {
+  "hitos": "0.2",
+  "project": {
+   "id": "obra",
+   "start": "2027-01-04"
+  },
+  "references": [
+   {
+    "id": "a",
+    "project": "a",
+    "source": "a.hitos"
+   }
+  ],
+  "items": [
+   {
+    "id": "T1",
+    "type": "task",
+    "duration": "P1D",
+    "publish": {
+     "key": "k",
+     "as": "delivers"
+    }
+   },
+   {
+    "id": "T2",
+    "type": "task",
+    "duration": "P1D",
+    "publish": {
+     "key": "k",
+     "as": "delivers"
+    }
+   }
+  ],
+  "links": [
+   {
+    "from": "x#k",
+    "to": "T1",
+    "type": "FS"
+   },
+   {
+    "from": "a#p",
+    "to": "a#q",
+    "type": "FS"
+   }
+  ]
+ },
+ "expected": {
+  "T1": [
+   "2027-01-04T08:00",
+   "2027-01-04T17:00",
+   null
+  ],
+  "T2": [
+   "2027-01-04T08:00",
+   "2027-01-04T17:00",
+   null
+  ]
+ },
+ "codes": [
+  "HIT-M020",
+  "HIT-M011",
+  "HIT-M021",
+  "HIT-M022"
+ ]
+}

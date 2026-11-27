@@ -1,0 +1,30 @@
+{
+ "name": "numero-de-fila",
+ "note": "computed.items[id].row es el número de fila: orden de esquema (cada resumen seguido de lo que contiene, hermanos en el orden del archivo), empezando en 1. En el archivo X está antes que A, G y B, pero no pertenece a F: va después de todo F. Filas a mano: F 1, A 2, G 3, B 4, X 5, C 6. Todas duran 1 d sin relaciones: lunes 4 de 08:00 a 17:00, holgura 0.",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "items": [
+   {"id": "F", "type": "summary", "name": "Fase"},
+   {"id": "X", "type": "task", "duration": "P1D"},
+   {"id": "A", "type": "task", "duration": "P1D", "parent": "F"},
+   {"id": "G", "type": "summary", "parent": "F"},
+   {"id": "B", "type": "task", "duration": "P1D", "parent": "G"},
+   {"id": "C", "type": "task", "duration": "P1D"}
+  ]
+ },
+ "expected": {
+  "B": ["2027-01-04T08:00", "2027-01-04T17:00", 0],
+  "X": ["2027-01-04T08:00", "2027-01-04T17:00", 0]
+ },
+ "check": {
+  "/items/F/row": 1,
+  "/items/A/row": 2,
+  "/items/G/row": 3,
+  "/items/B/row": 4,
+  "/items/X/row": 5,
+  "/items/C/row": 6
+ }
+}

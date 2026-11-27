@@ -1,0 +1,28 @@
+{
+ "name": "fecha-limite",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P5D",
+    "deadline": "2027-01-05"
+   }
+  ],
+  "links": []
+ },
+ "expected": {
+  "A": [
+   "2027-01-04T08:00",
+   "2027-01-08T17:00",
+   -1440
+  ]
+ },
+ "codes": [
+  "HIT-C010"
+ ]
+}

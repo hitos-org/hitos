@@ -1,0 +1,76 @@
+# Copyright (c) 2026 Henry Rasenack <info@hitos.org>
+# SPDX-License-Identifier: BUSL-1.1
+# Builds the downloads and creates a GitHub Release when a version tag is pushed (git tag v0.1.0; git push --tags):
+# Windows installer and zip, Linux and macOS archives, each with LICENSE, NOTICE and THIRD-PARTY-LICENSES.txt.
+name: release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: rustup target add wasm32-unknown-unknown
+      - run: choco install innosetup --no-progress -y
+      - run: bash scripts/build-installer.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            dist/hitos-setup-*.exe
+            dist/hitos-windows.zip
+  unix:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            name: linux-x64
+          - os: macos-latest
+            name: macos-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: rustup target add wasm32-unknown-unknown
+      - run: |
+          cargo build --release -p hitos-cli
+          cargo build --release -p hitos-wasm --target wasm32-unknown-unknown
+          out=dist/hitos-${{ matrix.name }}
+          mkdir -p "$out"
+          cp target/release/hitos "$out/"
+          cp target/wasm32-unknown-unknown/release/hitos_wasm.wasm "$out/hitos.wasm"
+          cp LICENSE NOTICE docs/user-guide.md docs/guia-de-uso.md docs/benutzerhandbuch.md CHANGELOG.md "$out/"
+          node scripts/third-party.mjs "$(rustc -vV | sed -n 's/^host: //p')" "$out/THIRD-PARTY-LICENSES.txt"
+          tar -C dist -czf "dist/hitos-${{ matrix.name }}.tar.gz" "hitos-${{ matrix.name }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: dist/hitos-${{ matrix.name }}.tar.gz
+  publish:
+    needs: [windows, unix]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      - run: cd assets && sha256sum * > SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: assets/*

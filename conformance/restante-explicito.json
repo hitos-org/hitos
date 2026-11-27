@@ -1,0 +1,28 @@
+{
+ "name": "restante-explicito",
+ "note": "A: 40 % de 5 d = 2 d hechos (lun 4–mar 5). Quedan 4 d reestimados: mié 6–lun 11.",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P5D",
+    "actualStart": "2027-01-04",
+    "percentComplete": 40,
+    "remainingDuration": "P4D"
+   }
+  ],
+  "links": []
+ },
+ "expected": {
+  "A": [
+   "2027-01-04T08:00",
+   "2027-01-11T17:00",
+   0
+  ]
+ }
+}

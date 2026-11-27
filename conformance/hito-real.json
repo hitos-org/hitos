@@ -1,0 +1,37 @@
+{
+ "name": "hito-real",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "PT4H",
+    "actualStart": "2027-01-04T08:00",
+    "percentComplete": 100
+   },
+   {
+    "id": "M",
+    "type": "milestone",
+    "actualStart": "2027-01-04T12:00"
+   }
+  ],
+  "links": [
+   {
+    "from": "A",
+    "to": "M",
+    "type": "FS"
+   }
+  ]
+ },
+ "expected": {
+  "M": [
+   "2027-01-04T12:00",
+   "2027-01-04T12:00",
+   0
+  ]
+ }
+}

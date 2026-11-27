@@ -1,0 +1,54 @@
+{
+ "name": "eventos-fecha-estado-avanza",
+ "note": "Semana tranquila: A ya terminó y nada más cambia; solo avanza la fecha de estado del jue 7 (00:00) al lun 11 (00:00). Entre ambas hay 2 días laborables (jue 7 y vie 8): un único evento hitos.project.status_date_changed con deltaDays 2.",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "id": "p",
+   "start": "2027-01-04",
+   "statusDate": "2027-01-07"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P2D",
+    "actualStart": "2027-01-04",
+    "actualFinish": "2027-01-05"
+   }
+  ],
+  "links": []
+ },
+ "expected": {
+  "A": [
+   "2027-01-04T08:00",
+   "2027-01-05T17:00",
+   null
+  ]
+ },
+ "after": {
+  "hitos": "0.1",
+  "project": {
+   "id": "p",
+   "start": "2027-01-04",
+   "statusDate": "2027-01-11"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P2D",
+    "actualStart": "2027-01-04",
+    "actualFinish": "2027-01-05"
+   }
+  ],
+  "links": []
+ },
+ "events": [
+  [
+   "hitos.project.status_date_changed",
+   null,
+   2.0
+  ]
+ ]
+}

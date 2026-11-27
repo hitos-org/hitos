@@ -1,0 +1,44 @@
+{
+  "hitos": "0.1",
+  "project": {
+    "id": "norte",
+    "name": "Edificio norte",
+    "start": "2027-03-01",
+    "calendar": "lun-vie-8-17",
+    "currency": "EUR"
+  },
+  "calendars": [
+    {
+      "id": "lun-vie-8-17",
+      "name": "lun-vie-8-17",
+      "workdays": [1, 2, 3, 4, 5],
+      "shifts": ["08:00-12:00", "13:00-17:00"],
+      "holidays": ["2027-03-19"]
+    }
+  ],
+  "resources": [
+    { "id": "ana", "name": "Ana Ruiz (jefa de obra)", "rates": [{ "hour": 45 }] },
+    { "id": "luis", "name": "Luis Gómez (montador)", "rates": [{ "hour": 30 }] }
+  ],
+  "items": [
+    { "id": "F1", "type": "summary", "name": "Obra civil" },
+    { "id": "N1", "type": "task", "name": "Cimentación", "duration": "P5D", "parent": "F1" },
+    { "id": "N2", "type": "task", "name": "Estructura", "duration": "P6D", "parent": "F1" },
+    { "id": "F2", "type": "summary", "name": "Montaje" },
+    { "id": "N3", "type": "task", "name": "Montaje de equipos", "duration": "P4D", "parent": "F2" },
+    { "id": "M3", "type": "milestone", "name": "Equipos de montaje libres", "parent": "F2" },
+    { "id": "N4", "type": "task", "name": "Pruebas", "duration": "P2D", "parent": "F2" }
+  ],
+  "links": [
+    { "from": "N1", "to": "N2", "type": "FS" },
+    { "from": "N2", "to": "N3", "type": "FS" },
+    { "from": "N3", "to": "M3", "type": "FS" },
+    { "from": "M3", "to": "N4", "type": "FS" }
+  ],
+  "assignments": [
+    { "task": "N1", "resource": "ana" },
+    { "task": "N2", "resource": "ana" },
+    { "task": "N3", "resource": "luis" },
+    { "task": "N4", "resource": "ana", "units": "50%" }
+  ]
+}

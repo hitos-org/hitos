@@ -1,0 +1,104 @@
+{
+ "name": "revision-programacion",
+ "note": "Revisión, programación. Filas: A1 B2 M3 C4 D5 E6. A 04–08/01; B 11–13/01 17:00; M el 13/01 17:00 con fecha límite 12/01 (fin del día = 13/01 00:00): la incumple por 1 d (480 min del 13) → V011, y no se repite como C010. Su fin tardío pasa a 12/01 17:00, así que B y A tienen holgura -1 d → C010 (error). C (4 d) 11–14/01 17:00 con fecha límite 15/01 (16/01 00:00): margen 1 d < 2 → V012. D (3 d) 11–13/01 17:00 → E: E = max(C, D) = 14/01 17:00 = fin; holgura de D = 1 d (0 < 1 < 2) → V010. Línea base: fin 13/01 17:00; fin calculado 14/01 17:00 → +1 d > 0 → V013. E: +1 d frente a su línea base, que no supera 5: sin V035.",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04",
+   "baseline": "BL0"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "name": "Alpha",
+    "duration": "P5D"
+   },
+   {
+    "id": "B",
+    "type": "task",
+    "name": "Beta",
+    "duration": "P3D"
+   },
+   {
+    "id": "M",
+    "type": "milestone",
+    "name": "Handover",
+    "deadline": "2027-01-12"
+   },
+   {
+    "id": "C",
+    "type": "task",
+    "name": "Gamma",
+    "duration": "P4D",
+    "deadline": "2027-01-15"
+   },
+   {
+    "id": "D",
+    "type": "task",
+    "name": "Delta",
+    "duration": "P3D"
+   },
+   {
+    "id": "E",
+    "type": "milestone",
+    "name": "End"
+   }
+  ],
+  "links": [
+   {
+    "from": "A",
+    "to": "B"
+   },
+   {
+    "from": "B",
+    "to": "M"
+   },
+   {
+    "from": "A",
+    "to": "C"
+   },
+   {
+    "from": "A",
+    "to": "D"
+   },
+   {
+    "from": "C",
+    "to": "E"
+   },
+   {
+    "from": "D",
+    "to": "E"
+   }
+  ],
+  "baselines": [
+   {
+    "id": "BL0",
+    "items": {
+     "E": {
+      "start": "2027-01-13T17:00",
+      "finish": "2027-01-13T17:00"
+     }
+    }
+   }
+  ]
+ },
+ "review": [
+  "HIT-C010",
+  "HIT-C010",
+  "HIT-V011",
+  "HIT-V013",
+  "HIT-V012",
+  "HIT-V010"
+ ],
+ "reviewCheck": {
+  "/findings/0/item": "A",
+  "/findings/0/data/totalSlackDays": -1,
+  "/findings/2/data/lateDays": 1,
+  "/findings/3/item": null,
+  "/findings/3/data/varianceDays": 1,
+  "/findings/4/data/marginDays": 1,
+  "/findings/5/item": "D",
+  "/findings/5/data/totalSlackDays": 1
+ }
+}

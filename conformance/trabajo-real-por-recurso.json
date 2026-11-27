@@ -1,0 +1,70 @@
+{
+ "name": "trabajo-real-por-recurso",
+ "note": "A (10 d) al 50 %, con Luis (30/h, 80 h previstas) y Ana (50/h, 80 h previstas, 50 h reales) y 1000 de costo fijo. Ana: real 50 h × 50 = 2500; restante = 80 − 40 = 40 h × 50 = 2000; costo 4500, trabajo 90 h. Lo demás (Luis 2400 + fijo 1000 = 3400) se reparte por avance: real 1700, restante 1700. Tarea: real 4200, restante 3700, costo 7900. Luis: costo 2400, real 1200.",
+ "input": {
+  "hitos": "0.1",
+  "project": {
+   "start": "2027-01-04",
+   "statusDate": "2027-01-08T17:00"
+  },
+  "items": [
+   {
+    "id": "A",
+    "type": "task",
+    "duration": "P10D",
+    "actualStart": "2027-01-04",
+    "percentComplete": 50,
+    "fixedCost": 1000
+   }
+  ],
+  "links": [],
+  "resources": [
+   {
+    "id": "luis",
+    "name": "Luis",
+    "rates": [
+     {
+      "hour": 30
+     }
+    ]
+   },
+   {
+    "id": "ana",
+    "name": "Ana",
+    "rates": [
+     {
+      "hour": 50
+     }
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "task": "A",
+    "resource": "luis"
+   },
+   {
+    "task": "A",
+    "resource": "ana",
+    "actualWork": 50
+   }
+  ]
+ },
+ "costs": {
+  "A": 7900,
+  "": 7900
+ },
+ "check": {
+  "/items/A/actualCost": 4200,
+  "/items/A/remainingCost": 3700,
+  "/items/A/workHours": 170,
+  "/items/A/assignments/0/cost": 2400,
+  "/items/A/assignments/0/actualCost": 1200,
+  "/items/A/assignments/1/cost": 4500,
+  "/items/A/assignments/1/actualCost": 2500,
+  "/items/A/assignments/1/workHours": 90,
+  "/items/A/assignments/1/actualWorkHours": 50,
+  "/costByKind/internal": 6900,
+  "/costByKind/fixed": 1000
+ }
+}
