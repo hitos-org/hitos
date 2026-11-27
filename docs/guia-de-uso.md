@@ -33,11 +33,11 @@ hitos show cocina.hitos --nivel 2 --costos
 ```
 
 - Los IDs se asignan solos: `F1, F2…` para resúmenes, `T1, T2…` para tareas y `M1…` para hitos. Con `--id` eliges uno.
-- Las duraciones se escriben como en MS Project: `3d`, `3 días`, `4h`, `90m`, `2sem`, `0,5d`.
-- Sangrar una tarea debajo de otra convierte la de arriba en resumen, como en MS Project.
+- Las duraciones se escriben como en los planificadores profesionales: `3d`, `3 días`, `4h`, `90m`, `2sem`, `0,5d`.
+- Sangrar una tarea debajo de otra convierte la de arriba en resumen, como en los planificadores profesionales.
 - `--duracion +2d` o `-1d` suma o resta a la duración actual.
 
-### Escribir fechas de inicio y fin (como en MS Project)
+### Escribir fechas de inicio y fin (como en los planificadores profesionales)
 
 ```
 hitos set cocina.hitos T5 --inicio 10/03/2027          # no empezará antes del 10/03 (restricción SNET)
@@ -47,7 +47,7 @@ hitos set cocina.hitos T5 --restriccion "MSO 10/03/2027 14:00"
 ```
 
 - **Fechas:** día antes que mes: `10/03/2027`, `10/03/27`, `2027-03-10`, `10 mar 2027`, con hora opcional (`10/03/2027 14:00`). Sin hora, un inicio es el primer minuto laborable de ese día y un fin, el último.
-- **Escribir un inicio** en una tarea sin empezar le pone «No comenzar antes del» (SNET) en esa fecha, igual que MS Project; la tarea se mueve y sus sucesoras con ella. Si la tarea ya empezó, cambia su inicio real. Si tenía otra restricción (p. ej. MSO), se reemplaza y se avisa.
+- **Escribir un inicio** en una tarea sin empezar le pone «No comenzar antes del» (SNET) en esa fecha, igual que los planificadores profesionales; la tarea se mueve y sus sucesoras con ella. Si la tarea ya empezó, cambia su inicio real. Si tenía otra restricción (p. ej. MSO), se reemplaza y se avisa.
 - **Inicio del proyecto:** para mover todo el plan (por ejemplo, porque se retrasa la firma), cambia el campo «Inicio del proyecto» de la barra del visor, o `project.start` en el archivo. Todo lo que no tiene predecesoras ni restricción empieza ahí y el resto se mueve con ello, sin poner restricciones en las tareas.
 - **Escribir un fin** en una tarea sin empezar cambia su duración; en una empezada, cambia lo que falta (la duración restante, contada desde donde se reanuda el trabajo); en una terminada, su fin real.
 - **Restricciones:** `SNET` no comenzar antes del, `SNLT` no comenzar después del, `FNET` no finalizar antes del, `FNLT` no finalizar después del, `MSO` debe comenzar el, `MFO` debe finalizar el, `ALAP` lo más tarde posible. También se aceptan los nombres en español (`no comenzar antes del 10/03/2027`). Las predecesoras siguen mandando sobre SNET: si una tarea no puede empezar en la fecha escrita, el visor lo explica.
@@ -88,10 +88,12 @@ hitos resource list cocina.hitos
 - **El trabajo** es duración × dedicación. El costo de la tarea suma sus asignaciones y su costo fijo; los resúmenes y el proyecto suman sus tareas.
 - **Costo = gastado + restante.** Lo gastado sale del avance (estimación × % completado), de las horas que cada persona trabajó de verdad o del costo real que anotes. Lo restante es el trabajo previsto que falta. Así, si una tarea ya gastó más de lo previsto, su costo, su fase y el proyecto lo muestran.
 - **Cambios de tarifa por fecha:** si una tarifa sube en mitad de una tarea, las horas antes del cambio pagan la tarifa vieja y el resto la nueva.
-- **Calendarios de recurso:** un recurso con calendario propio hace que la tarea trabaje solo cuando coinciden la tarea y el recurso, como en MS Project.
+- **Calendarios de recurso:** un recurso con calendario propio hace que la tarea trabaje solo cuando coinciden la tarea y el recurso, como en los planificadores profesionales.
 - **Sobreasignación:** Hitos avisa (HIT-Q040) cuando un recurso pasa de su capacidad en un día, con el pico en porcentaje. No nivela automáticamente.
 
 ### Costos: lo gastado, lo que falta y cuándo
+
+> Los costos son estimaciones: Hitos los calcula con las tarifas, cantidades y avance que introduces. Los costos reales pueden variar; compáralos con tus facturas y tu contabilidad.
 
 - **Información de la tarea → Costos** (doble clic en el número de fila): costo fijo y **cuándo cuenta** (al inicio, repartido en el trabajo, al final), el **costo real** (déjalo vacío para que salga del avance) y, por persona, **horas extra** y **trabajo real** en horas.
 - **Trabajo real por persona:** cuando alguien anota las horas que trabajó de verdad, su costo es esas horas más el trabajo previsto que falta. Los demás siguen el avance.
@@ -115,7 +117,7 @@ hitos resource disponible cocina.hitos ana --quitar
 - **Ausencias** (vacaciones, baja, un día libre): son excepciones del calendario de la persona y **sí mueven las fechas** de sus tareas. Si no tiene calendario propio, Hitos crea `res-ana`, que hereda del suyo o del del proyecto, y se lo asigna. Con `--horario` se indican las horas que sí trabaja ese día.
 - **Capacidad** (`--capacidad`): cuánto de su jornada dedica al plan (100 % = jornada completa). **Disponibilidad**: capacidad por periodos (`--desde`/`--hasta`, cada uno opcional); para un día vale el último periodo que lo cubre y, si ninguno, la capacidad general. Solo cuenta para la sobreasignación: no mueve fechas.
 - `hitos resource list` muestra el calendario y la capacidad de cada recurso (`+2p`: dos periodos de disponibilidad).
-- **Redistribuir recursos** (como «Redistribuir todo» de MS Project): `hitos level plan.hitos`, o el botón **Redistribuir recursos** del panel Recursos del visor. Retrasa tareas sin empezar para que nadie quede sobreasignado: de las que coinciden, espera la que empieza más tarde (y, a igualdad, la que tiene más holgura) hasta que termina la otra. El retraso queda en la tarea (`levelingDelay`, columna «Retraso de redistribución») y «Por qué esta fecha» lo explica. Se mide en días naturales, como en MS Project («3 edías»), y pasa tal cual al exportar o importar MSPDI. No mueve tareas empezadas ni con MSO/MFO; si algo no se puede resolver, lo dice. **Borrar redistribución** (o `hitos level plan.hitos --quitar`) quita todos los retrasos. Se puede deshacer.
+- **Redistribuir recursos** (como la redistribución de los planificadores profesionales): `hitos level plan.hitos`, o el botón **Redistribuir recursos** del panel Recursos del visor. Retrasa tareas sin empezar para que nadie quede sobreasignado: de las que coinciden, espera la que empieza más tarde (y, a igualdad, la que tiene más holgura) hasta que termina la otra. El retraso queda en la tarea (`levelingDelay`, columna «Retraso de redistribución») y «Por qué esta fecha» lo explica. Se mide en días naturales, como en los planificadores profesionales («3 edías»), y pasa tal cual al exportar o importar MSPDI. No mueve tareas empezadas ni con MSO/MFO; si algo no se puede resolver, lo dice. **Borrar redistribución** (o `hitos level plan.hitos --quitar`) quita todos los retrasos. Se puede deshacer.
 
 ### Elegir recursos y ver su uso (en el navegador)
 
@@ -140,7 +142,7 @@ hitos calendar set cocina.hitos lun-vie-8-17 --horas-dia 8
 ```
 
 - **Horario por día de la semana:** `--dias` fija los días laborables y `--horario` el horario general; `--dia X --horario ..` da a un día su propio horario y `--dia X --libre` lo deja sin trabajo. Los días se escriben `lun-vie`, `lun,mié,vie` o `1,2,3` (1 = lunes).
-- **Horas por día** (`--horas-dia`, como en MS Project): cuántas horas es "1d" al escribir duraciones. Por defecto, la jornada más larga de la semana.
+- **Horas por día** (`--horas-dia`, como en los planificadores profesionales): cuántas horas es "1d" al escribir duraciones. Por defecto, la jornada más larga de la semana.
 
 **Calendarios base.** Un calendario puede heredar de otro: toma su semana y sus festivos y añade lo suyo (si coinciden en un día, manda el suyo). Así, un festivo puesto en el calendario del proyecto llega a todos los calendarios de personas basados en él.
 
@@ -204,12 +206,12 @@ hitos set cocina.hitos T2 --fin 15/03/2027              # o directamente: termin
 ```
 
 - `--falta` admite un valor (`3d`, lo que falta a partir de ahora) o un cambio (`+2d`, `-1d`). El fin se mueve y las sucesoras con él; el motor cuenta lo pendiente desde donde se reanuda el trabajo (el fin de lo hecho o, si es posterior, la fecha de estado).
-- Si luego sube el porcentaje, lo hecho de más se descuenta de lo que faltaba: el trabajo total no cambia, como en MS Project.
+- Si luego sube el porcentaje, lo hecho de más se descuenta de lo que faltaba: el trabajo total no cambia, como en los planificadores profesionales.
 - `--inicio -` borra el inicio real (la tarea vuelve a "sin empezar") y `--fin -` borra el fin real (la reabre).
 
 ### Valor ganado
 
-Con una **fecha de estado** y una **línea base con costos**, Hitos calcula el valor ganado como MS Project:
+Con una **fecha de estado** y una **línea base con costos**, Hitos calcula el valor ganado con el método habitual (Earned Value):
 
 - **PV (valor planificado):** lo que la línea base preveía gastar hasta la fecha de estado.
 - **EV (valor ganado):** el costo de la línea base por el % completado.
@@ -269,11 +271,11 @@ hitos serve cocina.hitos --abrir --triggers     # además, el runtime reacciona 
 - **Seguridad:** solo escucha en tu equipo, y cada sesión usa un token aleatorio.
 - **Sin servidor:** `hitos export-html cocina.hitos -o cocina.html --wasm dist/hitos.wasm` genera un archivo autónomo que también permite editar y guardar una copia.
 
-**Editar como en MS Project.** Doble clic, Enter o F2 sobre una celda la edita (o empieza a escribir encima); Tab pasa a la siguiente y Enter confirma y baja a la fila siguiente.
+**Editar como en un planificador profesional.** Doble clic, Enter o F2 sobre una celda la edita (o empieza a escribir encima); Tab pasa a la siguiente y Enter confirma y baja a la fila siguiente.
 
 - **Número de fila («#»):** la primera columna numera las filas en el orden del esquema, como el Id de MS Project. Es el número que se escribe en las predecesoras. Al insertar o mover filas los números cambian, pero las relaciones no: se guardan por el ID permanente de cada tarea (`T5`), que se ve en el panel de la derecha junto a «Fila n».
 - **Escribir tareas seguidas:** la última fila de la tabla, «Escribe una tarea nueva…», crea una tarea al escribir su nombre. Enter la crea y deja lista la siguiente; Tab la crea y pasa a su duración (después, Enter vuelve a la fila nueva). En un plan vacío es la primera fila. Las tareas nuevas duran 1 d, empiezan lo antes posible y no se vinculan solas.
-- **Insertar en cualquier sitio:** al pasar el ratón por una fila aparece un «+» a la izquierda que inserta una tarea **debajo**, al mismo nivel (en una fase abierta, como su primera tarea). La tecla **Insertar** la inserta **encima** de la fila elegida, como en MS Project. La tarea nueva queda lista para escribir su nombre.
+- **Insertar en cualquier sitio:** al pasar el ratón por una fila aparece un «+» a la izquierda que inserta una tarea **debajo**, al mismo nivel (en una fase abierta, como su primera tarea). La tecla **Insertar** la inserta **encima** de la fila elegida, como en los planificadores profesionales. La tarea nueva queda lista para escribir su nombre.
 - **Pegar desde Excel:** con la celda de un nombre elegida (o escribiendo en la fila nueva), pegar varias líneas crea una tarea por línea debajo de esa fila. Si lo pegado tiene una segunda columna, es la duración (`Fachada⇥4d`).
 - **Elegir predecesoras con clic:** mientras editas la celda de predecesoras (o con el «+» que aparece en ella), haz clic en cualquier otra fila o en su barra: se añade su número (FS). Un aviso arriba lo recuerda; Enter aplica y Esc cancela. En el panel de la derecha, «Elegir en la tabla» hace lo mismo pero vincula en cada clic, hasta pulsar Esc. La tabla de predecesoras del panel muestra cada una como `#3 Nombre` y su fila «Añadir» acepta un número de fila.
 - **Vincular varias:** elige filas con Ctrl+clic (sueltas) o Mayús+clic (un tramo) y pulsa **Vincular** (Ctrl+F2): quedan en cadena fin a comienzo en orden de fila. **Desvincular** (Ctrl+Mayús+F2) quita las relaciones entre las elegidas; con una sola fila, todas las suyas. Si eliges una fase y sus tareas, la fase se salta.
@@ -299,7 +301,7 @@ hitos serve cocina.hitos --abrir --triggers     # además, el runtime reacciona 
 - **Mover filas arrastrando:** agarra el número de fila (al pasar el ratón aparece una agarradera punteada a su izquierda) y arrástralo. Suelta **entre dos filas** y queda ahí, al nivel de la de arriba (o como primera de un resumen abierto); una línea marca el sitio. Suelta **sobre una fila** y queda dentro de ella, al final; si era una tarea, pasa a ser resumen, igual que al sangrar. Un resumen se mueve con todo lo que contiene. Las relaciones no cambian: solo los números de fila. Con varias filas elegidas (Ctrl o Mayús + clic), arrastra cualquiera de ellas y se mueven todas, seguidas y en su orden. Esc cancela. Solo con la vista «Todo» y con ratón.
 - **Imprimir o guardar como PDF:** el botón **Imprimir** (o Ctrl+P) imprime el plan tal como lo ves (filas plegadas, filtros y columnas) en horizontal, con el Gantt ajustado al ancho de la hoja, la línea de la fecha de estado y la línea base. Para un PDF, elige «Guardar como PDF» en el diálogo del navegador.
 - **Actualizar tarea** (panel de la derecha, al elegir una tarea): % completado, inicio real, duración restante y fin real, como el cuadro de MS Project. Los botones «+1 d» y «+2 d» suman días a lo que falta: es la forma rápida de decir "vamos tarde". Debajo, la restricción.
-- **Columna Sucesoras:** como en MS Project, con la misma sintaxis que las predecesoras (`5; 7SS+1d`). Escribirla reemplaza todas las sucesoras de esa fila. Si no la ves, añádela en «Columnas».
+- **Columna Sucesoras:** como en los planificadores profesionales, con la misma sintaxis que las predecesoras (`5; 7SS+1d`). Escribirla reemplaza todas las sucesoras de esa fila. Si no la ves, añádela en «Columnas».
 - **Vincular resúmenes:** las filas de resumen también admiten predecesoras y sucesoras (celda, panel o arrastrando). Una relación con un resumen hace esperar a todas sus tareas; cada tarea conserva además las suyas y manda la fecha más tardía (especificación §7.5). Un resumen no se puede vincular con una tarea que contiene.
 - **Predecesoras y sucesoras:** el panel muestra una tabla por lado, una fila por relación, con su tipo y su desfase (`2d`, `-1d` para un adelanto, `4h`, `50%`) y un botón para quitarla; la última fila añade una. Desde una tarea se editan también las relaciones con sus sucesoras. La columna de predecesoras (`1FS+2d; 3SS-1d`, por número de fila) sigue siendo la forma rápida; al pasar el ratón por la celda se ven los nombres. Al pasar el ratón por una barra se ven sus predecesoras con sus desfases.
 - **Cada cambio** se guarda con una etiqueta en español en el historial, y Deshacer lo revierte.

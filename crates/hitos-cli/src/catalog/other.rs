@@ -193,6 +193,7 @@ pub const T: &[E] = &[
     E("cli.week.eml_written", "Draft for {name}: {path}", "Borrador para {name}: {path}", "Entwurf für {name}: {path}"),
     E("cli.err.bad_progress_mode", "--progress must be retained or override, not {value}", "--avance debe ser retained u override, no {value}", "--progress muss retained oder override sein, nicht {value}"),
     E("cli.err.bad_critical_slack", "--critical-slack must be a duration (for example P2D or PT4H), not {value}", "--holgura-critica debe ser una duración (por ejemplo P2D o PT4H), no {value}", "--critical-slack muss eine Dauer sein (zum Beispiel P2D oder PT4H), nicht {value}"),
+    E("cli.costs.note", "Costs are estimates calculated from the rates, amounts and progress entered. Actual costs may differ.", "Los costos son estimaciones calculadas con las tarifas, cantidades y avance introducidos. Los costos reales pueden variar.", "Die Kosten sind Schätzungen aus den eingegebenen Sätzen, Beträgen und dem Fortschritt. Die tatsächlichen Kosten können abweichen."),
     E("cli.costs.none", "The plan has no costs.", "El plan no tiene costos.", "Der Plan hat keine Kosten."),
     E("cli.costs.bad_date", "Invalid date: {value}", "Fecha inválida: {value}", "Ungültiges Datum: {value}"),
     E("cli.costs.bad_range", "The start of the range is after its end", "El inicio del rango es posterior a su fin", "Der Anfang des Zeitraums liegt nach seinem Ende"),

@@ -35,12 +35,12 @@ hitos show kitchen.hitos --level 2 --costs
 ```
 
 - IDs are assigned automatically: `F1, F2…` for summary tasks (phases), `T1, T2…` for tasks and `M1…` for milestones. Use `--id` to choose one.
-- Durations are written as in MS Project: `3d`, `3 days`, `4h`, `90m`, `2w`, `0.5d`.
-- Indenting a task under another turns the one above into a summary task, as in MS Project.
+- Durations are written as in professional planners: `3d`, `3 days`, `4h`, `90m`, `2w`, `0.5d`.
+- Indenting a task under another turns the one above into a summary task, as in professional planners.
 - `--duration +2d` or `-1d` adds to or subtracts from the current duration.
 - The Spanish words also work: `tarea`, `hito` and `resumen`.
 
-### Typing start and finish dates (as in MS Project)
+### Typing start and finish dates (as in professional planners)
 
 ```
 hitos set kitchen.hitos T5 --start 2027-03-10         # won't start before 10 March ("Start No Earlier Than" constraint)
@@ -50,7 +50,7 @@ hitos set kitchen.hitos T5 --constraint "MSO 2027-03-10 14:00"
 ```
 
 - **Dates:** `2027-03-10` is the safest form. Dates with slashes or dots are read **day first**: `10/03/2027`, `10/03/27` and `10.03.2027` are all 10 March. A time is optional (`2027-03-10 14:00`). Without a time, a start is the first working minute of that day and a finish the last one.
-- **Typing a start** on a task that hasn't started sets "Start No Earlier Than" (SNET) on that date, just like MS Project; the task moves, and its successors with it. If the task has already started, its actual start changes. If it had another constraint (MSO, for example), that constraint is replaced and you are told.
+- **Typing a start** on a task that hasn't started sets "Start No Earlier Than" (SNET) on that date, just like professional planners; the task moves, and its successors with it. If the task has already started, its actual start changes. If it had another constraint (MSO, for example), that constraint is replaced and you are told.
 - **Project start:** to move the whole plan (for example, because the contract signature is delayed), change the "Project start" field in the viewer toolbar, or `project.start` in the file. Everything without predecessors or a constraint starts there and the rest moves with it, without adding constraints to the tasks.
 - **Typing a finish** on a task that hasn't started changes its duration; on a started task it changes the remaining duration (counted from where work resumes); on a finished task, its actual finish.
 - **Constraints:** `SNET` Start No Earlier Than, `SNLT` Start No Later Than, `FNET` Finish No Earlier Than, `FNLT` Finish No Later Than, `MSO` Must Start On, `MFO` Must Finish On, `ALAP` As Late As Possible, `ASAP` As Soon As Possible. The Spanish MS Project names are also accepted (`no comenzar antes del 10/03/2027`). Predecessors still prevail over SNET: if a task cannot start on the date you typed, the viewer explains why.
@@ -91,10 +91,12 @@ hitos resource list kitchen.hitos
 - **Work** is duration × units. A task's cost adds up its assignments and its fixed cost; summary tasks and the project add up their tasks.
 - **Cost = spent + remaining.** What is spent comes from progress (estimate × % complete), from the hours each person really worked, or from the actual cost you record. What remains is the planned work still to do. So if a task has already spent more than planned, its cost, its phase and the project show it.
 - **Rate changes by date:** if a rate goes up in the middle of a task, the hours before the change pay the old rate and the rest the new one.
-- **Resource calendars:** a resource with its own calendar makes the task work only when both the task and the resource are working, as in MS Project.
+- **Resource calendars:** a resource with its own calendar makes the task work only when both the task and the resource are working, as in professional planners.
 - **Overallocation:** Hitos warns (HIT-Q040) when a resource goes over its capacity on a day, with the peak as a percentage. It does not level resources automatically.
 
 ### Costs: what is spent, what remains and when
+
+> Costs are estimates: Hitos calculates them from the rates, amounts and progress you enter. Actual costs may differ, so check them against your invoices and accounts.
 
 - **Task information → Costs** (double-click the row number): fixed cost and **when it counts** (at the start, spread over the work, at the end), the **actual cost** (leave it empty to take it from progress) and, per person, **overtime** and **actual work** in hours.
 - **Actual work per person:** when someone records the hours they really worked, their cost is those hours plus the planned work still to do. The others keep following progress.
@@ -118,7 +120,7 @@ hitos resource availability kitchen.hitos ana --clear
 - **Absences** (holidays, sick leave, a day off) are exceptions in the person's calendar and **do move the dates** of their tasks. If the person has no calendar of their own, Hitos creates `res-ana`, based on theirs or on the project's, and assigns it. `--hours` gives the hours they do work that day.
 - **Capacity** (`--capacity`): how much of their working day the person gives to the plan (100% = full time). **Availability**: capacity by period (`--from`/`--to`, each optional); on a given day the last period that covers it applies and, if none does, the general capacity. It only counts for overallocation: it doesn't move dates.
 - `hitos resource list` shows each resource's calendar and capacity (`+2p`: two availability periods).
-- **Level resources** (like "Level All" in MS Project): `hitos level plan.hitos`, or the **Level resources** button in the viewer's Resources panel. It delays unstarted tasks so that nobody is overallocated: of the tasks that overlap, the one that starts later (or, if equal, the one with more slack) waits until the other finishes. The delay is stored on the task (`levelingDelay`, "Leveling delay" column) and "Why this date" explains it. It is measured in elapsed days, as in MS Project ("3 edays"), and goes unchanged to and from MSPDI. It does not move started tasks or tasks with MSO/MFO; if something cannot be resolved, it says so. **Clear leveling** (or `hitos level plan.hitos --clear`) removes every delay. It can be undone.
+- **Level resources** (like "Level All" in MS Project): `hitos level plan.hitos`, or the **Level resources** button in the viewer's Resources panel. It delays unstarted tasks so that nobody is overallocated: of the tasks that overlap, the one that starts later (or, if equal, the one with more slack) waits until the other finishes. The delay is stored on the task (`levelingDelay`, "Leveling delay" column) and "Why this date" explains it. It is measured in elapsed days, as in professional planners ("3 edays"), and goes unchanged to and from MSPDI. It does not move started tasks or tasks with MSO/MFO; if something cannot be resolved, it says so. **Clear leveling** (or `hitos level plan.hitos --clear`) removes every delay. It can be undone.
 - The Spanish subcommands `ausencia` and `disponible` also work.
 
 ### Choosing resources and seeing their usage (in the browser)
@@ -144,7 +146,7 @@ hitos calendar set kitchen.hitos lun-vie-8-17 --hours-per-day 8
 ```
 
 - **Hours per weekday:** `--days` sets the working days and `--hours` the general working hours; `--day X --hours ..` gives one day its own hours and `--day X --nonworking` makes it a day off. Days are written `mon-fri`, `mon,wed,fri` or `1,2,3` (1 = Monday); Spanish abbreviations (`lun-vie`) also work.
-- **Hours per day** (`--hours-per-day`, as in MS Project): how many hours "1d" is when you type durations. By default, the longest working day of the week.
+- **Hours per day** (`--hours-per-day`, as in professional planners): how many hours "1d" is when you type durations. By default, the longest working day of the week.
 
 **Base calendars.** A calendar can be based on another: it takes its week and its holidays and adds its own (where they overlap on a day, its own wins). That way a holiday added to the project calendar reaches every personal calendar based on it.
 
@@ -208,12 +210,12 @@ hitos set kitchen.hitos T2 --finish 2027-03-15           # or directly: it will 
 ```
 
 - `--remaining` takes a value (`3d`, what remains from now on) or a change (`+2d`, `-1d`). The finish moves, and the successors with it; the engine counts the remaining duration from where work resumes (the end of the completed part or, if later, the status date).
-- If the percentage goes up later, the extra work done is taken off what remained: the total work doesn't change, as in MS Project.
+- If the percentage goes up later, the extra work done is taken off what remained: the total work doesn't change, as in professional planners.
 - `--start -` clears the actual start (the task goes back to "not started") and `--finish -` clears the actual finish (it reopens).
 
 ### Earned value
 
-With a **status date** and a **baseline with costs**, Hitos computes earned value as MS Project does:
+With a **status date** and a **baseline with costs**, Hitos computes earned value with the standard method:
 
 - **PV (planned value):** what the baseline expected to spend up to the status date.
 - **EV (earned value):** the baseline cost times % complete.
@@ -275,11 +277,11 @@ hitos serve kitchen.hitos --open --triggers     # the runtime also reacts to eac
 - **Without a server:** `hitos export-html kitchen.hitos -o kitchen.html --wasm dist/hitos.wasm` writes a self-contained file that can also edit and save a copy.
 - **Language:** the viewer has a language selector (English, Español, Deutsch).
 
-**Editing as in MS Project.** Double-click, Enter or F2 on a cell edits it (or just start typing over it); Tab moves to the next cell and Enter confirms and moves down to the next row.
+**Editing as in a professional planner.** Double-click, Enter or F2 on a cell edits it (or just start typing over it); Tab moves to the next cell and Enter confirms and moves down to the next row.
 
 - **Row number ("#"):** the first column numbers the rows in outline order, like the ID in MS Project. It is the number you type in the predecessors. When rows are inserted or moved the numbers change, but the links don't: they are stored by each task's permanent ID (`T5`), shown in the right-hand panel next to "Row n".
 - **Typing tasks one after another:** the last row of the table, "Type a new task…", creates a task when you type its name. Enter creates it and gets the next one ready; Tab creates it and moves to its duration (afterwards, Enter goes back to the new row). In an empty plan it is the first row. New tasks last 1 d, start as soon as possible and are not linked automatically.
-- **Inserting anywhere:** when you hover over a row, a "+" appears on its left that inserts a task **below** it, at the same level (in an expanded summary task, as its first task). The **Insert** key inserts one **above** the selected row, as in MS Project. The new task is ready for you to type its name.
+- **Inserting anywhere:** when you hover over a row, a "+" appears on its left that inserts a task **below** it, at the same level (in an expanded summary task, as its first task). The **Insert** key inserts one **above** the selected row, as in professional planners. The new task is ready for you to type its name.
 - **Pasting from Excel:** with a name cell selected (or while typing in the new row), pasting several lines creates one task per line below that row. If the pasted text has a second column, it is the duration (`Facade⇥4d`).
 - **Picking predecessors by clicking:** while editing the predecessors cell (or with the "+" that appears in it), click any other row or its bar: its number is added (FS). A notice at the top reminds you; Enter applies and Esc cancels. In the right-hand panel, "Pick in table" does the same but links on every click, until you press Esc. The panel's predecessor table shows each one as `#3 Name`, and its "Add" row accepts a row number.
 - **Linking several:** select rows with Ctrl+click (individually) or Shift+click (a range) and press **Link** (Ctrl+F2): they are chained finish-to-start in row order. **Unlink** (Ctrl+Shift+F2) removes the links between the selected rows; with a single row, all of its links. If you select a summary task and its tasks, the summary task is skipped.
@@ -305,7 +307,7 @@ hitos serve kitchen.hitos --open --triggers     # the runtime also reacts to eac
 - **Moving rows by dragging:** grab the row number (a dotted handle appears on its left when you hover) and drag it. Drop **between two rows** and it goes there, at the level of the row above (or as the first row of an open summary); a line marks the spot. Drop **on a row** and it goes inside it, at the end; if it was a task, it becomes a summary, as with indenting. A summary moves with everything it contains. Links do not change: only row numbers do. With several rows selected (Ctrl or Shift + click), drag any of them and they all move, together and in order. Esc cancels. Only in the "All" view and with a mouse.
 - **Print or save as PDF:** the **Print** button (or Ctrl+P) prints the plan as you see it (collapsed rows, filters and columns) in landscape, with the Gantt fitted to the page width, the status date line and the baseline. For a PDF, choose "Save as PDF" in the browser dialog.
 - **Update task** (right-hand panel, when a task is selected): % complete, actual start, remaining duration and actual finish, like the MS Project dialog. The "+1 d" and "+2 d" buttons add days to the remaining duration: the quick way to say "we're late". Below it, the constraint.
-- **Successors column:** like in MS Project, with the same syntax as predecessors (`5; 7SS+1d`). Writing it replaces all the successors of that row. Add it with "Columns" if you don't see it.
+- **Successors column:** as in professional planners, with the same syntax as predecessors (`5; 7SS+1d`). Writing it replaces all the successors of that row. Add it with "Columns" if you don't see it.
 - **Linking summaries:** summary rows also take predecessors and successors (cell, panel or dragging). A link to a summary makes every task inside it wait; each task still keeps its own links, and the later date wins (spec §7.5). A summary can't be linked to a task it contains.
 - **Predecessors and successors:** the panel shows one table per side, one row per link, with its type and lag (`2d`, `-1d` for a lead, `4h`, `50%`) and a button to remove it; the last row adds one. From a task you can also edit the links to its successors. The predecessors column (`1FS+2d; 3SS-1d`, by row number) is still the quick way; hovering over the cell shows the names. Hovering over a bar shows its predecessors with their lags.
 - **Each change** is saved in the history with a label, and Undo reverts it.

@@ -263,6 +263,7 @@ fn costs(args: &[String]) {
     let m = |k: &str| format!("{:.2}", t[k].as_f64().unwrap_or(0.0));
     println!("{}", tx!("cli.costs.totals", cost = m("cost"), actual = m("actual"), remaining = m("remaining")));
     println!("{}", tx!("cli.costs.by_kind", internal = m("internal"), external = m("external"), fixed = m("fixed")));
+    println!("{}", tx!("cli.costs.note"));
 }
 
 pub struct Db {

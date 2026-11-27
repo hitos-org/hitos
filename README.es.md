@@ -164,7 +164,7 @@ if (r.ok) console.log(r.document.computed.finish, r.document.computed.criticalPa
 
 ## Estado
 
-Hitos 0.1 es un borrador de trabajo que funciona de punta a punta: programación, calendarios, recursos y costos, líneas base, avance, edición en terminal y navegador, triggers, agentes, consultas SQL y programas de varios proyectos. Se han comparado seis planes reales de Microsoft Project: cinco coinciden en todas sus fechas y el sexto difiere solo por tareas programadas manualmente. 10.000 tareas se calculan en unos 0,35 s en nativo.
+Hitos 0.1 es un borrador de trabajo que funciona de punta a punta: programación, calendarios, recursos y costos, líneas base, avance, edición en terminal y navegador, triggers, agentes, consultas SQL y programas de varios proyectos. Se probó con planes de ejemplo de Microsoft Project: en la mayoría, las fechas calculadas coinciden; las diferencias aparecen, por ejemplo, con tareas programadas manualmente, y cada importación informa de lo que se trasladó. 10.000 tareas se calculan en unos 0,35 s en nativo.
 
 Aún falta: recálculo incremental. Los adaptadores de Claude Code, Hermes y OpenClaw solo se han probado con dobles locales, y el MSPDI exportado se ha validado con MPXJ pero aún no se ha abierto en Microsoft Project. Ver el [estado de la implementación](spec/hitos-0.1.es.md#apéndice-d-estado-de-la-implementación-informativo).
 
@@ -177,7 +177,7 @@ Creado por **Henry Rasenack** (<info@hitos.org>). Copyright © 2026. Ver [`LICEN
 - **Código:** [Business Source License 1.1](LICENSE). Cada versión pasa a [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) cuatro años después de publicarse.
 - **Formato** (`spec/`, `schema/`, `conformance/`, `agentes/`): [Creative Commons Atribución 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.es). Cualquiera puede implementar el formato `.hitos`, citando a Henry Rasenack.
 - Las copias y bifurcaciones deben conservar el nombre y el correo del autor (`NOTICE`). Las licencias no cubren el nombre «Hitos» ni sus logotipos.
-- **Sin garantía.** Hitos es un proyecto privado y gratuito, y una ayuda para planificar: comprueba sus resultados antes de basarte en ellos. Se ofrece sin garantía; el autor solo responde en lo que exige la ley (dolo, negligencia grave, daños a la vida, el cuerpo o la salud; ver [`NOTICE`](NOTICE)).
+- **Sin garantía.** Hitos es gratuito y se ofrece sin garantía; úsalo bajo tu propia responsabilidad. Las fechas y los costos son estimaciones calculadas con tus datos: compruébalos antes de basarte en ellos. El detalle está en [`NOTICE`](NOTICE).
 - Contribuciones: ver [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 Microsoft Project es una marca de Microsoft Corporation. Hitos no está afiliado a Microsoft.

@@ -137,7 +137,7 @@ if (r.ok) console.log(r.document.computed.finish, r.document.computed.criticalPa
 
 ## Status
 
-Hitos 0.1 is a working draft, usable end to end: scheduling, calendars, resources and costs, baselines, progress, editing in the terminal and the browser, triggers, agents, SQL queries and multi-project programs. Six real Microsoft Project plans have been compared: five match on every date, and the sixth differs only because of manually scheduled tasks. 10,000 tasks are calculated in about 0.35 s natively.
+Hitos 0.1 is a working draft, usable end to end: scheduling, calendars, resources and costs, baselines, progress, editing in the terminal and the browser, triggers, agents, SQL queries and multi-project programs. It was tested with Microsoft Project sample plans: in most of them the calculated dates match; differences appear, for example, with manually scheduled tasks, and every import reports what was carried over. 10,000 tasks are calculated in about 0.35 s natively.
 
 Not yet done: incremental recalculation. The agent adapters for Claude Code, Hermes and OpenClaw have only been tested against local doubles, and exported MSPDI files have been validated with MPXJ but not yet opened in Microsoft Project. See the [implementation status](spec/hitos-0.1.md#appendix-d-implementation-status-informative).
 
@@ -150,7 +150,7 @@ Created by **Henry Rasenack** (<info@hitos.org>). Copyright © 2026. See [`LICEN
 - **Code:** [Business Source License 1.1](LICENSE). Each version becomes [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) four years after it is published.
 - **Format** (`spec/`, `schema/`, `conformance/`, `agentes/`): [Creative Commons Attribution 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). Anyone may implement the `.hitos` format, with credit to Henry Rasenack.
 - Forks and copies must keep the author's name and contact email (`NOTICE`). The licenses do not cover the name "Hitos" or its logos.
-- **No warranty.** Hitos is a free, private project and a planning aid: check its results before relying on them. It comes without warranty; the author is liable only as far as the law requires (intent, gross negligence, injury to life, body or health; see [`NOTICE`](NOTICE)).
+- **No warranty.** Hitos is free and provided without warranty; use it at your own risk. Dates and costs are estimates calculated from your data: check them before relying on them. The details are in [`NOTICE`](NOTICE).
 - Contributions: see [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 Microsoft Project is a trademark of Microsoft Corporation. Hitos is not affiliated with Microsoft.

@@ -35,12 +35,12 @@ hitos show kueche.hitos --level 2 --costs
 ```
 
 - IDs werden automatisch vergeben: `F1, F2…` für Sammelvorgänge (Phasen), `T1, T2…` für Vorgänge und `M1…` für Meilensteine. Mit `--id` wählen Sie selbst eine.
-- Dauern werden wie in MS Project geschrieben, mit englischen oder spanischen Einheiten: `3d` (Tage), `4h` (Stunden), `90m` (Minuten), `2w` (Wochen), `0,5d`. Deutsche Einheiten wie `3t` werden nicht erkannt.
-- Wird ein Vorgang unter einem anderen eingerückt, wird der obere zum Sammelvorgang, wie in MS Project.
+- Dauern werden wie in professionellen Planungsprogrammen geschrieben, mit englischen oder spanischen Einheiten: `3d` (Tage), `4h` (Stunden), `90m` (Minuten), `2w` (Wochen), `0,5d`. Deutsche Einheiten wie `3t` werden nicht erkannt.
+- Wird ein Vorgang unter einem anderen eingerückt, wird der obere zum Sammelvorgang, wie in professionellen Planungsprogrammen.
 - `--duration +2d` oder `-1d` addiert zur aktuellen Dauer bzw. zieht davon ab.
 - Statt `task`, `milestone` und `summary` funktionieren auch die spanischen Wörter `tarea`, `hito` und `resumen`.
 
-### Anfangs- und Endtermine eingeben (wie in MS Project)
+### Anfangs- und Endtermine eingeben (wie in professionellen Planungsprogrammen)
 
 ```
 hitos set kueche.hitos T5 --start 10.03.2027          # beginnt nicht vor dem 10.03. (Einschränkung „Anfang nicht früher als“)
@@ -50,7 +50,7 @@ hitos set kueche.hitos T5 --constraint "MSO 10.03.2027 14:00"
 ```
 
 - **Termine:** Tag vor Monat: `10.03.2027`, `10/03/2027`, `10.03.27`, `2027-03-10`, optional mit Uhrzeit (`10.03.2027 14:00`). Ohne Uhrzeit ist ein Anfang die erste Arbeitsminute dieses Tages und ein Ende die letzte.
-- **Einen Anfang eingeben** setzt bei einem noch nicht begonnenen Vorgang die Einschränkung „Anfang nicht früher als“ (SNET) auf diesen Termin, genau wie MS Project; der Vorgang verschiebt sich und seine Nachfolger mit ihm. Hat der Vorgang schon begonnen, ändert sich sein aktueller Anfang. Hatte er eine andere Einschränkung (z. B. MSO), wird sie ersetzt, und Hitos weist darauf hin.
+- **Einen Anfang eingeben** setzt bei einem noch nicht begonnenen Vorgang die Einschränkung „Anfang nicht früher als“ (SNET) auf diesen Termin, genau wie in professionellen Planungsprogrammen; der Vorgang verschiebt sich und seine Nachfolger mit ihm. Hat der Vorgang schon begonnen, ändert sich sein aktueller Anfang. Hatte er eine andere Einschränkung (z. B. MSO), wird sie ersetzt, und Hitos weist darauf hin.
 - **Projektbeginn:** Um den ganzen Plan zu verschieben (etwa weil sich die Vertragsunterzeichnung verzögert), ändern Sie das Feld „Projektbeginn“ in der Symbolleiste des Viewers oder `project.start` in der Datei. Alles ohne Vorgänger oder Einschränkung beginnt dort, der Rest verschiebt sich mit, ohne dass Vorgänge Einschränkungen bekommen.
 - **Ein Ende eingeben** ändert bei einem nicht begonnenen Vorgang die Dauer, bei einem begonnenen die verbleibende Dauer (gezählt ab der Wiederaufnahme der Arbeit) und bei einem abgeschlossenen das aktuelle Ende.
 - **Einschränkungen:** `SNET` „Anfang nicht früher als“, `SNLT` „Anfang nicht später als“, `FNET` „Ende nicht früher als“, `FNLT` „Ende nicht später als“, `MSO` „Muss anfangen am“, `MFO` „Muss enden am“, `ALAP` „So spät wie möglich“, `ASAP` „So früh wie möglich“. Geschrieben werden die englischen Kürzel; die deutschen Namen werden nicht erkannt, die spanischen aus MS Project schon (`no comenzar antes del 10/03/2027`). Vorgänger haben weiterhin Vorrang vor SNET: Kann ein Vorgang nicht am eingegebenen Termin beginnen, erklärt der Viewer, warum.
@@ -91,10 +91,12 @@ hitos resource list kueche.hitos
 - **Arbeit** ist Dauer × Einheiten. Die Kosten eines Vorgangs sind die Summe seiner Zuordnungen und seiner festen Kosten; Sammelvorgänge und das Projekt summieren ihre Vorgänge.
 - **Kosten = ausgegeben + verbleibend.** Das Ausgegebene ergibt sich aus dem Fortschritt (Schätzung × % abgeschlossen), aus den tatsächlich gearbeiteten Stunden jeder Person oder aus den erfassten Istkosten. Das Verbleibende ist die noch geplante Arbeit. Hat ein Vorgang schon mehr ausgegeben als geplant, zeigen das seine Kosten, seine Phase und das Projekt.
 - **Satzänderungen nach Datum:** Steigt ein Satz mitten in einem Vorgang, zahlen die Stunden vor der Änderung den alten Satz, der Rest den neuen.
-- **Ressourcenkalender:** Hat eine Ressource einen eigenen Kalender, arbeitet der Vorgang nur, wenn Vorgang und Ressource gleichzeitig Arbeitszeit haben, wie in MS Project.
+- **Ressourcenkalender:** Hat eine Ressource einen eigenen Kalender, arbeitet der Vorgang nur, wenn Vorgang und Ressource gleichzeitig Arbeitszeit haben, wie in professionellen Planungsprogrammen.
 - **Überlastung:** Hitos warnt (HIT-Q040), wenn eine Ressource an einem Tag ihre Kapazität überschreitet, mit der Spitze in Prozent. Ein automatischer Kapazitätsabgleich findet nicht statt.
 
 ### Kosten: was ausgegeben ist, was bleibt und wann
+
+> Die Kosten sind Schätzungen: Hitos berechnet sie aus den Sätzen, Beträgen und dem Fortschritt, die Sie eingeben. Die tatsächlichen Kosten können abweichen; gleichen Sie sie mit Ihren Rechnungen und Ihrer Buchhaltung ab.
 
 - **Informationen zum Vorgang → Kosten** (Doppelklick auf die Zeilennummer): Fixkosten und **wann sie anfallen** (am Anfang, anteilig über die Arbeit, am Ende), die **Istkosten** (leer lassen, dann aus dem Fortschritt) und pro Person **Überstunden** und **Ist-Arbeit** in Stunden.
 - **Ist-Arbeit pro Person:** Erfasst jemand die tatsächlich gearbeiteten Stunden, sind seine Kosten diese Stunden plus die noch geplante Arbeit. Die anderen folgen weiter dem Fortschritt.
@@ -118,7 +120,7 @@ hitos resource availability kueche.hitos ana --clear
 - **Abwesenheiten** (Urlaub, Krankheit, ein freier Tag) sind Ausnahmen im Kalender der Person und **verschieben die Termine** ihrer Vorgänge. Hat die Person keinen eigenen Kalender, legt Hitos `res-ana` an, abgeleitet von ihrem bisherigen oder vom Projektkalender, und ordnet ihn ihr zu. Mit `--hours` geben Sie die Stunden an, die an diesem Tag doch gearbeitet werden.
 - **Kapazität** (`--capacity`): welcher Anteil der Arbeitszeit dem Plan zur Verfügung steht (100 % = Vollzeit). **Verfügbarkeit**: Kapazität nach Zeiträumen (`--from`/`--to`, jeweils optional); für einen Tag gilt der letzte Zeitraum, der ihn abdeckt, und, wenn keiner, die allgemeine Kapazität. Sie zählt nur für die Überlastung und verschiebt keine Termine.
 - `hitos resource list` zeigt Kalender und Kapazität jeder Ressource (`+2p`: zwei Verfügbarkeitszeiträume).
-- **Ressourcen abgleichen** (wie „Alle abgleichen“ in MS Project): `hitos level plan.hitos` oder die Schaltfläche **Ressourcen abgleichen** im Ressourcenbereich des Viewers. Verzögert nicht begonnene Vorgänge, sodass niemand überlastet ist: Von den sich überschneidenden wartet der später beginnende (bei Gleichstand der mit mehr Puffer), bis der andere endet. Die Verzögerung steht am Vorgang (`levelingDelay`, Spalte „Abgleichsverzögerung“), und „Warum dieser Termin“ erklärt sie. Sie wird wie in MS Project in fortlaufenden Tagen gemessen („3 fTage“) und unverändert nach und aus MSPDI übernommen. Begonnene Vorgänge und solche mit MSO/MFO werden nicht verschoben; was sich nicht lösen lässt, wird gemeldet. **Abgleich löschen** (oder `hitos level plan.hitos --clear`) entfernt alle Verzögerungen. Lässt sich rückgängig machen.
+- **Ressourcen abgleichen** (wie der Kapazitätsabgleich professioneller Planungsprogramme): `hitos level plan.hitos` oder die Schaltfläche **Ressourcen abgleichen** im Ressourcenbereich des Viewers. Verzögert nicht begonnene Vorgänge, sodass niemand überlastet ist: Von den sich überschneidenden wartet der später beginnende (bei Gleichstand der mit mehr Puffer), bis der andere endet. Die Verzögerung steht am Vorgang (`levelingDelay`, Spalte „Abgleichsverzögerung“), und „Warum dieser Termin“ erklärt sie. Sie wird wie in professionellen Planungsprogrammen in fortlaufenden Tagen gemessen („3 fTage“) und unverändert nach und aus MSPDI übernommen. Begonnene Vorgänge und solche mit MSO/MFO werden nicht verschoben; was sich nicht lösen lässt, wird gemeldet. **Abgleich löschen** (oder `hitos level plan.hitos --clear`) entfernt alle Verzögerungen. Lässt sich rückgängig machen.
 - Die spanischen Unterbefehle `ausencia` und `disponible` funktionieren ebenfalls.
 
 ### Ressourcen auswählen und ihre Auslastung sehen (im Browser)
@@ -144,7 +146,7 @@ hitos calendar set kueche.hitos lun-vie-8-17 --hours-per-day 8
 ```
 
 - **Arbeitszeit je Wochentag:** `--days` legt die Arbeitstage fest und `--hours` die allgemeine Arbeitszeit; `--day X --hours ..` gibt einem Tag eine eigene Arbeitszeit und `--day X --nonworking` macht ihn arbeitsfrei. Tage werden englisch oder spanisch abgekürzt (`mon-fri`, `mon,wed,fri`) oder als Zahl geschrieben (`1,2,3`, 1 = Montag). **Deutsche Abkürzungen funktionieren nicht:** `Di` wird abgelehnt und `Do` als Sonntag (spanisch *domingo*) gelesen.
-- **Stunden pro Tag** (`--hours-per-day`, wie in MS Project): wie viele Stunden „1d“ bei der Eingabe von Dauern sind. Standard ist der längste Arbeitstag der Woche.
+- **Stunden pro Tag** (`--hours-per-day`, wie in professionellen Planungsprogrammen): wie viele Stunden „1d“ bei der Eingabe von Dauern sind. Standard ist der längste Arbeitstag der Woche.
 
 **Basiskalender.** Ein Kalender kann von einem anderen abgeleitet sein: Er übernimmt dessen Woche und Feiertage und ergänzt seine eigenen (fallen beide auf denselben Tag, gilt seine eigene Angabe). So erreicht ein Feiertag im Projektkalender alle persönlichen Kalender, die darauf basieren.
 
@@ -208,12 +210,12 @@ hitos set kueche.hitos T2 --finish 15.03.2027           # oder direkt: er endet 
 ```
 
 - `--remaining` akzeptiert einen Wert (`3d`, was ab jetzt bleibt) oder eine Änderung (`+2d`, `-1d`). Das Ende verschiebt sich und die Nachfolger mit ihm; die Engine zählt die verbleibende Dauer ab der Wiederaufnahme der Arbeit (dem Ende des erledigten Teils oder, falls später, dem Statusdatum).
-- Steigt der Prozentsatz später, wird die zusätzlich erledigte Arbeit von der verbleibenden abgezogen: Die gesamte Arbeit ändert sich nicht, wie in MS Project.
+- Steigt der Prozentsatz später, wird die zusätzlich erledigte Arbeit von der verbleibenden abgezogen: Die gesamte Arbeit ändert sich nicht, wie in professionellen Planungsprogrammen.
 - `--start -` löscht den aktuellen Anfang (der Vorgang gilt wieder als nicht begonnen) und `--finish -` das aktuelle Ende (er wird wieder geöffnet).
 
 ### Fertigstellungswert (Earned Value)
 
-Mit einem **Statusdatum** und einem **Basisplan mit Kosten** berechnet Hitos den Fertigstellungswert wie MS Project:
+Mit einem **Statusdatum** und einem **Basisplan mit Kosten** berechnet Hitos den Fertigstellungswert nach der üblichen Methode (Earned Value):
 
 - **PV (Planwert):** was laut Basisplan bis zum Statusdatum ausgegeben sein sollte.
 - **EV (Fertigstellungswert):** Basisplankosten × % abgeschlossen.
@@ -275,11 +277,11 @@ hitos serve kueche.hitos --open --triggers     # zusätzlich reagiert die Laufze
 - **Ohne Server:** `hitos export-html kueche.hitos -o kueche.html --wasm dist/hitos.wasm` erzeugt eine eigenständige Datei, in der man ebenfalls bearbeiten und eine Kopie speichern kann.
 - **Sprache:** Der Viewer hat eine Sprachauswahl (English, Español, Deutsch).
 
-**Bearbeiten wie in MS Project.** Doppelklick, Eingabetaste oder F2 auf einer Zelle startet die Bearbeitung (oder einfach lostippen); Tab springt zur nächsten Zelle, die Eingabetaste bestätigt und springt in die nächste Zeile.
+**Bearbeiten wie in einem professionellen Planungsprogramm.** Doppelklick, Eingabetaste oder F2 auf einer Zelle startet die Bearbeitung (oder einfach lostippen); Tab springt zur nächsten Zelle, die Eingabetaste bestätigt und springt in die nächste Zeile.
 
 - **Zeilennummer („#“):** Die erste Spalte nummeriert die Zeilen in Gliederungsreihenfolge, wie die Spalte Nr. in MS Project. Diese Nummer geben Sie bei den Vorgängern ein. Beim Einfügen oder Verschieben von Zeilen ändern sich die Nummern, die Beziehungen aber nicht: Sie werden über die feste ID jedes Vorgangs (`T5`) gespeichert, die im rechten Bereich neben „Zeile n“ steht.
 - **Vorgänge nacheinander eingeben:** Die letzte Zeile der Tabelle, „Neuen Vorgang eingeben…“, legt einen Vorgang an, sobald Sie seinen Namen eingeben. Die Eingabetaste legt ihn an und bereitet den nächsten vor; Tab legt ihn an und springt zu seiner Dauer (danach führt die Eingabetaste zurück zur neuen Zeile). In einem leeren Plan ist sie die erste Zeile. Neue Vorgänge dauern 1 d, beginnen so früh wie möglich und werden nicht automatisch verknüpft.
-- **Überall einfügen:** Fährt die Maus über eine Zeile, erscheint links ein „+“, das einen Vorgang **darunter** auf derselben Ebene einfügt (in einem aufgeklappten Sammelvorgang als dessen ersten Vorgang). Die Taste **Einfg** fügt einen Vorgang **über** der gewählten Zeile ein, wie in MS Project. Der neue Vorgang ist bereit für die Eingabe seines Namens.
+- **Überall einfügen:** Fährt die Maus über eine Zeile, erscheint links ein „+“, das einen Vorgang **darunter** auf derselben Ebene einfügt (in einem aufgeklappten Sammelvorgang als dessen ersten Vorgang). Die Taste **Einfg** fügt einen Vorgang **über** der gewählten Zeile ein, wie in professionellen Planungsprogrammen. Der neue Vorgang ist bereit für die Eingabe seines Namens.
 - **Aus Excel einfügen:** Ist eine Namenszelle gewählt (oder tippen Sie in der neuen Zeile), erzeugt das Einfügen mehrerer Zeilen je einen Vorgang pro Zeile unterhalb dieser Zeile. Hat der eingefügte Text eine zweite Spalte, ist sie die Dauer (`Fassade⇥4d`).
 - **Vorgänger per Klick wählen:** Während Sie die Vorgängerzelle bearbeiten (oder über das „+“, das darin erscheint), klicken Sie auf eine andere Zeile oder ihren Balken: Ihre Nummer wird hinzugefügt (FS). Ein Hinweis oben erinnert daran; die Eingabetaste übernimmt, Esc bricht ab. Im rechten Bereich macht „In der Tabelle wählen“ dasselbe, verknüpft aber bei jedem Klick, bis Sie Esc drücken. Die Vorgängertabelle im Bereich zeigt jeden Vorgänger als `#3 Name`, und ihre Zeile „Hinzufügen“ akzeptiert eine Zeilennummer.
 - **Mehrere verknüpfen:** Wählen Sie Zeilen mit Strg+Klick (einzeln) oder Umschalt+Klick (einen Bereich) und klicken Sie auf **Verknüpfen** (Strg+F2): Sie werden in Zeilenreihenfolge Ende-Anfang verkettet. **Verknüpfung aufheben** (Strg+Umschalt+F2) entfernt die Beziehungen zwischen den gewählten Zeilen; bei einer einzigen Zeile alle ihre Beziehungen. Wählen Sie einen Sammelvorgang und seine Vorgänge, wird der Sammelvorgang übersprungen.
@@ -305,7 +307,7 @@ hitos serve kueche.hitos --open --triggers     # zusätzlich reagiert die Laufze
 - **Zeilen per Ziehen verschieben:** Greifen Sie die Zeilennummer (beim Überfahren erscheint links ein gepunkteter Griff) und ziehen Sie sie. **Zwischen zwei Zeilen** abgelegt, landet sie dort, auf der Ebene der Zeile darüber (oder als erste Zeile eines geöffneten Sammelvorgangs); eine Linie zeigt die Stelle. **Auf einer Zeile** abgelegt, landet sie darin, am Ende; war es ein Vorgang, wird er zum Sammelvorgang, wie beim Einrücken. Ein Sammelvorgang wird mit allem verschoben, was er enthält. Verknüpfungen ändern sich nicht, nur die Zeilennummern. Mit mehreren ausgewählten Zeilen (Strg oder Umschalt + Klick) ziehen Sie eine beliebige davon, und alle werden verschoben, zusammen und in ihrer Reihenfolge. Esc bricht ab. Nur in der Ansicht „Alle“ und mit der Maus.
 - **Drucken oder als PDF speichern:** Die Schaltfläche **Drucken** (oder Strg+P) druckt den Plan so, wie Sie ihn sehen (eingeklappte Zeilen, Filter und Spalten), im Querformat, mit dem Gantt-Diagramm auf Seitenbreite, der Statusdatumslinie und dem Basisplan. Für ein PDF wählen Sie im Druckdialog des Browsers „Als PDF speichern“.
 - **Vorgang aktualisieren** (rechter Bereich, wenn ein Vorgang gewählt ist): % abgeschlossen, aktueller Anfang, verbleibende Dauer und aktuelles Ende, wie im Dialog von MS Project. Die Schaltflächen „+1 d“ und „+2 d“ addieren Tage zur verbleibenden Dauer: der schnelle Weg zu sagen „wir sind spät dran“. Darunter die Einschränkung.
-- **Spalte Nachfolger:** wie in MS Project, mit derselben Syntax wie die Vorgänger (`5; 7SS+1d`). Wer sie schreibt, ersetzt alle Nachfolger dieser Zeile. Falls sie fehlt, über „Spalten“ hinzufügen.
+- **Spalte Nachfolger:** wie in professionellen Planungsprogrammen, mit derselben Syntax wie die Vorgänger (`5; 7SS+1d`). Wer sie schreibt, ersetzt alle Nachfolger dieser Zeile. Falls sie fehlt, über „Spalten“ hinzufügen.
 - **Sammelvorgänge verknüpfen:** Auch Sammelvorgangszeilen nehmen Vorgänger und Nachfolger an (Zelle, Bereich oder Ziehen). Eine Beziehung zu einem Sammelvorgang lässt alle seine Vorgänge warten; jeder Vorgang behält zusätzlich seine eigenen, und das spätere Datum gilt (Spezifikation §7.5). Ein Sammelvorgang kann nicht mit einem Vorgang verknüpft werden, den er enthält.
 - **Vorgänger und Nachfolger:** Der Bereich zeigt eine Tabelle je Seite, eine Zeile je Beziehung, mit Art und Zeitabstand (`2d`, `-1d` für einen negativen Zeitabstand, `4h`, `50%`) und einer Schaltfläche zum Entfernen; die letzte Zeile fügt eine hinzu. Von einem Vorgang aus lassen sich auch die Beziehungen zu seinen Nachfolgern bearbeiten. Die Vorgängerspalte (`1FS+2d; 3SS-1d`, nach Zeilennummer) bleibt der schnelle Weg; fährt die Maus über die Zelle, erscheinen die Namen. Fährt die Maus über einen Balken, erscheinen seine Vorgänger mit ihren Zeitabständen.
 - **Jede Änderung** wird mit einer Beschriftung im Verlauf gespeichert, und Rückgängig macht sie rückgängig.

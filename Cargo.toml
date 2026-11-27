@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/hitos-core", "crates/hitos-cli", "crates/hitos-runtime", "crates/hitos-wasm"]
 
 [workspace.package]
-version = "0.1.2"
+version = "0.1.3"
 edition = "2021"
 license = "BUSL-1.1"
 authors = ["Henry Rasenack"]
@@ -13,8 +13,8 @@ homepage = "https://hitos.org"
 # documentation = "https://docs.rs/hitos-core"
 
 [workspace.dependencies]
-hitos-core = { path = "crates/hitos-core", version = "0.1.2" }
-hitos-runtime = { path = "crates/hitos-runtime", version = "0.1.2" }
+hitos-core = { path = "crates/hitos-core", version = "0.1.3" }
+hitos-runtime = { path = "crates/hitos-runtime", version = "0.1.3" }
 serde_json = { version = "1", features = ["preserve_order"] }
 sha2 = "0.10"
 roxmltree = "0.21"

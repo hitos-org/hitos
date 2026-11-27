@@ -375,7 +375,7 @@ dependencies = [
 
 [[package]]
 name = "hitos-cli"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "calamine",
  "hitos-core",
@@ -386,7 +386,7 @@ dependencies = [
 
 [[package]]
 name = "hitos-core"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "cel",
  "roxmltree",
@@ -396,7 +396,7 @@ dependencies = [
 
 [[package]]
 name = "hitos-runtime"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "getrandom 0.2.17",
  "hitos-core",
@@ -409,7 +409,7 @@ dependencies = [
 
 [[package]]
 name = "hitos-wasm"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "hitos-core",
  "serde_json",

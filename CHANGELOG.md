@@ -7,6 +7,10 @@ Each entry says what a user notices, and whether plans saved with an earlier ver
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.1.3 — 2026-11-27
+
 ### Weekly view
 - New **Weekly** view next to Gantt: this week's and the next weeks' tasks, by week, by responsible or by resource,
   with who does each task (the assigned resources) and who is responsible for it, a status (done, in progress, not started, waiting, late, blocked), the progress bar, the finish
@@ -32,12 +36,15 @@ Each entry says what a user notices, and whether plans saved with an earlier ver
   responsible is renamed too.
 - Converting `.mpp` files: messages from the converter now come in English, Spanish or German.
 - The list of third-party licenses includes the full license of the `cel` library.
+- Wherever costs are shown (Costs view, status report, task information, the cost figure at the top, `hitos costs`), a note says they are estimates calculated from the data entered and that actual costs may differ.
 - Contact address for questions and licenses is now info@hitos.org (license, notices, installer, README).
 - The installer shows the terms of use in the chosen language (English, Spanish or German) and they must be accepted to install: Hitos is used at your own risk, without warranty, with liability limited as far as the law allows.
 
 ### Plans saved with earlier versions
 - Not affected: they open and calculate as before. Plans that use "responsible" or "blocked" open in older
   versions too, which keep both fields but do not show them.
+- Because the version number changed, each plan is recalculated once when it is opened; dates and costs stay
+  the same.
 
 ## 0.1.2 — 2026-11-25
 

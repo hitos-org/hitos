@@ -137,7 +137,7 @@ if (r.ok) console.log(r.document.computed.finish, r.document.computed.criticalPa
 
 ## Stand
 
-Hitos 0.1 ist ein Arbeitsentwurf, der durchgängig nutzbar ist: Terminplanung, Kalender, Ressourcen und Kosten, Basispläne, Fortschritt, Bearbeitung im Terminal und im Browser, Trigger, Agenten, SQL-Abfragen und Programme aus mehreren Projekten. Sechs echte Microsoft-Project-Pläne wurden verglichen: Fünf stimmen in jedem Termin überein, der sechste weicht nur wegen manuell geplanter Vorgänge ab. 10.000 Vorgänge werden nativ in etwa 0,35 s berechnet.
+Hitos 0.1 ist ein Arbeitsentwurf, der durchgängig nutzbar ist: Terminplanung, Kalender, Ressourcen und Kosten, Basispläne, Fortschritt, Bearbeitung im Terminal und im Browser, Trigger, Agenten, SQL-Abfragen und Programme aus mehreren Projekten. Getestet wurde mit Beispielplänen von Microsoft Project: Bei den meisten stimmen die berechneten Termine überein; Abweichungen gibt es zum Beispiel bei manuell geplanten Vorgängen, und jeder Import berichtet, was übernommen wurde. 10.000 Vorgänge werden nativ in etwa 0,35 s berechnet.
 
 Noch offen: inkrementelle Neuberechnung. Die Agentenadapter für Claude Code, Hermes und OpenClaw wurden nur gegen lokale Testdoubles geprüft, und exportierte MSPDI-Dateien wurden mit MPXJ validiert, aber noch nicht in Microsoft Project geöffnet. Siehe den [Implementierungsstand](spec/hitos-0.1.de.md#anhang-d-implementierungsstand-informativ).
 
@@ -150,7 +150,7 @@ Erstellt von **Henry Rasenack** (<info@hitos.org>). Copyright © 2026. Siehe [`L
 - **Code:** [Business Source License 1.1](LICENSE). Jede Version wird vier Jahre nach ihrer Veröffentlichung zur [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 - **Format** (`spec/`, `schema/`, `conformance/`, `agentes/`): [Creative Commons Namensnennung 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.de). Jeder darf das Format `.hitos` implementieren, mit Nennung von Henry Rasenack.
 - Kopien und Forks müssen Namen und E-Mail des Autors behalten (`NOTICE`). Die Lizenzen umfassen nicht den Namen „Hitos“ oder seine Logos.
-- **Keine Gewährleistung.** Hitos ist ein kostenloses, privates Projekt und ein Planungshilfsmittel: Prüfen Sie die Ergebnisse, bevor Sie sich darauf verlassen. Der Autor haftet nur im gesetzlich vorgeschriebenen Umfang (Vorsatz, grobe Fahrlässigkeit, Verletzung von Leben, Körper oder Gesundheit; siehe [`NOTICE`](NOTICE)).
+- **Keine Gewährleistung.** Hitos ist kostenlos und wird ohne Gewährleistung bereitgestellt; Nutzung auf eigenes Risiko. Termine und Kosten sind Schätzungen aus Ihren Daten: Prüfen Sie sie, bevor Sie sich darauf verlassen. Die Einzelheiten stehen in [`NOTICE`](NOTICE).
 - Beiträge: siehe [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 Microsoft Project ist eine Marke der Microsoft Corporation. Hitos steht in keiner Verbindung zu Microsoft.
