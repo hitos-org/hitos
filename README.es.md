@@ -181,3 +181,5 @@ Creado por **Henry Rasenack** (<info@hitos.org>). Copyright © 2026. Ver [`LICEN
 - Contribuciones: ver [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 Microsoft Project es una marca de Microsoft Corporation. Hitos no está afiliado a Microsoft.
+
+Aviso legal (Impressum) y política de privacidad: [hitos.org/impressum.html](https://hitos.org/impressum.html), [hitos.org/datenschutz.html](https://hitos.org/datenschutz.html).

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BUSL-1.1
 # Part of Hitos. Free to use, also in businesses; selling it or products built on it
 # requires a commercial license. Keep this notice. See LICENSE and NOTICE.
-# Builds the public viewer site in dist/site/, ready for GitHub Pages:
+# Builds the public viewer site in dist/site/, for any static host:
 #   index.html          the viewer with the embedded WASM engine and no plan: open a .hitos
 #                       by dragging it or with ?plan=examples/x.hitos; everything runs in the browser
 #   hitos.wasm          the standalone engine, for use from one's own page

@@ -45,7 +45,7 @@
   "homepage": "https://hitos.org/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OWNER/hitos.git",
+    "url": "git+https://github.com/hitos-org/hitos.git",
     "directory": "packages/hitos-js"
   }
 }

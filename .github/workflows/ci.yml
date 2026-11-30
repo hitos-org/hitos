@@ -20,7 +20,7 @@ jobs:
       - run: bash scripts/build-wasm.sh
       # npm package: tests (WASM against the native CLI, schema against the plans) and package contents.
       - run: bash scripts/build-npm.sh --test
-      # Public viewer site (published by pages.yml).
+      # Public viewer site (checks that it still builds).
       - run: bash scripts/build-site.sh
       # The core can be packaged for crates.io (not published).
       - run: cargo package -p hitos-core --allow-dirty

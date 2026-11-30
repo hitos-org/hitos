@@ -8,9 +8,8 @@ edition = "2021"
 license = "BUSL-1.1"
 authors = ["Henry Rasenack"]
 homepage = "https://hitos.org"
-# Once the GitHub repository exists:
-# repository = "https://github.com/OWNER/hitos"
-# documentation = "https://docs.rs/hitos-core"
+repository = "https://github.com/hitos-org/hitos"
+documentation = "https://docs.rs/hitos-core"
 
 [workspace.dependencies]
 hitos-core = { path = "crates/hitos-core", version = "0.1.3" }

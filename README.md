@@ -154,3 +154,5 @@ Created by **Henry Rasenack** (<info@hitos.org>). Copyright © 2026. See [`LICEN
 - Contributions: see [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 Microsoft Project is a trademark of Microsoft Corporation. Hitos is not affiliated with Microsoft.
+
+Legal notice (Impressum) and privacy policy: [hitos.org/impressum.html](https://hitos.org/impressum.html), [hitos.org/datenschutz.html](https://hitos.org/datenschutz.html).

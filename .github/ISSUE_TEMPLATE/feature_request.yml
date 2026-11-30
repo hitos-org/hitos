@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest something Hitos should do (English, Spanish or German are fine).
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you need to do?
+      description: Describe the task in your project, not only the button you have in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?
+      description: For example in Microsoft Project, a spreadsheet, or another tool.
