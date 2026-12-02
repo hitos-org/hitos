@@ -2,6 +2,10 @@
 
 *English · [Español](README.es.md) · [Deutsch](README.de.md)*
 
+[![Hitos Gantt editor with the critical path, key figures and the reason behind the selected task's date](docs/img/gantt.webp)](https://hitos.org/demo/?plan=examples/office-fit-out.hitos)
+
+**[Try it in your browser](https://hitos.org/demo/?plan=examples/office-fit-out.hitos)** (no install; everything is calculated locally) · **[Download for Windows](https://hitos.org/#download)** · [Questions and ideas](https://github.com/hitos-org/hitos/discussions)
+
 **Hitos is an open standard for milestone and project plans that both people and AI agents can read and write.** A plan is a single JSON file (`.hitos`) holding the decisions: tasks, milestones, dependencies, calendars, resources, baselines and the rules that should react when dates move. A small deterministic engine, written in Rust and compiled to native code and WebAssembly, derives everything else: dates, slack, critical path, costs and change events. Every tool that uses the engine (the command line, the browser, a server or an agent) gets the same result, byte for byte.
 
 ## Why
@@ -12,10 +16,10 @@
 
 ## Download and install
 
-Ready-made downloads are on the [Releases](../../releases) page:
+Ready-made downloads for Windows are on [hitos.org](https://hitos.org/#download):
 
 - **Windows:** `hitos-setup-<version>.exe` installs Hitos for your user, without administrator rights. It adds Hitos to the Start menu, opens `.hitos` files in the browser editor and can add the `hitos` command to PATH. Start it from the Start menu: the start screen opens in your browser. A portable `hitos-windows.zip` is also available: unzip it and double-click `hitos.exe`.
-- **Linux and macOS:** `hitos-linux-x64.tar.gz` and `hitos-macos-arm64.tar.gz`. Unpack them, keep `hitos.wasm` next to `hitos` (the browser editor needs it) and run `./hitos start`.
+- **Linux and macOS:** no ready-made download yet; build from source (below). Once there are GitHub releases, they will include `hitos-linux-x64.tar.gz` and `hitos-macos-arm64.tar.gz`: unpack them, keep `hitos.wasm` next to `hitos` (the browser editor needs it) and run `./hitos start`.
 - **Updating:** run the new installer over the old version. It shows which version is installed and what is updated, asks before installing the same version again or going back to an older one, and closes Hitos if it is open (every change is already saved). Plans are not touched: each one is recalculated with the new version when it is opened. A plan last calculated by a newer Hitos shows a warning, so people sharing plans can see they should update.
 
 **From source:** you need a Rust toolchain.

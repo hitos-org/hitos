@@ -2,6 +2,10 @@
 
 *[English](README.md) · Español · [Deutsch](README.de.md)*
 
+[![Editor Gantt de Hitos con la ruta crítica, las cifras clave y el motivo de la fecha de la tarea seleccionada](docs/img/gantt.webp)](https://hitos.org/demo/?plan=examples/office-fit-out.hitos)
+
+**[Pruébalo en tu navegador](https://hitos.org/demo/?plan=examples/office-fit-out.hitos)** (sin instalar nada; todo se calcula en tu equipo) · **[Descarga para Windows](https://hitos.org/es/#download)** · [Preguntas e ideas](https://github.com/hitos-org/hitos/discussions)
+
 **Hitos es un estándar abierto para planes de proyecto e hitos que pueden leer y escribir tanto las personas como los agentes de IA.** Un plan es un único archivo JSON (`.hitos`) que guarda las decisiones: tareas, hitos, dependencias, calendarios, recursos, líneas base y las reglas que deben reaccionar cuando se mueven las fechas. Un motor pequeño y determinista, escrito en Rust y compilado a código nativo y a WebAssembly, deriva todo lo demás: fechas, holguras, ruta crítica, costos y eventos de cambio. Toda herramienta que usa el motor (la línea de comandos, el navegador, un servidor o un agente) obtiene el mismo resultado, byte a byte.
 
 ## Por qué
@@ -12,10 +16,10 @@
 
 ## Descargar e instalar
 
-Las descargas listas para usar están en la página de [Releases](../../releases):
+Las descargas listas para Windows están en [hitos.org](https://hitos.org/es/#download):
 
 - **Windows:** `hitos-setup-<versión>.exe` instala Hitos para tu usuario, sin permisos de administrador. Añade Hitos al menú Inicio, abre los archivos `.hitos` en el editor del navegador y puede añadir el comando `hitos` al PATH. Arráncalo desde el menú Inicio: la pantalla de inicio se abre en el navegador. También hay un `hitos-windows.zip` portátil: descomprímelo y haz doble clic en `hitos.exe`.
-- **Linux y macOS:** `hitos-linux-x64.tar.gz` y `hitos-macos-arm64.tar.gz`. Descomprímelos, deja `hitos.wasm` junto a `hitos` (lo necesita el editor del navegador) y ejecuta `./hitos start`.
+- **Linux y macOS:** todavía no hay descarga lista; compila desde el código (abajo). Cuando haya versiones en GitHub, incluirán `hitos-linux-x64.tar.gz` y `hitos-macos-arm64.tar.gz`: descomprímelos, deja `hitos.wasm` junto a `hitos` (lo necesita el editor del navegador) y ejecuta `./hitos start`.
 - **Actualizar:** ejecuta el instalador nuevo sobre la versión anterior. Muestra qué versión hay instalada y qué se actualiza, pregunta antes de reinstalar la misma versión o volver a una más vieja y cierra Hitos si está abierto (cada cambio ya está guardado). Los planes no se tocan: cada uno se recalcula con la versión nueva al abrirlo. Un plan calculado por última vez con un Hitos más nuevo muestra un aviso, para que quien comparte planes vea que debe actualizar.
 
 **Desde el código fuente:** hace falta Rust.

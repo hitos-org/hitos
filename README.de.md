@@ -2,6 +2,10 @@
 
 *[English](README.md) · [Español](README.es.md) · Deutsch*
 
+[![Gantt-Editor von Hitos mit kritischem Pfad, Kennzahlen und dem Grund für den Termin des ausgewählten Vorgangs](docs/img/gantt.webp)](https://hitos.org/demo/?plan=examples/office-fit-out.hitos)
+
+**[Im Browser testen](https://hitos.org/demo/?plan=examples/office-fit-out.hitos)** (ohne Installation; alles wird lokal berechnet) · **[Download für Windows](https://hitos.org/de/#download)** · [Fragen und Ideen](https://github.com/hitos-org/hitos/discussions)
+
 **Hitos ist ein offener Standard für Meilenstein- und Projektpläne, die Menschen und KI-Agenten gleichermaßen lesen und schreiben können.** Ein Plan ist eine einzelne JSON-Datei (`.hitos`), die die Entscheidungen enthält: Vorgänge, Meilensteine, Anordnungsbeziehungen, Kalender, Ressourcen, Basispläne und die Regeln, die reagieren sollen, wenn sich Termine verschieben. Eine kleine, deterministische Engine, geschrieben in Rust und kompiliert zu nativem Code und WebAssembly, leitet alles Übrige ab: Termine, Puffer, kritischen Pfad, Kosten und Änderungsereignisse. Jedes Werkzeug, das die Engine nutzt (Befehlszeile, Browser, Server oder Agent), erhält dasselbe Ergebnis, Byte für Byte.
 
 ## Warum
@@ -12,10 +16,10 @@
 
 ## Herunterladen und installieren
 
-Fertige Downloads gibt es auf der Seite [Releases](../../releases):
+Fertige Downloads für Windows gibt es auf [hitos.org](https://hitos.org/de/#download):
 
 - **Windows:** `hitos-setup-<Version>.exe` installiert Hitos für den eigenen Benutzer, ohne Administratorrechte. Hitos erscheint im Startmenü, `.hitos`-Dateien öffnen sich im Browser-Editor, und optional wird der Befehl `hitos` zum PATH hinzugefügt. Nach dem Start aus dem Startmenü öffnet sich der Startbildschirm im Browser. Es gibt auch ein portables `hitos-windows.zip`: entpacken und `hitos.exe` doppelklicken.
-- **Linux und macOS:** `hitos-linux-x64.tar.gz` und `hitos-macos-arm64.tar.gz`. Entpacken, `hitos.wasm` neben `hitos` lassen (der Browser-Editor braucht es) und `./hitos start` ausführen.
+- **Linux und macOS:** noch kein fertiger Download; aus dem Quellcode bauen (siehe unten). Sobald es Releases auf GitHub gibt, enthalten sie `hitos-linux-x64.tar.gz` und `hitos-macos-arm64.tar.gz`: entpacken, `hitos.wasm` neben `hitos` lassen (der Browser-Editor braucht es) und `./hitos start` ausführen.
 - **Aktualisieren:** Das neue Installationsprogramm über die alte Version ausführen. Es zeigt die installierte Version und was aktualisiert wird, fragt nach, bevor dieselbe Version erneut oder eine ältere installiert wird, und schließt Hitos, falls es geöffnet ist (jede Änderung ist bereits gespeichert). Pläne bleiben unverändert: Jeder wird beim Öffnen mit der neuen Version neu berechnet. Ein Plan, der zuletzt mit einem neueren Hitos berechnet wurde, zeigt eine Warnung, damit alle, die Pläne teilen, sehen, dass sie aktualisieren sollten.
 
 **Aus dem Quellcode:** Sie benötigen eine Rust-Toolchain.

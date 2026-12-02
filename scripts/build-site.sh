@@ -11,6 +11,7 @@
 #   examples/           example plans and a page linking them
 #   .nojekyll           GitHub Pages serves the files as is
 # Does not need the CLI; only cargo (with wasm32-unknown-unknown) and node.
+# Usage: bash scripts/build-site.sh [plan.hitos ...]   extra example plans, listed first
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT=dist/site
@@ -22,7 +23,7 @@ cp schema/*.json "$OUT/schema/"
 touch "$OUT/.nojekyll"
 
 # The project's own examples (samples derived from Microsoft templates are not published).
-EXAMPLES=(examples/reforma-oficina.hitos muestras/programa/edificio-norte.hitos muestras/programa/edificio-sur.hitos)
+EXAMPLES=("$@" examples/reforma-oficina.hitos muestras/programa/edificio-norte.hitos muestras/programa/edificio-sur.hitos)
 cp "${EXAMPLES[@]}" "$OUT/examples/"
 
 node - "$OUT" "${EXAMPLES[@]}" <<'NODE'
