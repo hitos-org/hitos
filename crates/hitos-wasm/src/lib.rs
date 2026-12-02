@@ -42,6 +42,10 @@
 //!         Without `without`, the default categories; with `without`, exactly those.
 //!   share_categories {}                        → categories [{id, name, label, default}] (`name`: name in the language)
 //!
+//! MS Project:
+//!   export_mspdi {document} → xml and report (what does not carry over exactly)
+//!   import_mspdi {xml}      → scheduled document, diagnostics and the conversion report
+//!
 //! Language: every request accepts `"lang"` at the top level (`"en"`, `"es"`, `"de"`, also `"en-US"`,
 //! `"de-DE"`…). Human-readable texts in the response (diagnostic `message`, `note`, `report`,
 //! `label`, default names of new items) are in that language, and `lang` also decides the
@@ -206,6 +210,13 @@ fn call(req: &Value, lang: Lang) -> Result<Value, Vec<Value>> {
         "export_mspdi" => {
             let (xml, report) = hitos_core::mspdi_export::export_mspdi(doc, lang).map_err(|d| diags(&d, lang))?;
             Ok(json!({"xml": xml, "report": report.to_json(lang)}))
+        }
+        // Import from MS Project (MSPDI) in the browser: the scheduled document and the conversion report.
+        "import_mspdi" => {
+            let (imported, report) = hitos_core::mspdi::import_mspdi(text("xml")?, lang).map_err(diag)?;
+            let mut v = recalc(&imported, lang)?;
+            v["report"] = report.to_json(lang);
+            Ok(v)
         }
         "apply" => {
             let list = ops::parse_ops(&req["ops"]).map_err(diag)?;
@@ -612,6 +623,22 @@ mod tests {
 
     fn call_v(req: Value) -> Value {
         serde_json::from_str(&call_json(&req.to_string())).unwrap()
+    }
+
+    #[test]
+    fn import_mspdi_round_trip() {
+        let x = call_v(json!({"fn": "export_mspdi", "document": plan(), "lang": "en"}));
+        assert_eq!(x["ok"], true, "{x}");
+        let r = call_v(json!({"fn": "import_mspdi", "xml": x["xml"], "lang": "en"}));
+        assert_eq!(r["ok"], true, "{r}");
+        let names: Vec<&str> = r["document"]["items"].as_array().unwrap().iter().filter_map(|i| i["name"].as_str()).collect();
+        assert!(["Fase", "A", "B", "C"].iter().all(|n| names.contains(n)), "{names:?}");
+        assert!(r["document"]["computed"]["inputHash"].is_string(), "the imported plan comes back scheduled");
+        assert!(r["report"]["notes"].is_array());
+        let bad = call_v(json!({"fn": "import_mspdi", "xml": "<html></html>", "lang": "en"}));
+        assert_eq!(bad["ok"], false, "{bad}");
+        let none = call_v(json!({"fn": "import_mspdi"}));
+        assert_eq!(none["ok"], false);
     }
 
     #[test]

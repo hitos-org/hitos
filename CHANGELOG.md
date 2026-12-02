@@ -7,7 +7,10 @@ Each entry says what a user notices, and whether plans saved with an earlier ver
 
 ## Unreleased
 
-Nothing yet.
+- The browser viewer (also the online demo at hitos.org/demo) opens **Microsoft Project XML** files: drag the
+  `.xml` onto the page or use **Open file**. The plan is converted and calculated in the browser, opens with
+  unsaved changes, and a note lists what did not carry over exactly. Save it with **Save .hitos**. Plans saved
+  with earlier versions are not affected.
 
 ## 0.1.3 — 2026-11-27
 
