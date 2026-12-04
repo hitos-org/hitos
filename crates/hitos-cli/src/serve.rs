@@ -372,6 +372,11 @@ fn runtime_pass(file: &str, doc: &Value, args: &[String], l: Lang) -> Vec<String
 
 pub fn run(args: &[String]) {
     let file = args.get(1).filter(|a| !a.starts_with('-')).unwrap_or_else(|| fail(2, &tx!("cli.serve.usage"))).clone();
+    // A portfolio (a program) opens as the overview of its plans, not in the plan editor.
+    let text = std::fs::read_to_string(&file).unwrap_or_default();
+    if serde_json::from_str::<Value>(text.trim_start_matches('\u{feff}')).is_ok_and(|d| crate::cmd_portfolio::is_portfolio(&d)) {
+        return crate::cmd_portfolio::serve(args, &file);
+    }
     cached(&file);
     let wasm = find_wasm(args);
     let fixed: Option<u16> = opt(args, "--puerto").map(|p| p.parse().unwrap_or_else(|_| fail(2, &tx!("cli.serve.invalid_port"))));
@@ -498,6 +503,8 @@ pub fn run(args: &[String]) {
             ("GET", "/help") => respond(&stream, 200, "text/html; charset=utf-8", crate::help::page(l).as_bytes()),
             ("GET", "/api/plan") => json_reply(&stream, 200, json!({"document": current()})),
             // The viewer polls every few seconds: the referenced plans are also reread here.
+            // Only when the user presses "Check for updates" in Settings.
+            ("GET", "/api/update") => json_reply(&stream, 200, crate::upgrade::latest_json(l)),
             ("GET", "/api/version") => {
                 if let Some(m) = sync_refs(&file, editable && !paused, l) {
                     last_refs = Some((input_hash(&cached(&file)), m));

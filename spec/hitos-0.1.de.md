@@ -393,6 +393,7 @@ Ein Programm ist ein `.hitos`-Dokument mit `subprojects` statt eigener Vorgänge
 - Projektübergreifende Anordnungsbeziehungen verwenden `<subproject>:<item>` (`HIT-M013`).
 - Das Zusammenfassen erzeugt ein gewöhnliches Hitos-Dokument, in dem jedes Teilprojekt ein Sammelvorgang der Ebene 1 ist und seine Elemente das Präfix `<subproject>:` erhalten. Die Dateien der Teilprojekte werden nicht verändert.
 - Ein nicht verfügbares Teilprojekt verwendet seine `lastKnown`-Termine und wird als veraltet markiert (`HIT-M001`); seine Anordnungsbeziehungen werden informativ. Ohne `lastKnown` ist es ein Fehler (`HIT-M011`). Trigger von Teilprojekten werden nicht zusammengeführt (`HIT-M004`).
+- Oberflächen nennen ein Programm **Portfolio**, wenn sie es als Übersicht seiner Pläne zeigen (§7.15). `project.portfolio` enthält die Schwellenwerte dieser Übersicht.
 
 ### 5.2 Ressourcenpool (`.hitos-pool`)
 
@@ -711,6 +712,25 @@ Eine Engine KANN eine Wochenübersicht anbieten; tut sie es, MUSS sie diesem Abs
 - **Ergebnis:** `{reference, basis, weeks, items, owners, withoutOwner, workers, withoutWorker}`. `basis` ist `statusDate` oder `today`; `weeks` `[{index, from, to}]`. Jedes Element hat `id`, `row`, `name`, `type`, `phase` (sein übergeordnetes `{id, name}` oder `null`), `week`, `status`, `note` (eine Zeile in der angeforderten Sprache: der Grund der Blockierung, warum es verspätet ist, worauf es wartet oder wann es endet), `responsible` (`{id, name}` oder `null`), `responsibleSource`, `assigned` (`[{id, name}]`), `percentComplete`, `start`, `finish`, `critical` und, wenn zutreffend, `late` (`[{reason, date?, expectedPercent?}]`), `waitingFor` (`[{id, name}]`), `blocked` (der Grund, `""` ohne Grund), `baselineFinish` und `deadline`. `owners` führt in der Reihenfolge des Plans die Ressourcen auf, die für ein aufgeführtes Element verantwortlich sind, `{id, name, email, items}`, und `workers` ebenso die einem aufgeführten Element zugeordneten; `withoutOwner` und `withoutWorker` sind die aufgeführten Elemente ohne den einen oder anderen.
 - **E-Mail-Entwürfe (informativ).** `fn: "week_eml"` und `hitos week --eml` schreiben eine Nachricht pro Person (`.eml`, `X-Unsent: 1`), für die Verantwortlichen (`owner`, mit der ausführenden Person je Element) oder für die zugeordneten Ressourcen (`worker`), mit all ihren Elementen, gruppiert nach verspätet, blockiert, in Arbeit, beginnen diese Woche, demnächst und abgeschlossen, an die `email` der Ressource. Es ist ein Entwurf, den ein E-Mail-Programm zum Prüfen öffnet; nichts wird gesendet. Implementierungen SOLLTEN eine Nachricht pro Person und Zeitraum schreiben, nie eine pro Element.
 - `responsible` und `blocked` ändern nie Termine, Kosten oder den kritischen Pfad.
+
+### 7.15 Portfolioübersicht
+
+Eine Engine KANN eine Portfolioübersicht eines Programms (§5.1) anbieten; tut sie es, MUSS sie diesem Abschnitt folgen, und die Fälle `cartera-*` der Testsuite (§14.2) prüfen das. `portfolio(Programm, Pläne, heute?)` liefert eine Zeile pro Teilprojekt mit einer Ampel und ihren Gründen. Sie ist schreibgeschützt: Die Pläne werden im Speicher berechnet, und es wird keine Datei geschrieben. Das aufrufende Programm liest die Datei jedes Teilprojekts und die Pläne, auf die es verweist (§5.5); die Engine hat keine Uhr, daher kommt `today` (ein Datum) vom Aufrufer.
+
+- **Schwellenwerte** in `project.portfolio` des Programms: `redSlipDays` (10), `redCostPercent` (10) und `staleDays` (14).
+- **Kennzahlen** eines lesbaren Plans, berechnet mit seinen Verweisen: `finish`, `baselineFinish`, `finishVarianceDays`, `cost`, `baselineCost`, `costVariance`, `currency`, `spi`, `cpi`, `eac` wie in §4.12 und §7.12; `start`; `percentComplete`, die eigenen Vorgänge des Plans (keine Meilensteine oder Sammelvorgänge) nach Dauer gewichtet, ein abgeschlossener (§7.14) zählt 100, gerundet; `nextMilestone`, der eigene nicht abgeschlossene Meilenstein mit dem frühesten berechneten Ende (bei Gleichstand nach Zeilenreihenfolge), `{id, name, finish, finishVarianceDays?}`; `lateTasks` und `late` (`[{id, name, note}]`), die Elemente, deren Wochenstatus (§7.14, eine Woche, mit `today`) `late` ist, nur wenn der Plan ein Statusdatum hat oder `today` angegeben ist; `dependencyRisks` (`[{code, message}]`), die Diagnosen `HIT-M023`, `HIT-M024`, `HIT-M001` und `HIT-M011` der Berechnung mit Verweisen; `statusDate` und `statusAgeDays` (Tage vom Statusdatum bis `today`).
+- **Gründe**, jeweils `{code, level, message}`:
+  - `slip`: `finishVarianceDays > 0`; rot ab `redSlipDays`, sonst gelb. Ohne Basisplan-Ende `noBaseline` (gelb).
+  - `cost`: `costVariance > 0`; rot ab `redCostPercent` von `baselineCost` (oder wenn `baselineCost` 0 ist), sonst gelb.
+  - `deadline` (rot): ein eigener nicht abgeschlossener Vorgang oder Meilenstein, dessen berechnetes Ende nach seinem `deadline` liegt.
+  - `late` (gelb): `lateTasks > 0`.
+  - `dependencies` (gelb): `dependencyRisks` ist nicht leer.
+  - `stale` (gelb): `statusAgeDays > staleDays`. `noStatus` (gelb): kein Statusdatum, und `today` liegt nicht vor dem Planbeginn.
+  - `errors` (rot): Der Plan lässt sich nicht berechnen; die Zeile hat keine Kennzahlen.
+- **Status:** `red`, wenn ein Grund rot ist; sonst `amber`, wenn einer gelb ist; sonst `green` mit dem einzigen Grund `onTrack`. Ein Teilprojekt, dessen Datei nicht gelesen werden kann, ist `unavailable`, mit dem Grund `unavailable` und `start` und `finish` aus seinem `lastKnown` (`unavailable_none` ohne diese). Rote Gründe stehen zuerst.
+- **Reihenfolge:** rot, gelb, nicht verfügbar, grün; innerhalb eines Status zuerst das größte `finishVarianceDays` (ein nicht berechenbarer Plan zuerst), dann nach Name.
+- **Ergebnis:** `{options, today, summary: {red, amber, green, unavailable, finish}, projects}`; jedes Projekt hat `id`, `source`, `name`, `owner?`, `status`, `reasons` und die zutreffenden Kennzahlen. `summary.finish` ist das späteste `finish`.
+- Oberflächen zeigen sie an (die Portfolio-Ansicht eines Programms) und berechnen nichts selbst. Ein Plan, der aus der Übersicht geöffnet wird, öffnet seine eigene Datei; die Übersicht bearbeitet nie Pläne.
 
 ## 8. Transaktionen
 

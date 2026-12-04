@@ -393,6 +393,7 @@ A program is a `.hitos` document with `subprojects` instead of its own tasks. It
 - Cross-project links use `<subproject>:<item>` (`HIT-M013`).
 - Combining produces an ordinary Hitos document in which each subproject is a level-1 summary and its items are prefixed `<subproject>:`. The subproject files are not modified.
 - An unavailable subproject uses its `lastKnown` dates and is flagged as stale (`HIT-M001`); its links become informative. Without `lastKnown` it is an error (`HIT-M011`). Triggers of subprojects are not combined (`HIT-M004`).
+- Interfaces call a program a **portfolio** when they show it as an overview of its plans (§7.15). `project.portfolio` holds the thresholds of that overview.
 
 ### 5.2 Resource pool (`.hitos-pool`)
 
@@ -711,6 +712,25 @@ An engine MAY offer a weekly overview; one that does MUST follow this section, a
 - **Result:** `{reference, basis, weeks, items, owners, withoutOwner, workers, withoutWorker}`. `basis` is `statusDate` or `today`; `weeks`, `[{index, from, to}]`. Each item has `id`, `row`, `name`, `type`, `phase` (its parent `{id, name}` or `null`), `week`, `status`, `note` (one line in the requested language: the blocking reason, why it is late, what it waits for or when it finishes), `responsible` (`{id, name}` or `null`), `responsibleSource`, `assigned` (`[{id, name}]`), `percentComplete`, `start`, `finish`, `critical` and, when they apply, `late` (`[{reason, date?, expectedPercent?}]`), `waitingFor` (`[{id, name}]`), `blocked` (the reason, `""` without one), `baselineFinish` and `deadline`. `owners` lists, in plan order, the resources responsible for some listed item, `{id, name, email, items}`, and `workers` those assigned to some listed item, likewise; `withoutOwner` and `withoutWorker` are the listed items without one.
 - **E-mail drafts (informative).** `fn: "week_eml"` and `hitos week --eml` write one message per person (`.eml`, `X-Unsent: 1`), for the responsible people (`owner`, each item saying who does it) or for the assigned resources (`worker`), with all their items, grouped as late, blocked, in progress, starting this week, coming up and finished, to the resource's `email`. It is a draft that a mail program opens for review; nothing is sent. Implementations SHOULD write one message per person and period, never one per item.
 - `responsible` and `blocked` never change dates, costs or the critical path.
+
+### 7.15 Portfolio overview
+
+An engine MAY offer a portfolio overview of a program (§5.1); one that does MUST follow this section, and the `cartera-*` cases of the suite (§14.2) check it. `portfolio(program, plans, today?)` returns one row per subproject with a traffic light and the reasons behind it. It is read-only: plans are calculated in memory and no file is written. The host program reads each subproject's file and the plans it references (§5.5); the engine has no clock, so `today` (a date) comes from the caller.
+
+- **Thresholds** come from `project.portfolio` of the program: `redSlipDays` (10), `redCostPercent` (10) and `staleDays` (14).
+- **Figures** of a readable plan, calculated with its references: `finish`, `baselineFinish`, `finishVarianceDays`, `cost`, `baselineCost`, `costVariance`, `currency`, `spi`, `cpi`, `eac` as in §4.12 and §7.12; `start`; `percentComplete`, the plan's own tasks (not milestones or summaries) weighted by duration, a finished one (§7.14) counting 100, rounded; `nextMilestone`, the own unfinished milestone with the earliest calculated finish (ties in row order), `{id, name, finish, finishVarianceDays?}`; `lateTasks` and `late` (`[{id, name, note}]`), the items whose weekly status (§7.14, one week, with `today`) is `late`, only when the plan has a status date or `today` is given; `dependencyRisks` (`[{code, message}]`), the diagnostics `HIT-M023`, `HIT-M024`, `HIT-M001` and `HIT-M011` of the calculation with references; `statusDate` and `statusAgeDays` (days from the status date to `today`).
+- **Reasons**, each `{code, level, message}`:
+  - `slip`: `finishVarianceDays > 0`; red when it is at least `redSlipDays`, otherwise amber. Without a baseline finish, `noBaseline` (amber).
+  - `cost`: `costVariance > 0`; red when it is at least `redCostPercent` of `baselineCost` (or `baselineCost` is 0), otherwise amber.
+  - `deadline` (red): some own unfinished task or milestone whose calculated finish is after its `deadline`.
+  - `late` (amber): `lateTasks > 0`.
+  - `dependencies` (amber): `dependencyRisks` is not empty.
+  - `stale` (amber): `statusAgeDays > staleDays`. `noStatus` (amber): no status date and `today` is not before the plan's start.
+  - `errors` (red): the plan cannot be calculated; the row has no figures.
+- **Status:** `red` if any reason is red; otherwise `amber` if any is amber; otherwise `green`, with the single reason `onTrack`. A subproject whose file cannot be read is `unavailable`, with reason `unavailable` and the `start` and `finish` of its `lastKnown` (`unavailable_none` without them). Reasons are listed red first.
+- **Order:** red, amber, unavailable, green; within a status, the largest `finishVarianceDays` first (a plan that cannot be calculated first), then by name.
+- **Result:** `{options, today, summary: {red, amber, green, unavailable, finish}, projects}`; each project has `id`, `source`, `name`, `owner?`, `status`, `reasons` and the figures above that apply. `summary.finish` is the latest `finish`.
+- Interfaces show it (the Portfolio view of a program) and compute nothing themselves. Opening a plan from the overview opens its own file; the overview never edits plans.
 
 ## 8. Transactions
 

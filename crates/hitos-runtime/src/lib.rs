@@ -19,6 +19,7 @@ pub mod agents;
 pub mod history;
 pub mod secret;
 mod smtp;
+pub mod update;
 pub mod i18n;
 
 use hitos_core::calendar::civil_from_days;

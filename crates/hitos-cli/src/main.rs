@@ -22,6 +22,7 @@ mod cmd_agents;
 mod cmd_edit;
 mod cmd_import;
 mod cmd_multi;
+mod cmd_portfolio;
 mod cmd_query;
 mod cmd_refs;
 mod cmd_review;
@@ -39,7 +40,7 @@ const VIEWER: &str = include_str!("../../../viewer/viewer.html");
 
 /// Full help: the general one and each command group's, in the CLI language.
 fn usage() -> String {
-    ["cli.usage.main", "cli.usage.edit", "cli.usage.import", "cli.usage.multi", "cli.usage.agents", "cli.usage.query", "cli.usage.costs", "cli.usage.week"]
+    ["cli.usage.main", "cli.usage.edit", "cli.usage.import", "cli.usage.multi", "cli.usage.portfolio", "cli.usage.agents", "cli.usage.query", "cli.usage.costs", "cli.usage.week"]
         .iter()
         .map(|k| lang::tr(&Msg::new(k)))
         .collect::<Vec<_>>()
@@ -319,11 +320,16 @@ fn main() {
         upgrade::command();
         return;
     }
+    // Is there a newer version on hitos.org? Only when asked.
+    if first == "check-updates" {
+        upgrade::check_command();
+        return;
+    }
     if matches!(first, "" | "help" | "--help" | "-h" | "ayuda" | "hilfe") {
         println!("{}", usage());
         return;
     }
-    for handled in [cmd_edit::dispatch, cmd_import::dispatch, cmd_multi::dispatch, cmd_refs::dispatch, cmd_agents::dispatch, cmd_query::dispatch, cmd_review::dispatch] {
+    for handled in [cmd_edit::dispatch, cmd_import::dispatch, cmd_multi::dispatch, cmd_portfolio::dispatch, cmd_refs::dispatch, cmd_agents::dispatch, cmd_query::dispatch, cmd_review::dispatch] {
         if handled(first, &args) {
             return;
         }
@@ -746,7 +752,7 @@ mod tests {
         let m = hitos_core::msg!("diag.duplicate_id", id = "A");
         assert_eq!(lang::tr_in(Lang::De, &m), "Doppelte ID: A");
         for l in Lang::ALL {
-            for k in ["cli.usage.main", "cli.usage.edit", "cli.usage.import", "cli.usage.multi", "cli.usage.agents", "cli.usage.query"] {
+            for k in ["cli.usage.main", "cli.usage.edit", "cli.usage.import", "cli.usage.multi", "cli.usage.portfolio", "cli.usage.agents", "cli.usage.query"] {
                 assert!(!lang::tr_in(l, &Msg::new(k)).starts_with("cli."), "{k}");
             }
         }

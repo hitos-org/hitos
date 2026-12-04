@@ -1,6 +1,6 @@
 {
   "name": "hitos",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "description": "Scheduling engine for the open .hitos project-plan format (critical path, calendars, resources, costs), compiled to WebAssembly.",
   "license": "BUSL-1.1",
   "author": "Henry Rasenack",

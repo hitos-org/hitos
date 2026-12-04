@@ -344,6 +344,28 @@ hitos program export-html plantas.hitos -o plantas.html --wasm dist/hitos.wasm
 - **Proyecto no disponible:** si falta su archivo, se usan sus últimas fechas conocidas y se marca como desactualizado.
 - **En el visor,** cada proyecto es una fila de nivel 1. Con el selector de nivel se ve la cartera por fases (nivel 2) sin el detalle.
 
+### Cartera: el estado de todos tus proyectos de un vistazo
+
+Una **cartera** muestra varios planes juntos, el peor primero, para que un gerente vea de un vistazo qué se está desviando. Solo lee los planes: desde ella no se modifica el plan de nadie.
+
+**Crearla.** En la pantalla de inicio, **Nueva cartera** → ponle un nombre, marca los planes y pulsa **Crear cartera**. Se guarda como archivo `.hitos` junto a tus planes y aparece en **Mis planes** con la etiqueta «Cartera». Con comandos: `hitos portfolio new obras.hitos --nombre "Obras 2027" norte.hitos sur.hitos`.
+
+**Lo que ves**, una fila por plan:
+- Un **semáforo** y el motivo en una línea: rojo (*desviado*), ámbar (*en riesgo*), verde (*en plazo*) o gris (*archivo no disponible*).
+- **Fin** y **desvío** frente a la línea base, **avance**, **costo** frente a la línea base, el **próximo hito**, las **tareas atrasadas**, las **dependencias** de otros planes en riesgo y cuándo se **actualizó** el plan (su fecha de estado).
+- Haz clic en una fila para ver todos los motivos y las tareas atrasadas. **Abrir plan** lo abre en el editor; su botón de pantalla de inicio te devuelve a la cartera.
+- Debajo: una **línea de tiempo** con una barra por plan, su fin de línea base y su próximo hito, y la lista de **dependencias en riesgo**.
+
+**El semáforo:**
+- **Rojo:** fin 10 o más días laborables después de la línea base, costo un 10 % o más por encima, una fecha límite que no se va a cumplir o un plan que no se puede calcular.
+- **Ámbar:** cualquier desvío o sobrecosto, tareas atrasadas, una dependencia de otro plan en riesgo, sin línea base, o un plan **sin actualizar**: su fecha de estado tiene más de 14 días, o no tiene aunque ya empezó. Un plan que parece en plazo pero nadie actualizó es el caso peligroso.
+- **Verde:** nada de lo anterior.
+- Los umbrales se cambian en el archivo de la cartera: `"project": {"portfolio": {"redSlipDays": 10, "redCostPercent": 10, "staleDays": 14}}`.
+
+**Siempre al día.** La cartera guarda dónde está cada plan, no una copia. Cada vez que se abre, y cada pocos segundos mientras está abierta, lee los planes tal como sus dueños los guardaron por última vez. Guarda los planes y la cartera en una **carpeta compartida** (una unidad de red, o una biblioteca de SharePoint, OneDrive o Teams sincronizada en el equipo): las rutas se guardan relativas a la cartera, así que funcionan en cualquier equipo aunque cambie la letra de unidad. Si un plan no se puede leer, se muestran en gris sus últimas fechas conocidas.
+
+En la terminal: `hitos portfolio obras.hitos` muestra el mismo resumen (`--json` para otros programas).
+
 ### Ver otros proyectos dentro del tuyo (referencias)
 
 Tu plan depende de proyectos que no controlas: el de un proveedor, el de ingeniería, el de otra obra. Con una **referencia** los ves dentro del tuyo, al día y en solo lectura, y vinculas tus tareas a lo que te entregan. Su archivo nunca se modifica.

@@ -350,6 +350,28 @@ hitos program export-html werke.hitos -o werke.html --wasm dist/hitos.wasm
 - **Projekt nicht verfügbar:** Fehlt seine Datei, werden seine zuletzt bekannten Termine verwendet, und es wird als veraltet markiert.
 - **Im Viewer** ist jedes Projekt eine Zeile der Ebene 1. Mit der Ebenenauswahl sehen Sie das Portfolio nach Phasen (Ebene 2) ohne Details.
 
+### Portfolio: der Status aller Projekte auf einen Blick
+
+Ein **Portfolio** zeigt mehrere Pläne nebeneinander, den schlechtesten zuerst, damit eine Führungskraft sofort sieht, was aus dem Ruder läuft. Es liest die Pläne nur: Von hier aus wird kein Plan geändert.
+
+**Anlegen.** Auf der Startseite **Neues Portfolio** → Namen eingeben, Pläne ankreuzen und **Portfolio erstellen**. Es wird als `.hitos`-Datei neben Ihren Plänen gespeichert und erscheint unter **Meine Pläne** mit der Kennzeichnung „Portfolio“. Mit Befehlen: `hitos portfolio new bau.hitos --name "Bau 2027" nord.hitos sued.hitos`.
+
+**Was Sie sehen**, eine Zeile pro Plan:
+- Eine **Ampel** und den Grund in einer Zeile: rot (*kritisch*), gelb (*gefährdet*), grün (*im Plan*) oder grau (*Datei nicht verfügbar*).
+- **Ende** und **Abweichung** gegenüber dem Basisplan, **Fortschritt**, **Kosten** gegenüber dem Basisplan, den **nächsten Meilenstein**, **verspätete Vorgänge**, gefährdete **Abhängigkeiten** zu anderen Plänen und wann der Plan zuletzt **aktualisiert** wurde (sein Statusdatum).
+- Ein Klick auf eine Zeile zeigt alle Gründe und die verspäteten Vorgänge. **Plan öffnen** öffnet ihn im Editor; dessen Startseiten-Schaltfläche führt zurück zum Portfolio.
+- Darunter: eine **Zeitleiste** mit einem Balken pro Plan, seinem Basisplan-Ende und dem nächsten Meilenstein, und die Liste der **gefährdeten Abhängigkeiten**.
+
+**Die Ampel:**
+- **Rot:** Ende 10 oder mehr Arbeitstage nach dem Basisplan, Kosten 10 % oder mehr darüber, ein Stichtag, der verfehlt wird, oder ein Plan, der sich nicht berechnen lässt.
+- **Gelb:** jede Abweichung oder Mehrkosten, verspätete Vorgänge, eine gefährdete Abhängigkeit zu einem anderen Plan, kein Basisplan oder ein **nicht aktualisierter** Plan: Sein Statusdatum ist älter als 14 Tage, oder er hat keines, obwohl er begonnen hat. Ein Plan, der pünktlich aussieht, den aber niemand aktualisiert, ist der gefährliche Fall.
+- **Grün:** nichts davon.
+- Die Schwellenwerte lassen sich in der Portfolio-Datei ändern: `"project": {"portfolio": {"redSlipDays": 10, "redCostPercent": 10, "staleDays": 14}}`.
+
+**Immer aktuell.** Das Portfolio speichert, wo jeder Plan liegt, keine Kopie. Bei jedem Öffnen und alle paar Sekunden, solange es geöffnet ist, liest es die Pläne so, wie ihre Eigentümer sie zuletzt gespeichert haben. Legen Sie Pläne und Portfolio in einen **freigegebenen Ordner** (ein Netzlaufwerk oder eine auf dem Rechner synchronisierte SharePoint-, OneDrive- oder Teams-Bibliothek): Die Pfade werden relativ zum Portfolio gespeichert und funktionieren daher auf jedem Rechner, auch mit anderem Laufwerksbuchstaben. Lässt sich ein Plan nicht lesen, werden seine letzten bekannten Termine grau angezeigt.
+
+Im Terminal: `hitos portfolio bau.hitos` gibt dieselbe Übersicht aus (`--json` für andere Programme).
+
 ### Andere Projekte in Ihrem sehen (Verweise)
 
 Ihr Plan hängt von Projekten ab, die Sie nicht verantworten: dem eines Lieferanten, der Konstruktion, einer anderen Baustelle. Mit einem **Verweis** sehen Sie diese in Ihrem Plan, aktuell und schreibgeschützt, und verknüpfen Ihre Vorgänge mit dem, was sie liefern. Deren Datei wird nie verändert.

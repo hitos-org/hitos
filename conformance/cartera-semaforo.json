@@ -1,0 +1,294 @@
+{
+ "name": "cartera-semaforo",
+ "note": "Hoy vie 15/01/2027. Los tres planes tienen Diseño terminado (5 d, lun 4 a vie 8) y la línea base pone Obra del lun 11 al vie 15 y Entrega el vie 15 17:00. verde: Obra 5 d, termina el vie 15: desvío 0, fecha de estado vie 8, 15 − 8 = 7 días ≤ 14; avance (5×100 + 5×0)/10 = 50 %: en plazo. ambar: Obra 8 d (lun 11, …, vie 15, lun 18, mar 19, mié 20), termina el mié 20: +3 días laborables (lun 18, mar 19, mié 20), menos de 10: ámbar; avance 500/13 = 38,5 → 38. rojo: Obra 15 d, termina el vie 29: +10 días laborables (18-22 y 25-29), al menos 10: rojo; avance 500/20 = 25. perdido no se puede leer: usa lastKnown, no disponible. Orden: rojo, ámbar, no disponible, verde. Fin de la cartera: el mayor fin, 05/02 de perdido.",
+ "portfolio": {
+  "today": "2027-01-15",
+  "program": {
+   "hitos": "0.1",
+   "project": {
+    "id": "cartera",
+    "name": "Cartera",
+    "start": "2027-01-04"
+   },
+   "subprojects": [
+    {
+     "id": "v",
+     "source": "verde.hitos"
+    },
+    {
+     "id": "a",
+     "source": "ambar.hitos"
+    },
+    {
+     "id": "r",
+     "source": "rojo.hitos"
+    },
+    {
+     "id": "p",
+     "source": "perdido.hitos",
+     "lastKnown": {
+      "name": "Planta perdida",
+      "start": "2027-01-04T08:00",
+      "finish": "2027-02-05T17:00"
+     }
+    }
+   ]
+  },
+  "plans": {
+   "v": {
+    "hitos": "0.1",
+    "project": {
+     "id": "v",
+     "name": "Verde",
+     "start": "2027-01-04",
+     "statusDate": "2027-01-08",
+     "baseline": "BL0"
+    },
+    "items": [
+     {
+      "id": "A",
+      "type": "task",
+      "name": "Diseño",
+      "duration": "P5D",
+      "actualStart": "2027-01-04",
+      "actualFinish": "2027-01-08T17:00",
+      "percentComplete": 100
+     },
+     {
+      "id": "B",
+      "type": "task",
+      "name": "Obra",
+      "duration": "P5D"
+     },
+     {
+      "id": "M",
+      "type": "milestone",
+      "name": "Entrega"
+     }
+    ],
+    "links": [
+     {
+      "from": "A",
+      "to": "B",
+      "type": "FS"
+     },
+     {
+      "from": "B",
+      "to": "M",
+      "type": "FS"
+     }
+    ],
+    "baselines": [
+     {
+      "id": "BL0",
+      "name": "Contrato",
+      "items": {
+       "A": {
+        "start": "2027-01-04T08:00",
+        "finish": "2027-01-08T17:00"
+       },
+       "B": {
+        "start": "2027-01-11T08:00",
+        "finish": "2027-01-15T17:00"
+       },
+       "M": {
+        "start": "2027-01-15T17:00",
+        "finish": "2027-01-15T17:00"
+       }
+      }
+     }
+    ]
+   },
+   "a": {
+    "hitos": "0.1",
+    "project": {
+     "id": "a",
+     "name": "Ámbar",
+     "start": "2027-01-04",
+     "statusDate": "2027-01-08",
+     "baseline": "BL0"
+    },
+    "items": [
+     {
+      "id": "A",
+      "type": "task",
+      "name": "Diseño",
+      "duration": "P5D",
+      "actualStart": "2027-01-04",
+      "actualFinish": "2027-01-08T17:00",
+      "percentComplete": 100
+     },
+     {
+      "id": "B",
+      "type": "task",
+      "name": "Obra",
+      "duration": "P8D"
+     },
+     {
+      "id": "M",
+      "type": "milestone",
+      "name": "Entrega"
+     }
+    ],
+    "links": [
+     {
+      "from": "A",
+      "to": "B",
+      "type": "FS"
+     },
+     {
+      "from": "B",
+      "to": "M",
+      "type": "FS"
+     }
+    ],
+    "baselines": [
+     {
+      "id": "BL0",
+      "name": "Contrato",
+      "items": {
+       "A": {
+        "start": "2027-01-04T08:00",
+        "finish": "2027-01-08T17:00"
+       },
+       "B": {
+        "start": "2027-01-11T08:00",
+        "finish": "2027-01-15T17:00"
+       },
+       "M": {
+        "start": "2027-01-15T17:00",
+        "finish": "2027-01-15T17:00"
+       }
+      }
+     }
+    ]
+   },
+   "r": {
+    "hitos": "0.1",
+    "project": {
+     "id": "r",
+     "name": "Rojo",
+     "start": "2027-01-04",
+     "statusDate": "2027-01-08",
+     "baseline": "BL0"
+    },
+    "items": [
+     {
+      "id": "A",
+      "type": "task",
+      "name": "Diseño",
+      "duration": "P5D",
+      "actualStart": "2027-01-04",
+      "actualFinish": "2027-01-08T17:00",
+      "percentComplete": 100
+     },
+     {
+      "id": "B",
+      "type": "task",
+      "name": "Obra",
+      "duration": "P15D"
+     },
+     {
+      "id": "M",
+      "type": "milestone",
+      "name": "Entrega"
+     }
+    ],
+    "links": [
+     {
+      "from": "A",
+      "to": "B",
+      "type": "FS"
+     },
+     {
+      "from": "B",
+      "to": "M",
+      "type": "FS"
+     }
+    ],
+    "baselines": [
+     {
+      "id": "BL0",
+      "name": "Contrato",
+      "items": {
+       "A": {
+        "start": "2027-01-04T08:00",
+        "finish": "2027-01-08T17:00"
+       },
+       "B": {
+        "start": "2027-01-11T08:00",
+        "finish": "2027-01-15T17:00"
+       },
+       "M": {
+        "start": "2027-01-15T17:00",
+        "finish": "2027-01-15T17:00"
+       }
+      }
+     }
+    ]
+   },
+   "p": null
+  }
+ },
+ "expect": {
+  "order": [
+   "r",
+   "a",
+   "p",
+   "v"
+  ],
+  "summary": {
+   "red": 1,
+   "amber": 1,
+   "green": 1,
+   "unavailable": 1,
+   "finish": "2027-02-05T17:00"
+  },
+  "projects": {
+   "v": {
+    "status": "green",
+    "reasons": [
+     "onTrack"
+    ],
+    "finish": "2027-01-15T17:00",
+    "finishVarianceDays": 0.0,
+    "percentComplete": 50,
+    "statusAgeDays": 7,
+    "lateTasks": 0,
+    "nextMilestone": {
+     "id": "M",
+     "name": "Entrega",
+     "finish": "2027-01-15T17:00",
+     "finishVarianceDays": 0.0
+    }
+   },
+   "a": {
+    "status": "amber",
+    "reasons": [
+     "slip"
+    ],
+    "finish": "2027-01-20T17:00",
+    "finishVarianceDays": 3.0,
+    "percentComplete": 38
+   },
+   "r": {
+    "status": "red",
+    "reasons": [
+     "slip"
+    ],
+    "finish": "2027-01-29T17:00",
+    "finishVarianceDays": 10.0,
+    "percentComplete": 25
+   },
+   "p": {
+    "status": "unavailable",
+    "reasons": [
+     "unavailable"
+    ],
+    "name": "Planta perdida",
+    "start": "2027-01-04T08:00",
+    "finish": "2027-02-05T17:00"
+   }
+  }
+ }
+}

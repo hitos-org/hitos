@@ -47,7 +47,7 @@ fn load_program(path: &str) -> Value {
 }
 
 /// Subproject files are read relative to the program's folder.
-fn source_path(program: &str, source: &str) -> PathBuf {
+pub(crate) fn source_path(program: &str, source: &str) -> PathBuf {
     Path::new(program).parent().unwrap_or(Path::new("")).join(source)
 }
 

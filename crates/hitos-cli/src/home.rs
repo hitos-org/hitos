@@ -73,11 +73,11 @@ fn default_folder() -> PathBuf {
     home.join("Hitos")
 }
 
-fn esc(s: &str) -> String {
+pub(crate) fn esc(s: &str) -> String {
     s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").replace('\'', "&#39;")
 }
 
-fn pct_decode(s: &str) -> String {
+pub(crate) fn pct_decode(s: &str) -> String {
     let b = s.as_bytes();
     let mut out = vec![];
     let mut i = 0;
@@ -135,6 +135,8 @@ struct Info {
     slip: Option<f64>,
     owner: String,
     editing: String,
+    /// A portfolio (§7.15): how many plans it brings together.
+    portfolio: Option<usize>,
 }
 
 fn plans(dir: &Path, me: &str) -> Vec<Info> {
@@ -153,14 +155,18 @@ fn plans(dir: &Path, me: &str) -> Vec<Info> {
                 Mode::Locked(l) => l.user,
                 _ => String::new(),
             };
+            // A portfolio has no dates of its own: its finish is the latest of its plans' last known ones.
+            let portfolio = crate::cmd_portfolio::is_portfolio(&doc).then(|| doc["subprojects"].as_array().map_or(0, Vec::len));
+            let known = doc["subprojects"].as_array().into_iter().flatten().filter_map(|s| s["lastKnown"]["finish"].as_str()).max().map(String::from);
             Some(Info {
                 name: doc["project"]["name"].as_str().map(String::from).unwrap_or_else(|| file.clone()),
                 changed: day_text(stamp),
                 stamp,
-                finish: c["finish"].as_str().map(|s| s.get(..10).unwrap_or(s).to_string()).unwrap_or_default(),
+                finish: c["finish"].as_str().map(String::from).or(known).map(|s| s.get(..10).unwrap_or(&s).to_string()).unwrap_or_default(),
                 slip: c["finishVarianceDays"].as_f64(),
                 owner: doc["project"]["owner"].as_str().unwrap_or("").to_string(),
                 editing,
+                portfolio,
                 file,
             })
         })
@@ -213,6 +219,9 @@ fn page(l: Lang, dir: &Path, tok: &str, open: &BTreeMap<PathBuf, (Child, u16)>, 
                 if open.contains_key(&dir.join(&p.file)) {
                     badges.push(format!("<span class=\"badge\">{}</span>", t(msg!("cli.home.is_open"))));
                 }
+                if let Some(n) = p.portfolio {
+                    badges.push(format!("<span class=\"badge\">{}</span>", t(msg!("cli.home.pf_badge", n = n))));
+                }
                 if !p.editing.is_empty() {
                     badges.push(format!("<span class=\"badge warn\">{}</span>", t(msg!("cli.home.editing", user = &p.editing))));
                 }
@@ -224,7 +233,7 @@ fn page(l: Lang, dir: &Path, tok: &str, open: &BTreeMap<PathBuf, (Child, u16)>, 
                 };
                 let f = esc(&p.file);
                 format!(
-                    r#"<tr data-name="{n}" data-file="{f}" data-changed="{c}" data-finish="{fi}"><td><a href="/open?f={u}&amp;t={tok}"><b>{n}</b></a> {b}<div class="meta">{f}{own}</div></td><td>{c}</td><td>{fi}</td><td>{slip}</td><td class="acts"><button type="button" class="ghost" data-op="rename" data-f="{f}" data-n="{n}">{rn}</button><button type="button" class="ghost" data-op="duplicate" data-f="{f}">{dup}</button><button type="button" class="ghost" data-op="template" data-f="{f}">{tpl}</button><button type="button" class="ghost" data-op="delete" data-f="{f}" data-n="{n}">{del}</button></td></tr>"#,
+                    r#"<tr data-name="{n}" data-file="{f}" data-changed="{c}" data-finish="{fi}"><td><a href="/open?f={u}&amp;t={tok}"><b>{n}</b></a> {b}<div class="meta">{f}{own}</div></td><td>{c}</td><td>{fi}</td><td>{slip}</td><td class="acts"><button type="button" class="ghost" data-op="rename" data-f="{f}" data-n="{n}">{rn}</button><button type="button" class="ghost" data-op="duplicate" data-f="{f}">{dup}</button>{tplb}<button type="button" class="ghost" data-op="delete" data-f="{f}" data-n="{n}">{del}</button></td></tr>"#,
                     n = esc(&p.name),
                     u = esc(&urlenc(&p.file)),
                     b = badges.join(" "),
@@ -233,7 +242,8 @@ fn page(l: Lang, dir: &Path, tok: &str, open: &BTreeMap<PathBuf, (Child, u16)>, 
                     fi = esc(&p.finish),
                     rn = t(msg!("cli.home.rename")),
                     dup = t(msg!("cli.home.duplicate")),
-                    tpl = t(msg!("cli.home.as_template")),
+                    // A portfolio is no template: it has no tasks to start a plan from.
+                    tplb = if p.portfolio.is_some() { String::new() } else { format!(r#"<button type="button" class="ghost" data-op="template" data-f="{f}">{}</button>"#, t(msg!("cli.home.as_template"))) },
                     del = t(msg!("cli.home.delete")),
                 )
             })
@@ -270,8 +280,25 @@ fn page(l: Lang, dir: &Path, tok: &str, open: &BTreeMap<PathBuf, (Child, u16)>, 
     let base_opts: String = templates
         .iter()
         .map(|(f, n)| format!("<option value=\"tpl:{}\">{}</option>", esc(f), t(msg!("cli.home.base_tpl", name = n))))
-        .chain(list.iter().map(|p| format!("<option value=\"plan:{}\">{}</option>", esc(&p.file), t(msg!("cli.home.base_plan", name = &p.name)))))
+        .chain(list.iter().filter(|p| p.portfolio.is_none()).map(|p| format!("<option value=\"plan:{}\">{}</option>", esc(&p.file), t(msg!("cli.home.base_plan", name = &p.name)))))
         .collect();
+    // New portfolio: the folder's plans to choose from.
+    let pf_list: String = list
+        .iter()
+        .filter(|p| p.portfolio.is_none())
+        .map(|p| format!(r#"<label class="chk"><input type="checkbox" name="pf" value="{}"> {} <span class="meta">{}</span></label>"#, esc(&p.file), esc(&p.name), esc(&p.file)))
+        .collect();
+    let pf_html = if pf_list.is_empty() {
+        format!("<p class=\"meta\">{}</p>", t(msg!("cli.home.pf_no_plans")))
+    } else {
+        format!(
+            r#"<form id="pfnew"><label>{}<input name="name" required value="{}"></label><fieldset><legend>{}</legend>{pf_list}</fieldset><button>{}</button></form>"#,
+            t(msg!("cli.home.pf_name")),
+            t(msg!("cli.home.pf_name_ph")),
+            t(msg!("cli.home.pf_pick")),
+            t(msg!("cli.home.pf_create"))
+        )
+    };
     let cals: String = hitos_core::edit::PRESETS.iter().map(|p| format!("<option value=\"{p}\">{}</option>", t(preset_label(p)))).collect();
     let user_card = if me.is_empty() {
         format!(
@@ -289,6 +316,9 @@ fn page(l: Lang, dir: &Path, tok: &str, open: &BTreeMap<PathBuf, (Child, u16)>, 
         "rename": tr_in(l, &msg!("cli.home.rename_ask")), "del": tr_in(l, &msg!("cli.home.delete_ask")), "user": tr_in(l, &msg!("cli.home.who_label")),
         "bye": tr_in(l, &msg!("cli.home.bye")), "quit": tr_in(l, &msg!("cli.home.quit_ask")),
         "gone": tr_in(l, &msg!("cli.home.gone")),
+        "checking": tr_in(l, &msg!("cli.home.checking")), "latest": tr_in(l, &msg!("cli.upd.latest", version = "{version}")),
+        "newer": tr_in(l, &msg!("cli.home.update_new", latest = "{latest}", installed = "{installed}")),
+        "get": tr_in(l, &msg!("cli.home.update_get")), "notes": tr_in(l, &msg!("cli.home.update_notes")),
     });
     format!(
         r##"<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -315,11 +345,14 @@ th,td{{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);verti
 td a{{color:inherit;text-decoration:none}} td a:hover b,td a:focus-visible b{{color:var(--accent);text-decoration:underline}} td.acts{{white-space:nowrap}}
 .badge{{font-size:12px;color:var(--accent)}} .badge.warn,.late{{color:var(--warn)}}
 details{{margin-top:12px}} summary{{cursor:pointer;color:var(--muted);font-size:14px}} ul.simple{{margin:8px 0 0;padding-left:18px}}
-#msg{{margin:0;white-space:pre-line}} #msg.bad{{color:var(--bad)}}
-#msg .go{{display:inline-block;margin-top:10px;font-weight:600;background:var(--accent);color:var(--accent-ink);border-radius:6px;padding:8px 16px;text-decoration:none}}
+#msg{{margin:0;white-space:pre-line}} #msg.bad,#updmsg.bad{{color:var(--bad)}}
+#updmsg .go,#msg .go{{display:inline-block;margin-top:10px;font-weight:600;background:var(--accent);color:var(--accent-ink);border-radius:6px;padding:8px 16px;text-decoration:none}}
 a.link{{color:var(--accent)}}
+#pfnew{{grid-template-columns:1fr}} fieldset{{border:1px solid var(--line);border-radius:6px;padding:8px 12px;display:grid;gap:4px;max-height:240px;overflow:auto}}
+legend{{font-size:13px;color:var(--muted)}} label.chk{{display:flex;gap:8px;align-items:baseline;color:var(--ink);font-size:14px}} #pfnew button{{justify-self:start}}
 </style></head><body><main>
-<header><div><h1>Hitos</h1><p class="meta">{folder} · <button type="button" class="ghost" id="chdir">{chdir}</button>{who}</p></div><div class="tools" style="margin:0"><a class="link" href="/help?lang={lang}" target="_blank" rel="noopener">{help}</a><button type="button" id="quit">{quit}</button></div></header>
+<header><div><h1>Hitos</h1><p class="meta">{folder} · <button type="button" class="ghost" id="chdir">{chdir}</button>{who}</p></div><div class="tools" style="margin:0"><a class="link" href="/help?lang={lang}" target="_blank" rel="noopener">{help}</a><button type="button" class="ghost" id="setb" aria-expanded="false" aria-controls="settings">⚙ {settings}</button><button type="button" id="quit">{quit}</button></div></header>
+<section id="settings" hidden><h2>{settings}</h2><p>{version}</p><p><button type="button" id="upd">{check}</button></p><p id="updmsg" role="status"></p><p class="meta">{upd_privacy}</p></section>
 <form id="dirform" hidden><label>{dirlbl}<input name="path" value="{dirval}" autocomplete="off"></label><button>{dirok}</button></form>
 {user_card}
 <section><h2>{new}</h2><form id="new">
@@ -330,6 +363,7 @@ a.link{{color:var(--accent)}}
 <label>{base}<select name="base"><option value="">{blank}</option>{base_opts}</select></label>
 <button>{create}</button></form></section>
 <section><h2>{mine}</h2>{rows}{tpl_html}{trash_html}</section>
+<section><h2>{pf_new}</h2><p class="meta">{pf_hint}</p>{pf_html}</section>
 <section><h2>{imp}</h2><p class="meta">{imp_hint}</p><form id="imp">
 <label>{file}<input name="file" type="file" accept=".xml,.csv,.xlsx,.xls,.xlsm,.ods" required></label><button>{import}</button></form></section>
 <p id="msg" role="status"></p>
@@ -354,6 +388,17 @@ const g=document.getElementById("imp");
 g.addEventListener("submit",async e=>{{e.preventDefault();const x=g.file.files[0];if(!x)return;
   if(/\.mpp$/i.test(x.name)){{show(S.mpp,true);return}}
   go(await post("/api/import?name="+encodeURIComponent(x.name),await x.arrayBuffer(),{{"content-type":"application/octet-stream"}}))}});
+const pf=document.getElementById("pfnew");if(pf)pf.addEventListener("submit",async e=>{{e.preventDefault();const files=[...pf.querySelectorAll("input[name=pf]:checked")].map(x=>x.value);
+  go(await post("/api/portfolio",JSON.stringify({{name:pf.name.value,files}})))}});
+const sb=document.getElementById("setb"),st=document.getElementById("settings");
+sb.onclick=()=>{{st.hidden=!st.hidden;sb.setAttribute("aria-expanded",String(!st.hidden))}};
+document.getElementById("upd").onclick=async()=>{{const m=document.getElementById("updmsg");m.className="";m.textContent=S.checking;
+  let j;try{{j=await (await fetch("/api/update",{{method:"POST",headers:{{"x-hitos-token":TOKEN,"content-type":"application/json"}},body:"{{}}"}})).json()}}catch(e){{j={{ok:false,error:S.err}}}}
+  if(!j.ok){{m.className="bad";m.textContent=j.error||S.err;return}}
+  if(!j.newer){{m.textContent=S.latest.replace("{{version}}",j.installed);return}}
+  m.textContent=S.newer.replace("{{latest}}",j.latest).replace("{{installed}}",j.installed)+" ";
+  const a=document.createElement("a");a.href=j.download;a.target="_blank";a.rel="noopener";a.className="go";a.textContent=S.get;m.appendChild(a);
+  if(j.notes){{const n=document.createElement("a");n.href=j.notes;n.target="_blank";n.rel="noopener";n.className="link";n.style.marginLeft="12px";n.textContent=S.notes;m.appendChild(n)}}}};
 const u=document.getElementById("user");if(u)u.addEventListener("submit",async e=>{{e.preventDefault();if(await post("/api/user",JSON.stringify({{name:u.name.value}})))location.reload()}});
 const who=document.getElementById("whoami");if(who)who.onclick=async()=>{{const n=prompt(S.user,who.dataset.n||"");if(n&&n.trim()&&await post("/api/user",JSON.stringify({{name:n}})))location.reload()}};
 document.getElementById("chdir").onclick=()=>{{const df=document.getElementById("dirform");df.hidden=!df.hidden;if(!df.hidden)df.path.focus()}};
@@ -399,10 +444,16 @@ if(q){{q.addEventListener("input",arrange);so.addEventListener("change",arrange)
         file = t(msg!("cli.home.file")),
         import = t(msg!("cli.home.import_do")),
         strings = strings,
+        pf_new = t(msg!("cli.home.pf_new")),
+        settings = t(msg!("cli.home.settings")),
+        version = t(msg!("cli.home.version", version = env!("CARGO_PKG_VERSION"))),
+        check = t(msg!("cli.home.check_updates")),
+        upd_privacy = t(msg!("cli.home.update_privacy")),
+        pf_hint = t(msg!("cli.home.pf_hint")),
     )
 }
 
-fn redirect(mut s: &TcpStream, to: &str) {
+pub(crate) fn redirect(mut s: &TcpStream, to: &str) {
     let _ = write!(s, "HTTP/1.1 303 See Other\r\nLocation: {to}\r\nContent-Length: 0\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n");
 }
 
@@ -413,7 +464,10 @@ thread_local! {
 }
 
 /// Opens the plan with its own `hitos serve` (or reuses the one that already has it open) and gives its address.
-fn open_plan(path: &Path, home: &str, open: &mut BTreeMap<PathBuf, (Child, u16)>) -> Result<String, String> {
+pub(crate) fn open_plan(path: &Path, home: &str, open: &mut BTreeMap<PathBuf, (Child, u16)>) -> Result<String, String> {
+    // Absolute: the plan's server runs in the plan's own folder, where a relative path would not resolve.
+    let abs = std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf());
+    let path = abs.as_path();
     if let Some((c, port)) = open.get_mut(path) {
         if matches!(c.try_wait(), Ok(None)) {
             return Ok(format!("http://127.0.0.1:{port}/"));
@@ -509,6 +563,16 @@ fn new_plan(dir: &Path, body: &Value, l: Lang) -> Result<String, String> {
     }
     let doc = schedule_document(&doc, Options::default()).map(|x| x.0).map_err(|d| d.iter().map(|x| tr_in(l, &x.msg)).collect::<Vec<_>>().join("\n"))?;
     let f = free_name(dir, &name);
+    write_plan(&dir.join(&f), &doc)?;
+    Ok(f)
+}
+
+/// New portfolio with plans of the folder (§7.15).
+fn new_portfolio(dir: &Path, body: &Value, l: Lang) -> Result<String, String> {
+    let name = body["name"].as_str().map(str::trim).filter(|s| !s.is_empty()).map(String::from).unwrap_or_else(|| tr_in(l, &msg!("cli.home.pf_name_ph")));
+    let plans: Vec<PathBuf> = body["files"].as_array().into_iter().flatten().filter_map(Value::as_str).filter_map(plan_name).map(|f| dir.join(f)).collect();
+    let f = free_name(dir, &name);
+    let doc = crate::cmd_portfolio::new_portfolio(&dir.join(&f), &name, &plans, l)?;
     write_plan(&dir.join(&f), &doc)?;
     Ok(f)
 }
@@ -625,6 +689,8 @@ pub fn run(args: &[String]) {
     if let Err(e) = std::fs::create_dir_all(&dir) {
         fail(3, &tx!("cli.err.write", path = dir.display().to_string(), error = e));
     }
+    // Absolute, so the plans it opens (each in its own folder) and the list of open ones agree.
+    dir = std::path::absolute(&dir).unwrap_or(dir);
     let no_browser = args.iter().any(|a| a == "--no-abrir");
     // A single start screen per folder: if there is one already, that one opens.
     if let Some(u) = running_home(&dir) {
@@ -713,6 +779,12 @@ pub fn run(args: &[String]) {
                 println!("{}", tr_in(l, &msg!("cli.home.created", file = &f)));
                 json!({"ok": true, "url": open_url(&f)})
             })),
+            // Only when the user presses "Check for updates".
+            ("POST", "/api/update") => json_reply(&stream, 200, crate::upgrade::latest_json(l)),
+            ("POST", "/api/portfolio") => reply(new_portfolio(&dir, &body, l).map(|f| {
+                println!("{}", tr_in(l, &msg!("cli.home.created", file = &f)));
+                json!({"ok": true, "url": open_url(&f)})
+            })),
             ("POST", "/api/import") => {
                 let src = query(&req.path, "name").map(pct_decode).unwrap_or_default();
                 reply(import(&dir, &src, &req.body, l).map(|(f, notes, text)| {
@@ -735,7 +807,7 @@ pub fn run(args: &[String]) {
                     std::fs::create_dir_all(&p).map_err(|e| tr_in(l, &msg!("cli.err.write", path = p.display().to_string(), error = e)))
                 };
                 if r.is_ok() {
-                    dir = p;
+                    dir = std::path::absolute(&p).unwrap_or(p);
                 }
                 reply(r.map(|_| json!({"ok": true})));
             }

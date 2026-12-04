@@ -99,6 +99,7 @@ r#"Create and edit (every change can be undone):
   hitos ask <plan.hitos> "question" [--agent alias] [--role reviewer]   (asks an agent now; its proposals go to the inbox)
   hitos start [folder]   (start page in the browser: new plan, my plans, import from MS Project; also by double-clicking hitos.exe)
   hitos upgrade   (after installing a new version: brings this computer's settings up to date; the installer runs it)
+  hitos check-updates   (asks hitos.org whether there is a newer version)
   hitos add <plan.hitos> task|milestone|summary "Name" [--duration 3d] [--under ID] [--after ID] [--pred "T2FS+2d; T3SS"] [--succ "T5"]
             [--resources "ana[50%]; fitters"] [--id ID] [--fixed-cost 500] [--deadline YYYY-MM-DD] [--class payment]
   hitos set <plan.hitos> <id> [--name ..] [--duration 3d|+2d] [--pred "T1FS+2d; T3SS-1d"] [--succ "T5SS"] [--constraint "SNET 2027-03-10"|ASAP|ALAP]
@@ -147,6 +148,7 @@ r#"Crear y editar (cada cambio se puede deshacer):
   hitos ask <plan.hitos> "pregunta" [--agente alias] [--rol reviewer]   (pide algo a un agente ahora; sus propuestas van a la bandeja)
   hitos inicio [carpeta]   (pantalla de inicio en el navegador: plan nuevo, mis planes, importar de MS Project; también con doble clic en hitos.exe)
   hitos upgrade   (tras instalar una versión nueva: pone al día la configuración de este equipo; lo ejecuta el instalador)
+  hitos check-updates   (pregunta a hitos.org si hay una versión más nueva)
   hitos add <plan.hitos> tarea|hito|resumen "Nombre" [--duracion 3d] [--bajo ID] [--despues ID] [--pred "T2FS+2d; T3SS"] [--succ "T5"]
             [--recursos "ana[50%]; montajes"] [--id ID] [--costo-fijo 500] [--fecha-limite AAAA-MM-DD] [--clase payment]
   hitos set <plan.hitos> <id> [--nombre ..] [--duracion 3d|+2d] [--pred "T1FS+2d; T3SS-1d"] [--succ "T5SS"] [--restriccion "SNET 10/03/2027"|ASAP|ALAP]
@@ -195,6 +197,7 @@ r#"Anlegen und bearbeiten (jede Änderung lässt sich rückgängig machen):
   hitos ask <plan.hitos> "Frage" [--agent alias] [--role reviewer]   (fragt jetzt einen Agenten; seine Vorschläge gehen in den Eingang)
   hitos start [Ordner]   (Startseite im Browser: neuer Plan, meine Pläne, Import aus MS Project; auch per Doppelklick auf hitos.exe)
   hitos upgrade   (nach der Installation einer neuen Version: bringt die Einstellungen dieses Rechners auf den neuesten Stand; das Installationsprogramm führt es aus)
+  hitos check-updates   (fragt hitos.org, ob es eine neuere Version gibt)
   hitos add <plan.hitos> Vorgang|Meilenstein|Sammelvorgang "Name" [--duration 3d] [--under ID] [--after ID] [--pred "T2FS+2d; T3SS"] [--succ "T5"]
             [--resources "ana[50%]; monteure"] [--id ID] [--fixed-cost 500] [--deadline JJJJ-MM-TT] [--class payment]
             (task|milestone|summary geht auch)

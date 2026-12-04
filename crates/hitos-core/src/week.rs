@@ -42,12 +42,12 @@ impl Status {
 }
 
 /// Finished: with actual finish, or with actual start and 100 % (as in the review).
-fn done(it: &Item) -> bool {
+pub(crate) fn done(it: &Item) -> bool {
     it.actual_finish.is_some() || (it.actual_start.is_some() && it.percent >= 100)
 }
 
 /// Readable date with weekday: `Fri 28/11/2026`. A finish at midnight belongs to the day before.
-fn day_text(lang: Lang, t: i64, finish: bool) -> String {
+pub(crate) fn day_text(lang: Lang, t: i64, finish: bool) -> String {
     let t = if finish && t.rem_euclid(MIN_PER_DAY) == 0 { t - 1 } else { t };
     let day = t.div_euclid(MIN_PER_DAY);
     let (y, m, d) = civil_from_days(day);

@@ -130,3 +130,28 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
     }
 }
+
+/// Asks hitos.org for the latest version (only when the user asks): what the settings panels show.
+pub fn latest_json(l: hitos_core::Lang) -> Value {
+    match hitos_runtime::update::check(VERSION) {
+        Ok(mut v) => {
+            v["ok"] = json!(true);
+            v
+        }
+        Err(m) => json!({"ok": false, "installed": VERSION, "error": crate::lang::tr_in(l, &m)}),
+    }
+}
+
+/// `hitos check-updates`.
+pub fn check_command() {
+    let v = latest_json(crate::lang::lang());
+    if v["ok"] != true {
+        crate::fail(4, v["error"].as_str().unwrap_or(""));
+    }
+    let latest = v["latest"].as_str().unwrap_or("");
+    if v["newer"] == true {
+        println!("{}", tr(&msg!("cli.upd.newer", latest = latest, installed = VERSION, url = v["download"].as_str().unwrap_or(""))));
+    } else {
+        println!("{}", tr(&msg!("cli.upd.latest", version = VERSION)));
+    }
+}

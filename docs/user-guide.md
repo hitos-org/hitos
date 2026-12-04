@@ -350,6 +350,28 @@ hitos program export-html plants.hitos -o plants.html --wasm dist/hitos.wasm
 - **Project not available:** if its file is missing, its last known dates are used and it is marked as out of date.
 - **In the viewer,** each project is a level-1 row. With the level selector you can see the portfolio by phase (level 2) without the detail.
 
+### Portfolio: the status of all your projects at a glance
+
+A **portfolio** shows several plans side by side, worst first, so a manager sees at once what is going off track. It only reads the plans: nobody's plan is changed from it.
+
+**Create it.** On the start screen, **New portfolio** → give it a name, tick the plans and **Create portfolio**. It is saved as a `.hitos` file next to your plans and appears in **My plans** with the label "Portfolio". With commands: `hitos portfolio new works.hitos --name "Works 2027" north.hitos south.hitos`.
+
+**What you see**, one row per plan:
+- A **traffic light** and the reason in one line: red (*off track*), amber (*at risk*), green (*on track*) or grey (*file not available*).
+- **Finish** and **slip** against the baseline, **progress**, **cost** against the baseline, the **next milestone**, **late tasks**, **dependencies** on other plans at risk and when the plan was last **updated** (its status date).
+- Click a row for all the reasons and the late tasks. **Open plan** opens it in the editor; its start-screen button brings you back to the portfolio.
+- Below: a **timeline** with one bar per plan, its baseline finish and next milestone, and the list of **dependencies at risk**.
+
+**The traffic light:**
+- **Red:** finish 10 or more working days after the baseline, cost 10 % or more over the baseline, a deadline that will be missed, or a plan that cannot be calculated.
+- **Amber:** any slip or extra cost, late tasks, a dependency on another plan at risk, no baseline, or a plan **not updated**: its status date is more than 14 days old, or it has none although it has started. A plan that looks on time but nobody updated is the risky case.
+- **Green:** none of the above.
+- You can change the thresholds in the portfolio file: `"project": {"portfolio": {"redSlipDays": 10, "redCostPercent": 10, "staleDays": 14}}`.
+
+**Always up to date.** The portfolio stores where each plan is, not a copy. Each time it is opened, and every few seconds while it is open, it reads the plans as their owners last saved them. Keep the plans and the portfolio in a **shared folder** (a network drive, or a SharePoint, OneDrive or Teams library synced to the computer): paths are stored relative to the portfolio, so they work on every computer even if the drive letter differs. If a plan cannot be read, its last known dates are shown in grey.
+
+In the terminal: `hitos portfolio works.hitos` prints the same overview (`--json` for other programs).
+
 ### Seeing other projects inside yours (references)
 
 Your plan depends on projects you do not control: a supplier's, engineering's, another site's. With a **reference** you see them inside yours, up to date and read-only, and link your tasks to what they deliver. Their file is never modified.

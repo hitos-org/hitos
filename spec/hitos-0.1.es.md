@@ -393,6 +393,7 @@ Un programa es un `.hitos` con `subprojects` en lugar de tareas propias. Combina
 - Las relaciones entre proyectos usan `<subproyecto>:<elemento>` (`HIT-M013`).
 - Combinar produce un documento Hitos normal en el que cada subproyecto es un resumen de nivel 1 y sus elementos llevan el prefijo `<subproyecto>:`. Los archivos de los subproyectos no cambian.
 - Un subproyecto no disponible usa sus fechas `lastKnown` y se marca desactualizado (`HIT-M001`); sus relaciones pasan a informativas. Sin `lastKnown` es un error (`HIT-M011`). Los triggers de los subproyectos no se combinan (`HIT-M004`).
+- Las interfaces llaman **cartera** a un programa cuando lo muestran como resumen de sus planes (§7.15). `project.portfolio` guarda los umbrales de ese resumen.
 
 ### 5.2 Fondo de recursos (`.hitos-pool`)
 
@@ -711,6 +712,25 @@ Un motor **PUEDE** ofrecer un resumen semanal; si lo ofrece, **DEBE** seguir est
 - **Resultado:** `{reference, basis, weeks, items, owners, withoutOwner, workers, withoutWorker}`. `basis` es `statusDate` o `today`; `weeks`, `[{index, from, to}]`. Cada elemento tiene `id`, `row`, `name`, `type`, `phase` (su padre `{id, name}` o `null`), `week`, `status`, `note` (una línea en el idioma pedido: el motivo del bloqueo, por qué va atrasado, a qué espera o cuándo termina), `responsible` (`{id, name}` o `null`), `responsibleSource`, `assigned` (`[{id, name}]`), `percentComplete`, `start`, `finish`, `critical` y, cuando correspondan, `late` (`[{reason, date?, expectedPercent?}]`), `waitingFor` (`[{id, name}]`), `blocked` (el motivo, `""` sin motivo), `baselineFinish` y `deadline`. `owners` lista, en el orden del plan, los recursos responsables de algún elemento listado, `{id, name, email, items}`, y `workers` los asignados a algún elemento listado, igual; `withoutOwner` y `withoutWorker` son los elementos listados sin uno u otro.
 - **Borradores de correo (informativo).** `fn: "week_eml"` y `hitos week --eml` escriben un mensaje por persona (`.eml`, `X-Unsent: 1`), para los responsables (`owner`, con quién hace cada elemento) o para los recursos asignados (`worker`), con todos sus elementos, agrupados en atrasados, bloqueados, en curso, empiezan esta semana, próximos y terminados, dirigido al `email` del recurso. Es un borrador que un programa de correo abre para revisarlo; no se envía nada. Las implementaciones **DEBERÍAN** escribir un mensaje por persona y periodo, nunca uno por elemento.
 - `responsible` y `blocked` nunca cambian fechas, costos ni la ruta crítica.
+
+### 7.15 Resumen de cartera
+
+Un motor PUEDE ofrecer un resumen de cartera de un programa (§5.1); si lo ofrece, DEBE seguir esta sección, y los casos `cartera-*` de la batería (§14.2) lo comprueban. `portfolio(programa, planes, hoy?)` devuelve una fila por subproyecto con un semáforo y sus motivos. Es de solo lectura: los planes se calculan en memoria y no se escribe ningún archivo. El programa anfitrión lee el archivo de cada subproyecto y los planes que este referencia (§5.5); el motor no tiene reloj, así que `today` (una fecha) la da quien llama.
+
+- **Umbrales**, en `project.portfolio` del programa: `redSlipDays` (10), `redCostPercent` (10) y `staleDays` (14).
+- **Cifras** de un plan legible, calculado con sus referencias: `finish`, `baselineFinish`, `finishVarianceDays`, `cost`, `baselineCost`, `costVariance`, `currency`, `spi`, `cpi`, `eac` como en §4.12 y §7.12; `start`; `percentComplete`, las tareas propias del plan (no hitos ni resúmenes) ponderadas por duración, contando 100 una terminada (§7.14), redondeado; `nextMilestone`, el hito propio sin terminar con el fin calculado más temprano (empates por orden de fila), `{id, name, finish, finishVarianceDays?}`; `lateTasks` y `late` (`[{id, name, note}]`), los elementos cuyo estado semanal (§7.14, una semana, con `today`) es `late`, solo si el plan tiene fecha de estado o se da `today`; `dependencyRisks` (`[{code, message}]`), los diagnósticos `HIT-M023`, `HIT-M024`, `HIT-M001` y `HIT-M011` del cálculo con referencias; `statusDate` y `statusAgeDays` (días desde la fecha de estado hasta `today`).
+- **Motivos**, cada uno `{code, level, message}`:
+  - `slip`: `finishVarianceDays > 0`; rojo si es al menos `redSlipDays`, si no ámbar. Sin fin de línea base, `noBaseline` (ámbar).
+  - `cost`: `costVariance > 0`; rojo si es al menos `redCostPercent` de `baselineCost` (o `baselineCost` es 0), si no ámbar.
+  - `deadline` (rojo): alguna tarea o hito propio sin terminar cuyo fin calculado es posterior a su `deadline`.
+  - `late` (ámbar): `lateTasks > 0`.
+  - `dependencies` (ámbar): `dependencyRisks` no está vacío.
+  - `stale` (ámbar): `statusAgeDays > staleDays`. `noStatus` (ámbar): sin fecha de estado y `today` no es anterior al inicio del plan.
+  - `errors` (rojo): el plan no se puede calcular; la fila no tiene cifras.
+- **Estado:** `red` si algún motivo es rojo; si no, `amber` si alguno es ámbar; si no, `green`, con el único motivo `onTrack`. Un subproyecto cuyo archivo no se puede leer es `unavailable`, con el motivo `unavailable` y el `start` y `finish` de su `lastKnown` (`unavailable_none` sin ellos). Los motivos se listan primero los rojos.
+- **Orden:** rojo, ámbar, no disponible, verde; dentro de un estado, primero el mayor `finishVarianceDays` (un plan que no se puede calcular, el primero) y después por nombre.
+- **Resultado:** `{options, today, summary: {red, amber, green, unavailable, finish}, projects}`; cada proyecto tiene `id`, `source`, `name`, `owner?`, `status`, `reasons` y las cifras anteriores que correspondan. `summary.finish` es el `finish` más tardío.
+- Las interfaces lo muestran (la vista Cartera de un programa) y no calculan nada por su cuenta. Abrir un plan desde el resumen abre su propio archivo; el resumen nunca edita planes.
 
 ## 8. Transacciones
 

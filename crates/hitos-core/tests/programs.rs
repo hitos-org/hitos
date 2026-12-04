@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 // Part of Hitos. Free to use, also in businesses; selling it or products built on it
 // requires a commercial license. Keep this notice. See LICENSE and NOTICE.
-//! Programs and insertion end to end with the `conformance/programa-*` and `insertar-*` cases.
+//! Programs, insertion and portfolios end to end with the `conformance/programa-*`, `insertar-*` and `cartera-*` cases.
 //! Each case stores in `input` the document that must result; the general suite computes its dates.
 
 use hitos_core::program::{combine, insert};
@@ -85,4 +85,57 @@ fn insertar() {
         }
     }
     assert!(errors.is_empty(), "\n{}", errors.join("\n"));
+}
+
+/// Same JSON value, numbers compared as numbers (1100 == 1100.0).
+fn same(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Number(x), Value::Number(y)) => x.as_f64() == y.as_f64(),
+        (Value::Object(x), Value::Object(y)) => y.iter().all(|(k, v)| x.get(k).is_some_and(|w| same(w, v))),
+        _ => a == b,
+    }
+}
+
+#[test]
+fn carteras() {
+    use hitos_core::portfolio::{portfolio, Member};
+    let all = cases("cartera-");
+    assert!(all.len() >= 2);
+    let mut errors = vec![];
+    for (name, case) in &all {
+        let p = &case["portfolio"];
+        let members: Vec<Member> = p["plans"]
+            .as_object()
+            .unwrap()
+            .iter()
+            .map(|(id, d)| Member { id: id.clone(), doc: (!d.is_null()).then(|| d.clone()), refs: Default::default() })
+            .collect();
+        let today = p["today"].as_str().and_then(hitos_core::calendar::parse_instant).map(|x| x.0.div_euclid(1440));
+        let out = portfolio(&p["program"], &members, today, hitos_core::Lang::En);
+        let e = &case["expect"];
+        let order: Vec<&Value> = out["projects"].as_array().unwrap().iter().map(|x| &x["id"]).collect();
+        if let Some(want) = e["order"].as_array() {
+            if order != want.iter().collect::<Vec<_>>() {
+                errors.push(format!("{name}: orden {order:?}, esperado {want:?}"));
+            }
+        }
+        if !same(&out["summary"], &e["summary"]) {
+            errors.push(format!("{name}: resumen {}, esperado {}", out["summary"], e["summary"]));
+        }
+        for (id, want) in e["projects"].as_object().into_iter().flatten() {
+            let Some(got) = out["projects"].as_array().unwrap().iter().find(|x| x["id"] == id.as_str()) else {
+                errors.push(format!("{name}/{id}: falta"));
+                continue;
+            };
+            for (k, v) in want.as_object().unwrap() {
+                let g = if k == "reasons" { Value::from(got["reasons"].as_array().unwrap().iter().map(|r| r["code"].clone()).collect::<Vec<_>>()) } else { got[k].clone() };
+                if !same(&g, v) {
+                    errors.push(format!("{name}/{id}.{k}: {g}, esperado {v}"));
+                }
+            }
+        }
+    }
+    assert!(errors.is_empty(), "
+{}", errors.join("
+"));
 }

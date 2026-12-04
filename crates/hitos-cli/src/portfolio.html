@@ -1,0 +1,117 @@
+<!doctype html><!-- Copyright (c) 2026 Henry Rasenack <info@hitos.org> SPDX-License-Identifier: BUSL-1.1 Part of Hitos. Free to use, also in businesses; selling it or products built on it requires a commercial license. Keep this notice. See LICENSE and NOTICE. -->
+<html lang="%%LANG%%"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>%%TITLE%%</title><style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#1c2430;--muted:#5d6878;--line:#dde2e8;--accent:#1f6feb;--red:#c4321f;--amber:#b77400;--green:#2f8a4c;--grey:#8a94a3;--bar:#c9d2dc;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--panel:#1b2129;--ink:#e6ebf1;--muted:#9aa6b4;--line:#2c3540;--accent:#5b9bff;--red:#ff7a66;--amber:#f0b44c;--green:#5fc983;--grey:#7d8794;--bar:#3a4552;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1240px;margin:0 auto;padding:24px 16px 48px;display:grid;gap:16px}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end;justify-content:space-between}
+h1{margin:0;font-size:24px} h2{margin:0 0 10px;font-size:16px}
+.meta{color:var(--muted);font-size:13px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:600;font-size:14px;background:var(--panel)}
+.dot{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
+.red{--c:var(--red)} .amber{--c:var(--amber)} .green{--c:var(--green)} .unavailable{--c:var(--grey)}
+.dot{background:var(--c)}
+.tw{overflow-x:auto} table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+td.num{text-align:right;white-space:nowrap} th.num{text-align:right}
+tr.row{cursor:pointer} tr.row:hover td{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+tr.row td:first-child{border-left:4px solid var(--c)}
+.name{font-weight:600} .why{font-size:13px} .more{color:var(--muted);font-size:12px}
+.bad{color:var(--red);font-weight:600} .warn{color:var(--amber);font-weight:600} .ok{color:var(--green)}
+tr.det td{background:color-mix(in srgb,var(--line) 30%,transparent);font-size:13px}
+tr.det ul{margin:4px 0 8px;padding-left:18px}
+a.btn,button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--accent);color:var(--accent);background:none;border-radius:6px;padding:4px 10px;text-decoration:none;cursor:pointer;white-space:nowrap}
+a.back{color:var(--accent);font-size:14px}
+svg text{fill:var(--muted);font-size:11px;font-family:inherit}
+#err{color:var(--red)} [hidden]{display:none!important}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px}
+</style></head><body><main>
+<header><div><p class="meta" id="backp" hidden><a class="back" id="back"></a></p><h1 id="title">%%TITLE%%</h1><p class="meta" id="sub"></p></div><div class="pills" id="pills"></div></header>
+<p id="err" role="alert" hidden></p>
+<section><div class="tw"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div><p class="meta" id="note"></p></section>
+<section><h2 id="tl-h"></h2><div id="tl"></div><div class="legend meta" id="tl-legend"></div></section>
+<section><h2 id="dep-h"></h2><div id="deps"></div></section>
+</main><script>
+"use strict";
+const TOKEN="%%TOKEN%%",HOME=%%HOME%%,LOCALE="%%LOCALE%%",T=%%T%%;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const dt=s=>s?new Date(s.length<=10?s+"T00:00":s).toLocaleDateString(LOCALE,{day:"2-digit",month:"2-digit",year:"numeric"}):"—";
+const num=x=>Number(x).toLocaleString(LOCALE,{maximumFractionDigits:1});
+const money=(x,cur)=>{try{return Number(x).toLocaleString(LOCALE,cur?{style:"currency",currency:cur,maximumFractionDigits:0}:{maximumFractionDigits:0})}catch(e){return num(x)}};
+const signed=x=>(x>0?"+":"")+num(x);
+const open=new Set();
+if(HOME){$("backp").hidden=false;$("back").href=HOME;$("back").textContent="← "+T.back}
+$("tl-h").textContent=T.timeline;$("dep-h").textContent=T.deps_title;
+$("head").innerHTML=[["status",""],["project",""],["why",""],["finish",""],["slip","num"],["progress","num"],["cost","num"],["next",""],["late","num"],["deps","num"],["updated",""],["",""]]
+  .map(([k,c])=>`<th class="${c}">${k?esc(T["h_"+k]):""}</th>`).join("");
+const label={red:T.red,amber:T.amber,green:T.green,unavailable:T.unavailable};
+function slipCell(p){const x=p.finishVarianceDays;if(x==null)return"—";const c=x>0?(p.status==="red"&&p.reasons.some(r=>r.code==="slip"&&r.level==="red")?"bad":"warn"):"ok";return`<span class="${c}">${esc(signed(x))} ${esc(T.days)}</span>`}
+function costCell(p){if(p.cost==null)return"—";let s=esc(money(p.cost,p.currency));if(p.costVariance!=null&&p.baselineCost){const pct=p.costVariance/p.baselineCost*100;s+=`<br><span class="${pct>0?(p.reasons.some(r=>r.code==="cost"&&r.level==="red")?"bad":"warn"):"ok"}">${esc(signed(Math.round(pct)))} %</span>`}return s}
+function nextCell(p){const m=p.nextMilestone;if(!m)return"—";const v=m.finishVarianceDays;return`${esc(m.name)}<br><span class="meta">${esc(dt(m.finish))}</span>${v?` <span class="${v>0?"warn":"ok"}">${esc(signed(v))} ${esc(T.days)}</span>`:""}`}
+function updCell(p){if(!p.statusDate)return"—";const age=p.statusAgeDays;const stale=p.reasons.some(r=>r.code==="stale");return`${esc(dt(p.statusDate))}${age!=null&&age>=0?`<br><span class="${stale?"warn":"meta"}">${esc(T.days_ago.replace("{n}",age))}</span>`:""}`}
+function render(d){
+  $("err").hidden=true;
+  document.title=(d.name||"")+" · Hitos";$("title").textContent=d.name||"";
+  const s=d.summary;
+  $("pills").innerHTML=["red","amber","green","unavailable"].filter(k=>k!=="unavailable"||s[k]).map(k=>`<span class="pill ${k}"><span class="dot"></span>${s[k]} ${esc(label[k])}</span>`).join("");
+  $("sub").textContent=(s.finish?T.finish_all+" "+dt(s.finish)+" · ":"")+T.refreshed+" "+new Date().toLocaleTimeString(LOCALE,{hour:"2-digit",minute:"2-digit"});
+  const P=d.projects||[];
+  if(!P.length){$("rows").innerHTML=`<tr><td colspan="12" class="meta">${esc(T.empty)}</td></tr>`}
+  else $("rows").innerHTML=P.map(p=>{
+    const r=p.reasons||[],first=r[0]||{},rest=r.length-1;
+    const det=open.has(p.id)?details(p):"";
+    return`<tr class="row ${p.status}" data-id="${esc(p.id)}"><td><span class="dot" title="${esc(label[p.status])}"></span></td>
+<td><div class="name">${esc(p.name)}</div><div class="meta">${esc(p.file||"")}${p.owner?" · "+esc(T.owner)+" "+esc(p.owner):""}</div></td>
+<td class="why">${esc(first.message||"")}${rest>0?` <span class="more">+${rest}</span>`:""}</td>
+<td>${esc(dt(p.finish))}</td><td class="num">${slipCell(p)}</td><td class="num">${p.percentComplete!=null?esc(p.percentComplete)+" %":"—"}</td>
+<td class="num">${costCell(p)}</td><td>${nextCell(p)}</td><td class="num">${p.lateTasks?`<span class="warn">${p.lateTasks}</span>`:(p.lateTasks===0?"0":"—")}</td>
+<td class="num">${(p.dependencyRisks||[]).length?`<span class="warn">${p.dependencyRisks.length}</span>`:"0"}</td><td>${updCell(p)}</td>
+<td>${p.status!=="unavailable"?`<a class="btn" target="_blank" rel="noopener" href="/open?s=${encodeURIComponent(p.id)}&t=${TOKEN}">${esc(T.open)}</a>`:""}</td></tr>${det}`}).join("");
+  $("note").textContent=T.readonly;
+  timeline(P,d.today);deps(P);
+}
+function details(p){
+  const r=(p.reasons||[]).map(x=>`<li class="${x.level==="red"?"bad":x.level==="amber"?"warn":""}">${esc(x.message)}</li>`).join("");
+  const late=(p.late||[]).length?`<b>${esc(T.late_title)}</b><ul>${p.late.map(x=>`<li>${esc(x.name)} — <span class="meta">${esc(x.note)}</span></li>`).join("")}</ul>`:"";
+  const dep=(p.dependencyRisks||[]).length?`<b>${esc(T.deps_title)}</b><ul>${p.dependencyRisks.map(x=>`<li>${esc(x.message)} <span class="meta">${esc(x.code)}</span></li>`).join("")}</ul>`:"";
+  return`<tr class="det"><td></td><td colspan="11"><ul>${r}</ul>${late}${dep}</td></tr>`;
+}
+function timeline(P,today){
+  const ms=s=>s?new Date(s.length<=10?s+"T00:00":s).getTime():null;
+  const rows=P.filter(p=>p.start&&p.finish);
+  if(!rows.length){$("tl").innerHTML="";$("tl-legend").innerHTML="";return}
+  let lo=Math.min(...rows.map(p=>ms(p.start))),hi=Math.max(...rows.map(p=>Math.max(ms(p.finish),ms(p.baselineFinish)||0)));
+  const tdy=ms(today);if(tdy){lo=Math.min(lo,tdy);hi=Math.max(hi,tdy)}
+  const W=1000,L=220,R=16,H=30,top=22,span=Math.max(hi-lo,864e5),x=t=>L+(t-lo)/span*(W-L-R);
+  const months=[];const d=new Date(lo);d.setDate(1);d.setHours(0,0,0,0);while(d.getTime()<=hi){if(d.getTime()>=lo)months.push(d.getTime());d.setMonth(d.getMonth()+1)}
+  const step=Math.max(1,Math.ceil(months.length/12));
+  let g=months.filter((_,i)=>i%step===0).map(t=>`<line x1="${x(t)}" x2="${x(t)}" y1="${top-4}" y2="${top+rows.length*H}" stroke="var(--line)"/><text x="${x(t)+3}" y="12">${esc(new Date(t).toLocaleDateString(LOCALE,{month:"short",year:"2-digit"}))}</text>`).join("");
+  rows.forEach((p,i)=>{const y=top+i*H,a=x(ms(p.start)),b=Math.max(x(ms(p.finish)),a+2);
+    g+=`<text x="0" y="${y+18}" style="fill:var(--ink);font-size:12px">${esc(p.name.length>30?p.name.slice(0,29)+"…":p.name)}</text>`;
+    g+=`<rect class="${p.status}" x="${a}" y="${y+8}" width="${b-a}" height="14" rx="3" style="fill:var(--c);opacity:.85"><title>${esc(p.name)}: ${esc(dt(p.start))} – ${esc(dt(p.finish))}</title></rect>`;
+    if(p.baselineFinish){const bx=x(ms(p.baselineFinish));g+=`<line x1="${bx}" x2="${bx}" y1="${y+4}" y2="${y+26}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 2"><title>${esc(T.baseline)} ${esc(dt(p.baselineFinish))}</title></line>`}
+    if(p.nextMilestone){const mx=x(ms(p.nextMilestone.finish));g+=`<path d="M${mx} ${y+9} l6 6 l-6 6 l-6 -6z" style="fill:var(--panel);stroke:var(--ink)"><title>${esc(p.nextMilestone.name)} ${esc(dt(p.nextMilestone.finish))}</title></path>`}
+  });
+  if(tdy){g+=`<line x1="${x(tdy)}" x2="${x(tdy)}" y1="${top-6}" y2="${top+rows.length*H}" stroke="var(--accent)" stroke-width="2"/>`}
+  $("tl").innerHTML=`<svg viewBox="0 0 ${W} ${top+rows.length*H+6}" width="100%" role="img" aria-label="${esc(T.timeline)}">${g}</svg>`;
+  $("tl-legend").innerHTML=`<span>┆ ${esc(T.baseline)}</span><span style="color:var(--accent)">│ ${esc(T.today)}</span><span>◇ ${esc(T.h_next)}</span>`;
+}
+function deps(P){
+  const list=P.flatMap(p=>(p.dependencyRisks||[]).map(r=>({p,r})));
+  $("deps").innerHTML=list.length?`<ul>${list.map(({p,r})=>`<li><b>${esc(p.name)}</b>: ${esc(r.message)} <span class="meta">${esc(r.code)}</span></li>`).join("")}</ul>`:`<p class="meta">${esc(T.no_deps)}</p>`;
+}
+let last=null;
+$("rows").addEventListener("click",e=>{if(e.target.closest("a"))return;const tr=e.target.closest("tr.row");if(!tr)return;const id=tr.dataset.id;open.has(id)?open.delete(id):open.add(id);if(last)render(last)});
+async function load(){
+  try{const r=await fetch("/api/portfolio?lang="+document.documentElement.lang,{headers:{"x-hitos-token":TOKEN}});const j=await r.json();
+    if(!j.ok)throw new Error(j.error||T.failed);last=j;render(j)}
+  catch(e){$("err").hidden=false;$("err").textContent=T.failed+" "+(e.message||"")}
+}
+load();setInterval(()=>{if(!document.hidden)load()},15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+</script></body></html>

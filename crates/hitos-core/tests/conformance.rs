@@ -27,6 +27,10 @@ fn suite_de_conformidad() {
     assert!(all.len() >= 20);
     let mut errors = vec![];
     for (name, case) in &all {
+        // Portfolio cases (§7.15) have their own runner (tests/programs.rs).
+        if case["portfolio"].is_object() {
+            continue;
+        }
         // Referenced plans the host read (`null`: could not be read); without them, the cache is used.
         let res = match case["referenced"].as_object() {
             Some(m) => {

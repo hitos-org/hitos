@@ -227,4 +227,10 @@ const REVIEW: &[E] = &[
     E("rt.pass.report_waiting", "{run} waiting for the agent's report (until {deadline}); checking again in {minutes} min", "{run} espera el informe del agente (hasta {deadline}); se vuelve a mirar en {minutes} min", "{run} wartet auf den Bericht des Agenten (bis {deadline}); neue Prüfung in {minutes} min"),
 ];
 
-pub const TABLES: &[&[E]] = &[RUNS, CONNECTORS, AGENTS, AGENT_TEXTS, CONTRACT, PLAN, HISTORY, REVIEW];
+/// Update check (`update.rs`).
+pub const UPDATE: &[E] = &[
+    E("rt.update.unreachable", "Could not reach hitos.org to check for updates ({error}). Check the internet connection, or look at hitos.org yourself.", "No se pudo consultar hitos.org para buscar actualizaciones ({error}). Comprueba la conexión a internet o mira tú mismo en hitos.org.", "hitos.org war nicht erreichbar, um nach Updates zu suchen ({error}). Prüfen Sie die Internetverbindung oder sehen Sie selbst auf hitos.org nach."),
+    E("rt.update.bad_answer", "hitos.org gave an answer Hitos does not understand. Look at hitos.org yourself.", "hitos.org dio una respuesta que Hitos no entiende. Mira tú mismo en hitos.org.", "hitos.org gab eine Antwort, die Hitos nicht versteht. Sehen Sie selbst auf hitos.org nach."),
+];
+
+pub const TABLES: &[&[E]] = &[RUNS, CONNECTORS, AGENTS, AGENT_TEXTS, CONTRACT, PLAN, HISTORY, REVIEW, UPDATE];

@@ -17,6 +17,7 @@ pub mod model;
 pub mod mspdi;
 pub mod mspdi_export;
 pub mod ops;
+pub mod portfolio;
 pub mod program;
 pub mod reference;
 pub mod resources;

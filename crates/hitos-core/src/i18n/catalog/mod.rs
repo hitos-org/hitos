@@ -12,6 +12,7 @@ mod edit;
 mod import;
 mod matching;
 mod ops;
+mod portfolio;
 mod program;
 mod reference;
 mod review;
@@ -19,4 +20,4 @@ mod runtime;
 mod share;
 mod week;
 
-pub const TABLES: &[&[E]] = &[common::T, diag::T, edit::T, import::T, matching::T, ops::T, program::T, reference::T, review::T, runtime::T, share::T, week::T];
+pub const TABLES: &[&[E]] = &[common::T, diag::T, edit::T, import::T, matching::T, ops::T, portfolio::T, program::T, reference::T, review::T, runtime::T, share::T, week::T];

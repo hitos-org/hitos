@@ -10,7 +10,8 @@ mod edit;
 mod general;
 mod home;
 mod other;
+mod portfolio;
 mod refs;
 mod usage;
 
-pub const TABLES: &[&[E]] = &[general::T, home::T, edit::T, other::T, refs::T, usage::T];
+pub const TABLES: &[&[E]] = &[general::T, home::T, edit::T, other::T, portfolio::T, refs::T, usage::T];

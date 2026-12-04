@@ -32,6 +32,15 @@
             "deadlineClasses": {"type": "array", "items": {"type": "string"}, "description": "Milestone classes that need a deadline ([\"payment\"])"},
             "ignore": {"type": "array", "items": {"type": "string", "pattern": "^HIT-[A-Z][0-9]{3}$"}, "description": "Codes not to report"}
           }
+        },
+        "portfolio": {
+          "type": "object",
+          "description": "Program only: thresholds of the portfolio overview (§7.15); missing values take the default",
+          "properties": {
+            "redSlipDays": {"type": "number", "minimum": 0, "description": "Finish slip in working days from which a plan is red (10)"},
+            "redCostPercent": {"type": "number", "minimum": 0, "description": "Cost over the baseline cost, in percent, from which a plan is red (10)"},
+            "staleDays": {"type": "number", "minimum": 0, "description": "A status date older than this many days marks the plan as not updated (14)"}
+          }
         }
       }
     },

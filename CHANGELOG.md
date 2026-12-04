@@ -7,10 +7,39 @@ Each entry says what a user notices, and whether plans saved with an earlier ver
 
 ## Unreleased
 
+## 0.2.0 — 2026-12-04
+
+### Portfolio
+- **New portfolio** on the start screen: tick several plans and see their status side by side, worst first. Each
+  row has a traffic light (off track, at risk, on track, not available) with the reason in one line, the finish
+  and slip against the baseline, progress, cost against the baseline, the next milestone, late tasks, dependencies
+  on other plans at risk and when the plan was last updated. Below: a timeline of all plans and the list of
+  dependencies at risk. **Open plan** opens it in the editor. The portfolio only reads the plans and refreshes
+  every few seconds while it is open; keep plans and portfolio in a shared folder so everyone sees the latest.
+- Thresholds of the traffic light in the portfolio file (`project.portfolio`: `redSlipDays`, `redCostPercent`,
+  `staleDays`; defaults 10 working days, 10 % and 14 days).
+- In the terminal: `hitos portfolio <portfolio.hitos>` (`--json`) and `hitos portfolio new`.
+- A portfolio is a program document (`subprojects`); programs made with `hitos program` open as a portfolio too.
+  Plans saved with earlier versions are not affected.
+
+### Settings and updates
+- **Settings** (⚙) on the start screen and in the plan editor: shows the installed version and has **Check for
+  updates**, which asks hitos.org whether there is a newer version and links to the download. Hitos only contacts
+  hitos.org when you press the button; nothing about your plans is sent. In the terminal: `hitos check-updates`.
+
+### Fixes
+- `hitos start <folder>` with a relative folder could not open plans.
+
+### Viewer
 - The browser viewer (also the online demo at hitos.org/demo) opens **Microsoft Project XML** files: drag the
   `.xml` onto the page or use **Open file**. The plan is converted and calculated in the browser, opens with
   unsaved changes, and a note lists what did not carry over exactly. Save it with **Save .hitos**. Plans saved
   with earlier versions are not affected.
+
+### Plans saved with earlier versions
+- Not affected: they open and calculate as before. A portfolio file opens in older versions as a program.
+- Because the version number changed, each plan is recalculated once when it is opened; dates and costs stay
+  the same.
 
 ## 0.1.3 — 2026-11-27
 

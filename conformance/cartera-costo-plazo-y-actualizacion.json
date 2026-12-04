@@ -1,0 +1,184 @@
+{
+ "name": "cartera-costo-plazo-y-actualizacion",
+ "note": "Hoy lun 01/02/2027. c: Montaje terminado con costo fijo 1100 frente a 1000 de la línea base: +100 = 10 % del costo de la línea base, al menos 10: rojo; fechas como la línea base (desvío 0); fecha de estado lun 25/01, 7 días. d: Entrega queda el vie 15 17:00 (Obra 10 d desde el lun 4) y su fecha límite es el mié 13: rojo; la fecha de estado es el lun 04/01, 28 días > 14: sin actualizar (ámbar); con referencia lun 4 nada está atrasado (Obra empieza el lun 4 08:00). n: sin línea base (ámbar) y sin fecha de estado con hoy después de su inicio (ámbar); con referencia hoy, Replanteo debía terminar el mié 6 y no está terminada: atrasada. Orden: los dos rojos con desvío 0, por nombre (Coste alto, Fecha límite), luego n.",
+ "portfolio": {
+  "today": "2027-02-01",
+  "program": {
+   "hitos": "0.1",
+   "project": {
+    "id": "cartera",
+    "name": "Cartera",
+    "start": "2027-01-04"
+   },
+   "subprojects": [
+    {
+     "id": "n",
+     "source": "n.hitos"
+    },
+    {
+     "id": "d",
+     "source": "d.hitos"
+    },
+    {
+     "id": "c",
+     "source": "c.hitos"
+    }
+   ]
+  },
+  "plans": {
+   "c": {
+    "hitos": "0.1",
+    "project": {
+     "id": "c",
+     "name": "Coste alto",
+     "start": "2027-01-04",
+     "statusDate": "2027-01-25",
+     "baseline": "BL0"
+    },
+    "items": [
+     {
+      "id": "A",
+      "type": "task",
+      "name": "Montaje",
+      "duration": "P5D",
+      "fixedCost": 1100,
+      "actualStart": "2027-01-04",
+      "actualFinish": "2027-01-08T17:00",
+      "percentComplete": 100
+     }
+    ],
+    "links": [],
+    "baselines": [
+     {
+      "id": "BL0",
+      "name": "Contrato",
+      "items": {
+       "A": {
+        "start": "2027-01-04T08:00",
+        "finish": "2027-01-08T17:00",
+        "cost": 1000
+       }
+      }
+     }
+    ]
+   },
+   "d": {
+    "hitos": "0.1",
+    "project": {
+     "id": "d",
+     "name": "Fecha límite",
+     "start": "2027-01-04",
+     "statusDate": "2027-01-04",
+     "baseline": "BL0"
+    },
+    "items": [
+     {
+      "id": "A",
+      "type": "task",
+      "name": "Obra",
+      "duration": "P10D"
+     },
+     {
+      "id": "M",
+      "type": "milestone",
+      "name": "Entrega",
+      "deadline": "2027-01-13"
+     }
+    ],
+    "links": [
+     {
+      "from": "A",
+      "to": "M",
+      "type": "FS"
+     }
+    ],
+    "baselines": [
+     {
+      "id": "BL0",
+      "name": "Contrato",
+      "items": {
+       "A": {
+        "start": "2027-01-04T08:00",
+        "finish": "2027-01-15T17:00"
+       },
+       "M": {
+        "start": "2027-01-15T17:00",
+        "finish": "2027-01-15T17:00"
+       }
+      }
+     }
+    ]
+   },
+   "n": {
+    "hitos": "0.1",
+    "project": {
+     "id": "n",
+     "name": "Sin seguimiento",
+     "start": "2027-01-04"
+    },
+    "items": [
+     {
+      "id": "A",
+      "type": "task",
+      "name": "Replanteo",
+      "duration": "P3D"
+     }
+    ],
+    "links": []
+   }
+  }
+ },
+ "expect": {
+  "order": [
+   "c",
+   "d",
+   "n"
+  ],
+  "summary": {
+   "red": 2,
+   "amber": 1,
+   "green": 0,
+   "unavailable": 0
+  },
+  "projects": {
+   "c": {
+    "status": "red",
+    "reasons": [
+     "cost"
+    ],
+    "finishVarianceDays": 0.0,
+    "cost": 1100.0,
+    "baselineCost": 1000.0,
+    "costVariance": 100.0,
+    "percentComplete": 100,
+    "statusAgeDays": 7
+   },
+   "d": {
+    "status": "red",
+    "reasons": [
+     "deadline",
+     "stale"
+    ],
+    "finishVarianceDays": 0.0,
+    "statusAgeDays": 28,
+    "lateTasks": 0,
+    "nextMilestone": {
+     "id": "M",
+     "name": "Entrega",
+     "finish": "2027-01-15T17:00",
+     "finishVarianceDays": 0.0
+    }
+   },
+   "n": {
+    "status": "amber",
+    "reasons": [
+     "noBaseline",
+     "late",
+     "noStatus"
+    ],
+    "lateTasks": 1,
+    "percentComplete": 0
+   }
+  }
+ }
+}
