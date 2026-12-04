@@ -140,7 +140,7 @@ pub(crate) fn keep_last_known(file: &str, doc: &Value, out: &Value, today: i64) 
 }
 
 /// Path of `to` relative to the folder `from`, with `..` if needed; absolute if they share no root.
-fn relative_to(from: &Path, to: &Path) -> String {
+pub(crate) fn relative_to(from: &Path, to: &Path) -> String {
     let abs = |p: &Path| std::path::absolute(p).unwrap_or_else(|_| p.to_path_buf());
     let (from, to) = (abs(from), abs(to));
     let a: Vec<Component> = from.components().collect();

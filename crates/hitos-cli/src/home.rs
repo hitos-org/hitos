@@ -627,6 +627,34 @@ fn move_side(from: &Path, to: &Path) {
     let _ = std::fs::remove_file(side(from, ".lock"));
 }
 
+/// After a plan's file is renamed, the portfolios (`subprojects`) and plans (`references`) in the same folder that
+/// pointed to the old file point to the new one, so they keep showing it. Plans open in the editor are left alone.
+fn relink(dir: &Path, from: &Path, to: &Path, busy: &dyn Fn(&Path) -> bool) {
+    let norm = |p: &Path| std::path::absolute(p).unwrap_or_else(|_| p.to_path_buf()).to_string_lossy().to_lowercase();
+    let old = norm(from);
+    let Ok(list) = std::fs::read_dir(dir) else { return };
+    for f in list.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "hitos")) {
+        if f == to || busy(&f) {
+            continue;
+        }
+        let Some(mut doc) = read_doc(&f) else { continue };
+        let at = f.display().to_string();
+        let mut changed = false;
+        for key in ["subprojects", "references"] {
+            for e in doc[key].as_array_mut().into_iter().flatten() {
+                let Some(s) = e["source"].as_str() else { continue };
+                if norm(&crate::cmd_multi::source_path(&at, s)) == old {
+                    e["source"] = json!(crate::cmd_portfolio::relative_to(f.parent().unwrap_or(dir), to));
+                    changed = true;
+                }
+            }
+        }
+        if changed {
+            let _ = write_plan(&f, &doc);
+        }
+    }
+}
+
 /// Rename, duplicate, delete (to the trash), recover and templates. An open plan is not renamed or deleted.
 fn file_op(dir: &Path, body: &Value, open: &BTreeMap<PathBuf, (Child, u16)>, l: Lang) -> Result<(), String> {
     let file = body["file"].as_str().and_then(plan_name).ok_or_else(|| tr_in(l, &msg!("cli.serve.unauthorized")))?.to_string();
@@ -655,6 +683,7 @@ fn file_op(dir: &Path, body: &Value, open: &BTreeMap<PathBuf, (Child, u16)>, l: 
             if hitos_core::edit::slug(name) != file.trim_end_matches(".hitos") {
                 std::fs::rename(&p, dir.join(&new)).map_err(|e| e.to_string())?;
                 move_side(&p, &dir.join(&new));
+                relink(dir, &p, &dir.join(&new), &busy);
             }
             Ok(())
         }
@@ -876,8 +905,17 @@ mod tests {
         assert_eq!(sub_plans(&dir, TRASH), vec![("obra.hitos".to_string(), "Obra".to_string())]);
         op("restore", "obra.hitos", None).unwrap();
         assert!(dir.join("obra.hitos").is_file());
+        // A portfolio and a plan that point to it follow the new file name.
+        let pf = json!({"hitos": "0.1", "project": {"name": "Cartera", "start": "2027-01-04"}, "subprojects": [{"id": "o", "source": "obra.hitos"}]});
+        write_plan(&dir.join("cartera.hitos"), &pf).unwrap();
+        let other = json!({"hitos": "0.1", "project": {"name": "Otra", "start": "2027-01-04"}, "items": [], "links": [], "references": [{"id": "o", "source": "./obra.hitos"}]});
+        write_plan(&dir.join("otra.hitos"), &other).unwrap();
         op("rename", "obra.hitos", Some("Nave Norte")).unwrap();
         assert_eq!(read_doc(&dir.join("nave-norte.hitos")).unwrap()["project"]["name"], "Nave Norte");
+        assert_eq!(read_doc(&dir.join("cartera.hitos")).unwrap()["subprojects"][0]["source"], "nave-norte.hitos");
+        assert_eq!(read_doc(&dir.join("otra.hitos")).unwrap()["references"][0]["source"], "nave-norte.hitos");
+        std::fs::remove_file(dir.join("cartera.hitos")).unwrap();
+        std::fs::remove_file(dir.join("otra.hitos")).unwrap();
         // From a template: copies its tasks.
         let t = json!({"hitos": "0.1", "project": {"start": "2027-01-04"}, "items": [{"id": "T1", "type": "task", "duration": "P2D"}], "links": []});
         write_plan(&dir.join(TEMPLATES).join("base.hitos"), &t).unwrap();

@@ -45,6 +45,8 @@ Each entry says what a user notices, and whether plans saved with an earlier ver
 
 ### Fixes
 - `hitos start <folder>` with a relative folder could not open plans.
+- Renaming a plan on the start screen now also updates the portfolios and plans in the same folder that point to
+  it; before, they lost the plan and showed its old name as not available.
 
 ### Viewer
 - The browser viewer (also the online demo at hitos.org/demo) opens **Microsoft Project XML** files: drag the
