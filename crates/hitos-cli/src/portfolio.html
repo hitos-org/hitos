@@ -271,10 +271,11 @@ $("rows").addEventListener("click",async e=>{const id=e.target.dataset?.save;if(
   catch(err){$("err").hidden=false;$("err").textContent=err.message||T.failed}});
 async function api(path,extra=""){const r=await fetch(path+"?lang="+document.documentElement.lang+extra,{headers:{"x-hitos-token":TOKEN}});const j=await r.json();if(!j.ok)throw new Error(j.error||T.failed);return j}
 async function save(path,type){try{const j=await api(path);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([j.content],{type}));a.download=j.file;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
-  catch(e){$("err").hidden=false;$("err").textContent=e.message||T.failed}}
+  catch(e){$("err").hidden=false;$("err").textContent=e instanceof TypeError?T.gone:(e.message||T.failed)}}
 async function load(){
   try{const j=await api("/api/portfolio",tab==="g"?"&gantt=1":"");last=j;render(j)}
-  catch(e){$("err").hidden=false;$("err").textContent=T.failed+" "+(e.message||"")}
+  // A failed request (not an error answer) means this Hitos window is gone: closed, updated or idle too long.
+  catch(e){$("err").hidden=false;$("err").textContent=e instanceof TypeError?T.gone:T.failed+" "+(e.message||"")}
 }
 if(LIVE){
   $("tools").hidden=false;
