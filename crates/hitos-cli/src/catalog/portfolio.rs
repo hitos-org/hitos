@@ -61,6 +61,7 @@ r#"  hitos portfolio <portfolio.hitos> [--json] [--today JJJJ-MM-TT] [--html ber
     E("cli.pf.g_baseline", "Baseline", "Línea base", "Basisplan"),
     E("cli.pf.g_unavailable", "File not available", "Archivo no disponible", "Datei nicht verfügbar"),
     E("cli.pf.g_hint", "Click a plan to show or hide its tasks. Read-only: change dates in the plan itself (Open plan).", "Haz clic en un plan para mostrar u ocultar sus tareas. Solo lectura: las fechas se cambian en el propio plan (Abrir plan).", "Klicken Sie auf einen Plan, um seine Vorgänge ein- oder auszublenden. Nur lesen: Termine ändern Sie im Plan selbst (Plan öffnen)."),
+    E("cli.pf.delay", "Delay against the baseline", "Retraso frente a la línea base", "Verzug gegenüber dem Basisplan"),
     E("cli.pf.g_expand", "Show or hide tasks", "Mostrar u ocultar tareas", "Vorgänge ein- oder ausblenden"),
     E("cli.pf.baseline", "Baseline finish", "Fin de la línea base", "Ende laut Basisplan"),
     E("cli.pf.today", "Today", "Hoy", "Heute"),

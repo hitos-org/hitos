@@ -396,7 +396,7 @@ fn page(l: Lang, tok: &str, home: &str, data: Option<&Value>) -> String {
         "cli.pf.variance", "cli.pf.mixed", "cli.pf.note_title", "cli.pf.note_ph", "cli.pf.note_save", "cli.pf.note_saved", "cli.pf.note_on",
         "cli.pf.report", "cli.pf.eml", "cli.pf.print", "cli.pf.report_of", "cli.pf.worse_n", "cli.pf.day_ago",
         "cli.pf.tab_overview", "cli.pf.tab_gantt", "cli.pf.g_show", "cli.pf.g_plans", "cli.pf.g_phases", "cli.pf.g_all", "cli.pf.g_critical",
-        "cli.pf.g_progress", "cli.pf.g_baseline", "cli.pf.g_unavailable", "cli.pf.g_hint", "cli.pf.g_expand",
+        "cli.pf.g_progress", "cli.pf.g_baseline", "cli.pf.g_unavailable", "cli.pf.g_hint", "cli.pf.g_expand", "cli.pf.delay",
     ];
     let strings: serde_json::Map<String, Value> = keys.iter().map(|k| (k.trim_start_matches("cli.pf.").to_string(), json!(t(k)))).collect();
     let locale = match l {

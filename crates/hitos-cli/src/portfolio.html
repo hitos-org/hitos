@@ -14,7 +14,7 @@ section{background:var(--panel);border:1px solid var(--line);border-radius:10px;
 .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:600;font-size:14px;background:var(--panel)}
 .dot{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
 .red{--c:var(--red)} .amber{--c:var(--amber)} .green{--c:var(--green)} .unavailable{--c:var(--grey)}
-.dot{background:var(--c)}
+.dot{background:var(--c)} .ico{flex:none;vertical-align:-3px;overflow:visible}
 .tw{overflow-x:auto} table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
@@ -81,6 +81,42 @@ const cols=[["status",""],["project",""],["why",""],["trend",""],["finish",""],[
 if(LIVE)cols.push(["",""]);
 $("head").innerHTML=cols.map(([k,c])=>`<th class="${c}">${k?esc(T["h_"+k]):""}</th>`).join("");
 const label={red:T.red,amber:T.amber,green:T.green,unavailable:T.unavailable};
+// Status icons: each has its own shape and symbol, not only a colour, so they read without telling colours apart.
+function icoSvg(st,x,y,s){
+  const c=`var(--${st==="unavailable"?"grey":st})`,h=s/2,P=(a,b)=>`${(x+a*s).toFixed(2)} ${(y+b*s).toFixed(2)}`,w=(s*.14).toFixed(2);
+  const line=d=>`<path d="${d}" style="fill:none;stroke:#fff;stroke-width:${w};stroke-linecap:round;stroke-linejoin:round"/>`;
+  if(st==="green")return`<circle cx="${x+h}" cy="${y+h}" r="${h}" style="fill:${c}"/>`+line(`M${P(.27,.52)} L${P(.43,.68)} L${P(.74,.34)}`);
+  if(st==="amber")return`<path d="M${P(.5,.02)} L${P(1,.94)} L${P(0,.94)}Z" style="fill:${c};stroke:${c};stroke-width:${w};stroke-linejoin:round"/>`+line(`M${P(.5,.36)} L${P(.5,.6)}`)+`<circle cx="${x+h}" cy="${y+s*.77}" r="${(s*.075).toFixed(2)}" style="fill:#fff"/>`;
+  if(st==="red"){const k=.29;return`<path d="M${P(k,0)} L${P(1-k,0)} L${P(1,k)} L${P(1,1-k)} L${P(1-k,1)} L${P(k,1)} L${P(0,1-k)} L${P(0,k)}Z" style="fill:${c}"/>`+line(`M${P(.33,.33)} L${P(.67,.67)} M${P(.67,.33)} L${P(.33,.67)}`)}
+  return`<circle cx="${x+h}" cy="${y+h}" r="${h}" style="fill:${c}"/>`+line(`M${P(.3,.5)} L${P(.7,.5)}`);
+}
+function ico(st,s=14){return`<svg class="ico" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" role="img" aria-label="${esc(label[st]||"")}"><title>${esc(label[st]||"")}</title>${icoSvg(st,0,0,s)}</svg>`}
+// Diagonal stripes for the delay against the baseline, one per status colour.
+const hatch=pre=>["red","amber","green","unavailable"].map(st=>`<pattern id="${pre}-${st}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--panel)"/><rect width="3" height="6" style="fill:var(--${st==="unavailable"?"grey":st})"/></pattern>`).join("");
+// A plan's bar: solid up to its baseline finish, striped beyond it (the delay); the baseline finish as a dashed line;
+// after the bar, the finish date and the slip.
+function planBar(p,st,x,ms,y,h,pre){
+  const c=`var(--${st==="unavailable"?"grey":st})`,a=x(ms(p.start)),b=Math.max(x(ms(p.finish)),a+2),bf=p.baselineFinish?x(ms(p.baselineFinish)):null;
+  const v=p.finishVarianceDays;
+  const tip=esc(`${p.name}: ${dt(p.start)} – ${dt(p.finish)}`+(p.baselineFinish?` · ${T.baseline}: ${dt(p.baselineFinish)}`:"")+(v?` (${signed(v)} ${T.days})`:""));
+  let g="";const yb=y+(h-14)/2;
+  if(bf!=null&&bf>a&&bf<b-1){
+    g+=`<rect x="${a}" y="${yb}" width="${bf-a}" height="14" rx="3" style="fill:${c};opacity:.9"><title>${tip}</title></rect>`;
+    g+=`<rect x="${bf}" y="${yb}" width="${b-bf}" height="14" style="fill:url(#${pre}-${st});stroke:${c};stroke-width:1.5"><title>${tip}</title></rect>`;
+  }else g+=`<rect x="${a}" y="${yb}" width="${b-a}" height="14" rx="3" style="fill:${c};opacity:.9"><title>${tip}</title></rect>`;
+  if(bf!=null)g+=`<line x1="${bf}" x2="${bf}" y1="${y+2}" y2="${y+h-2}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 2"><title>${esc(T.baseline)} ${esc(dt(p.baselineFinish))}</title></line>`;
+  const end=Math.max(b,bf??0)+12;
+  g+=`<text x="${end}" y="${yb+11}" style="font-size:11px;fill:var(--ink)">${esc(dt(p.finish))}${v?`<tspan style="fill:${v>0?c:"var(--green)"};font-weight:600"> · ${esc(signed(v))} ${esc(T.days)}</tspan>`:""}</text>`;
+  return g;
+}
+// Legend swatches drawn exactly like the chart.
+const sw=(inner,defs="")=>`<svg width="24" height="14" viewBox="0 0 24 14" style="vertical-align:-3px;margin-right:4px"><defs>${defs}</defs>${inner}</svg>`;
+function legend(extra=""){
+  return`<span>${sw(`<line x1="12" x2="12" y1="0" y2="14" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 2"/>`)}${esc(T.baseline)}</span>`+
+    `<span>${sw(`<rect x="1" y="3" width="22" height="8" style="fill:url(#lg-red);stroke:var(--red);stroke-width:1.5"/>`,hatch("lg"))}${esc(T.delay)}</span>`+
+    `<span>${sw(`<line x1="12" x2="12" y1="0" y2="14" stroke="var(--accent)" stroke-width="2"/>`)}${esc(T.today)}</span>`+extra+
+    `<span>${["green","amber","red","unavailable"].map(k=>ico(k,12)+" "+esc(label[k])).join(" &nbsp; ")}</span>`;
+}
 function slipCell(p){const x=p.finishVarianceDays;if(x==null)return"—";const c=x>0?(p.status==="red"&&p.reasons.some(r=>r.code==="slip"&&r.level==="red")?"bad":"warn"):"ok";return`<span class="${c}">${esc(signed(x))} ${esc(T.days)}</span>`}
 function costCell(p){if(p.cost==null)return"—";let s=esc(money(p.cost,p.currency));if(p.costVariance!=null&&p.baselineCost){const pct=p.costVariance/p.baselineCost*100;s+=`<br><span class="${pct>0?(p.reasons.some(r=>r.code==="cost"&&r.level==="red")?"bad":"warn"):"ok"}">${esc(signed(Math.round(pct)||0))} %</span>`}return s}
 function nextCell(p){const m=p.nextMilestone;if(!m)return"—";const v=m.finishVarianceDays;return`${esc(m.name)}<br><span class="meta" style="white-space:nowrap">${esc(dt(m.finish))}</span>${v?` <span style="white-space:nowrap" class="${v>0?"warn":"ok"}">${esc(signed(v))} ${esc(T.days)}</span>`:""}`}
@@ -94,7 +130,7 @@ function render(d){
   $("err").hidden=true;
   document.title=(d.name||"")+" · Hitos";$("title").textContent=d.name||"";
   const s=d.summary;
-  let pills=["red","amber","green","unavailable"].filter(k=>k!=="unavailable"||s[k]).map(k=>`<span class="pill ${k}"><span class="dot"></span>${s[k]} ${esc(label[k])}</span>`).join("");
+  let pills=["red","amber","green","unavailable"].filter(k=>k!=="unavailable"||s[k]).map(k=>`<span class="pill ${k}">${ico(k)}${s[k]} ${esc(label[k])}</span>`).join("");
   if(s.worse)pills+=`<span class="pill"><span class="bad">▲</span> ${esc(fill(T.worse_n,{n:s.worse}))}</span>`;
   $("pills").innerHTML=pills;
   $("sub").textContent=LIVE?(s.finish?T.finish_all+" "+dt(s.finish)+" · ":"")+T.refreshed+" "+new Date().toLocaleTimeString(LOCALE,{hour:"2-digit",minute:"2-digit"})
@@ -104,7 +140,7 @@ function render(d){
   else $("rows").innerHTML=P.map(p=>{
     const r=p.reasons||[],first=r[0]||{},rest=r.length-1;
     const det=open.has(p.id)?details(p):"";
-    return`<tr class="row ${p.status}" data-id="${esc(p.id)}"><td><span class="dot" title="${esc(label[p.status])}"></span></td>
+    return`<tr class="row ${p.status}" data-id="${esc(p.id)}"><td>${ico(p.status,16)}</td>
 <td><div class="name">${esc(p.name)}</div><div class="meta">${esc(p.file||"")}${p.owner?" · "+esc(T.owner)+" "+esc(p.owner):""}</div>${p.note?`<div class="notep" title="${esc(p.note)}">✎ ${esc(p.note)}</div>`:""}</td>
 <td class="why">${esc(first.message||"")}${rest>0?` <span class="more">+${rest}</span>`:""}</td><td>${trendCell(p)}</td>
 <td style="white-space:nowrap">${esc(dt(p.finish))}${p.finishVarianceDays!=null?"<br>"+slipCell(p):""}</td><td class="num">${p.percentComplete!=null?esc(p.percentComplete)+" %":"—"}</td>
@@ -138,7 +174,7 @@ function gantt(d){
   if(!all.length){$("gantt").innerHTML=`<p class="meta">${esc(T.empty)}</p>`;$("g-legend").innerHTML="";return}
   let lo=Math.min(...all),hi=Math.max(...all);const tdy=ms(d.today);if(tdy){lo=Math.min(lo,tdy);hi=Math.max(hi,tdy)}
   const pad=(hi-lo)*0.01+864e5;lo-=pad;hi+=pad;
-  const W=1200,L=300,R=12,top=24,PH=30,IH=22,span=hi-lo,x=t=>L+(t-lo)/span*(W-L-R);
+  const W=1200,L=300,R=150,top=24,PH=32,IH=22,span=hi-lo,x=t=>L+(t-lo)/span*(W-L-R);
   let y=top;const ys=rows.map(r=>{const v=y;y+=r.plan?PH:IH;return v});const H=y+6;
   let g="";
   const months=[];const m0=new Date(lo);m0.setDate(1);m0.setHours(0,0,0,0);while(m0.getTime()<=hi){if(m0.getTime()>=lo)months.push(m0.getTime());m0.setMonth(m0.getMonth()+1)}
@@ -149,11 +185,10 @@ function gantt(d){
   rows.forEach((r,i)=>{const y0=ys[i];
     if(r.plan){const p=r.plan,st=status[p.id]?.st||"unavailable",open=(depth>0)!==flip.has(p.id);
       g+=`<rect x="0" y="${y0}" width="${W}" height="${PH}" style="fill:var(--line);opacity:.35"/>`;
-      g+=`<g class="pl" data-plan="${esc(p.id)}"><title>${esc(T.g_expand)}</title><rect x="0" y="${y0}" width="${L-6}" height="${PH}" style="fill:transparent"/><text x="4" y="${y0+19}" style="fill:var(--ink);font-size:13px;font-weight:600">${p.unavailable?"":open?"▾":"▸"} ${esc(cut(p.name,36))}</text></g>`;
+      g+=`<g class="pl" data-plan="${esc(p.id)}"><title>${esc(T.g_expand)}</title><rect x="0" y="${y0}" width="${L-6}" height="${PH}" style="fill:transparent"/><text x="4" y="${y0+20}" style="fill:var(--ink);font-size:13px;font-weight:600">${p.unavailable?"":open?"▾":"▸"}</text>${icoSvg(st,18,y0+9,14)}<text x="38" y="${y0+20}" style="fill:var(--ink);font-size:13px;font-weight:600">${esc(cut(p.name,34))}</text></g>`;
       if(p.unavailable){g+=`<text x="${L}" y="${y0+19}" style="font-size:12px">${esc(T.g_unavailable)}</text>`;return}
-      const a=x(ms(p.start)),b=Math.max(x(ms(p.finish)),a+2);
-      g+=`<rect class="${st}" x="${a}" y="${y0+8}" width="${b-a}" height="14" rx="3" style="fill:var(--c);opacity:.85"><title>${esc(p.name)}: ${esc(dt(p.start))} – ${esc(dt(p.finish))}</title></rect>`;
-      if(p.baselineFinish){const bx=x(ms(p.baselineFinish));g+=`<line x1="${bx}" x2="${bx}" y1="${y0+3}" y2="${y0+PH-3}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 2"><title>${esc(T.baseline)} ${esc(dt(p.baselineFinish))}</title></line>`}
+      const pr=(d.projects||[]).find(q=>q.id===p.id)||{};
+      g+=planBar({...p,finishVarianceDays:pr.finishVarianceDays},st,x,ms,y0,PH,"gh");
       return}
     const it=r.it,ind=8+it.level*14,a=x(ms(it.start)),b=Math.max(x(ms(it.finish)),a+1);
     const tip=`${it.name}: ${dt(it.start)} – ${dt(it.finish)}`+(it.finishVarianceDays?` (${signed(it.finishVarianceDays)} ${T.days})`:"")+(it.critical?` · ${T.g_critical}`:"");
@@ -165,8 +200,8 @@ function gantt(d){
     if(it.percentComplete>0)g+=`<rect x="${a}" y="${y0+8}" width="${(b-a)*it.percentComplete/100}" height="5" style="fill:var(--accent)"/>`;
   });
   if(tdy)g+=`<line x1="${x(tdy)}" x2="${x(tdy)}" y1="${top-8}" y2="${H}" stroke="var(--accent)" stroke-width="2"/>`;
-  $("gantt").innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(T.tab_gantt)}">${g}</svg>`;
-  $("g-legend").innerHTML=`<span style="color:var(--accent)">▬ ${esc(T.g_progress)}</span><span style="color:var(--red)">▭ ${esc(T.g_critical)}</span><span>▁ ${esc(T.g_baseline)}</span><span>┆ ${esc(T.baseline)}</span><span style="color:var(--accent)">│ ${esc(T.today)}</span>`;
+  $("gantt").innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(T.tab_gantt)}"><defs>${hatch("gh")}</defs>${g}</svg>`;
+  $("g-legend").innerHTML=`<span>${sw(`<rect x="1" y="3" width="22" height="8" rx="2" style="fill:var(--bar)"/><rect x="1" y="5" width="12" height="4" style="fill:var(--accent)"/>`)}${esc(T.g_progress)}</span><span>${sw(`<rect x="1" y="3" width="22" height="8" rx="2" style="fill:var(--bar);stroke:var(--red);stroke-width:1.5"/>`)}${esc(T.g_critical)}</span><span>${sw(`<rect x="1" y="6" width="22" height="3" style="fill:var(--grey)"/>`)}${esc(T.g_baseline)}</span>`+legend();
 }
 $("gantt").addEventListener("click",e=>{const g=e.target.closest("[data-plan]");if(!g)return;const id=g.dataset.plan;flip.has(id)?flip.delete(id):flip.add(id);if(last)gantt(last)});
 function details(p){
@@ -197,7 +232,7 @@ function milestones(d){
   $("ms").innerHTML=`<table><thead><tr><th></th><th>${esc(T.ms_date)}</th><th>${esc(T.ms_plan)}</th><th>${esc(T.ms_name)}</th><th>${esc(T.ms_state)}</th><th>${esc(T.ms_who)}</th></tr></thead><tbody>${M.map(m=>{
     const v=m.finishVarianceDays;let st=v==null?"—":v?`<span class="${m.status==="red"?"bad":v>0?"warn":"ok"}">${esc(signed(v))} ${esc(T.days)}</span>`:`<span class="ok">0 ${esc(T.days)}</span>`;
     if(m.missesDeadline)st+=`<br><span class="bad">${esc(fill(T.ms_deadline,{date:dt(m.deadline)}))}</span>`;
-    return`<tr class="${m.status}"><td><span class="dot"></span></td><td>${esc(dt(m.finish))}</td><td>${esc(m.projectName)}</td><td>${esc(m.name)}</td><td>${st}</td><td>${esc(m.responsible||"—")}</td></tr>`}).join("")}</tbody></table>`;
+    return`<tr class="${m.status}"><td>${ico(m.status)}</td><td>${esc(dt(m.finish))}</td><td>${esc(m.projectName)}</td><td>${esc(m.name)}</td><td>${st}</td><td>${esc(m.responsible||"—")}</td></tr>`}).join("")}</tbody></table>`;
 }
 function overloads(d){
   const O=d.overloads||[];
@@ -210,19 +245,18 @@ function timeline(P,today){
   if(!rows.length){$("tl").innerHTML="";$("tl-legend").innerHTML="";return}
   let lo=Math.min(...rows.map(p=>ms(p.start))),hi=Math.max(...rows.map(p=>Math.max(ms(p.finish),ms(p.baselineFinish)||0)));
   const tdy=ms(today);if(tdy){lo=Math.min(lo,tdy);hi=Math.max(hi,tdy)}
-  const W=1000,L=220,R=16,H=30,top=22,span=Math.max(hi-lo,864e5),x=t=>L+(t-lo)/span*(W-L-R);
+  const W=1000,L=220,R=150,H=34,top=22,span=Math.max(hi-lo,864e5),x=t=>L+(t-lo)/span*(W-L-R);
   const months=[];const d=new Date(lo);d.setDate(1);d.setHours(0,0,0,0);while(d.getTime()<=hi){if(d.getTime()>=lo)months.push(d.getTime());d.setMonth(d.getMonth()+1)}
   const step=Math.max(1,Math.ceil(months.length/12));
   let g=months.filter((_,i)=>i%step===0).map(t=>`<line x1="${x(t)}" x2="${x(t)}" y1="${top-4}" y2="${top+rows.length*H}" stroke="var(--line)"/><text x="${x(t)+3}" y="12">${esc(new Date(t).toLocaleDateString(LOCALE,{month:"short",year:"numeric"}))}</text>`).join("");
-  rows.forEach((p,i)=>{const y=top+i*H,a=x(ms(p.start)),b=Math.max(x(ms(p.finish)),a+2);
-    g+=`<text x="0" y="${y+18}" style="fill:var(--ink);font-size:12px">${esc(p.name.length>30?p.name.slice(0,29)+"…":p.name)}</text>`;
-    g+=`<rect class="${p.status}" x="${a}" y="${y+8}" width="${b-a}" height="14" rx="3" style="fill:var(--c);opacity:.85"><title>${esc(p.name)}: ${esc(dt(p.start))} – ${esc(dt(p.finish))}</title></rect>`;
-    if(p.baselineFinish){const bx=x(ms(p.baselineFinish));g+=`<line x1="${bx}" x2="${bx}" y1="${y+4}" y2="${y+26}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 2"><title>${esc(T.baseline)} ${esc(dt(p.baselineFinish))}</title></line>`}
-    if(p.nextMilestone){const mx=x(ms(p.nextMilestone.finish));g+=`<path d="M${mx} ${y+9} l6 6 l-6 6 l-6 -6z" style="fill:var(--panel);stroke:var(--ink)"><title>${esc(p.nextMilestone.name)} ${esc(dt(p.nextMilestone.finish))}</title></path>`}
+  rows.forEach((p,i)=>{const y=top+i*H;
+    g+=icoSvg(p.status,0,y+10,14)+`<text x="20" y="${y+21}" style="fill:var(--ink);font-size:12px">${esc(p.name.length>28?p.name.slice(0,27)+"…":p.name)}</text>`;
+    g+=planBar(p,p.status,x,ms,y+2,30,"tl");
+    if(p.nextMilestone){const mx=x(ms(p.nextMilestone.finish));g+=`<path d="M${mx} ${y+10} l6 7 l-6 7 l-6 -7z" style="fill:var(--panel);stroke:var(--ink);stroke-width:1.5"><title>${esc(p.nextMilestone.name)} ${esc(dt(p.nextMilestone.finish))}</title></path>`}
   });
   if(tdy){g+=`<line x1="${x(tdy)}" x2="${x(tdy)}" y1="${top-6}" y2="${top+rows.length*H}" stroke="var(--accent)" stroke-width="2"/>`}
-  $("tl").innerHTML=`<svg viewBox="0 0 ${W} ${top+rows.length*H+6}" width="100%" role="img" aria-label="${esc(T.timeline)}">${g}</svg>`;
-  $("tl-legend").innerHTML=`<span>┆ ${esc(T.baseline)}</span><span style="color:var(--accent)">│ ${esc(T.today)}</span><span>◇ ${esc(T.h_next)}</span>`;
+  $("tl").innerHTML=`<svg viewBox="0 0 ${W} ${top+rows.length*H+6}" width="100%" role="img" aria-label="${esc(T.timeline)}"><defs>${hatch("tl")}</defs>${g}</svg>`;
+  $("tl-legend").innerHTML=legend(`<span>${sw(`<path d="M12 1 l6 6 l-6 6 l-6 -6z" style="fill:var(--panel);stroke:var(--ink);stroke-width:1.5"/>`)}${esc(T.h_next)}</span>`);
 }
 function deps(P){
   const list=P.flatMap(p=>(p.dependencyRisks||[]).map(r=>({p,r})));
