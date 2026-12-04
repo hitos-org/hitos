@@ -668,3 +668,65 @@ pub fn eml(out: &Value, name: &str, report_html: &str, report_file: &str, lang: 
     o.push_str(&format!("--{boundary}--\r\n"));
     o
 }
+
+/// The items of every plan with their calculated dates, for the portfolio's combined Gantt chart. Nothing is
+/// calculated here that the plan's own calculation does not give: dates, baseline, critical, progress.
+/// One entry per member, in the order given: `{id, name, start?, finish?, baselineFinish?, items}` or, for a plan
+/// that cannot be read or calculated, `{id, name, unavailable: true}`.
+pub fn gantt(program: &Value, members: &[Member]) -> Value {
+    let subs: Vec<&Value> = program["subprojects"].as_array().into_iter().flatten().collect();
+    let mut out = vec![];
+    for m in members {
+        let entry = subs.iter().find(|s| s["id"] == m.id.as_str()).copied().unwrap_or(&Value::Null);
+        let fallback = entry["lastKnown"]["name"].as_str().or(entry["name"].as_str()).unwrap_or(&m.id).to_string();
+        let calc = m.doc.as_ref().and_then(|d| crate::reference::schedule_with(d, &m.refs, Options::default()).ok().map(|c| (d, c.0)));
+        let Some((doc, calc)) = calc else {
+            out.push(json!({"id": m.id, "name": fallback, "unavailable": true}));
+            continue;
+        };
+        let c = &calc["computed"];
+        let raw: BTreeMap<&str, &Value> = doc["items"].as_array().into_iter().flatten().filter_map(|i| Some((i["id"].as_str()?, i))).collect();
+        let level = |id: &str| {
+            let (mut n, mut cur) = (0, raw.get(id).and_then(|i| i["parent"].as_str()));
+            while let Some(p) = cur.filter(|_| n < 100) {
+                n += 1;
+                cur = raw.get(p).and_then(|i| i["parent"].as_str());
+            }
+            n
+        };
+        let mut items = vec![];
+        let mut start: Option<String> = None;
+        for id in outline_order(doc) {
+            let (Some(it), ci) = (raw.get(id), &c["items"][id]) else { continue };
+            let (Some(s0), Some(f0)) = (ci["start"].as_str(), ci["finish"].as_str()) else { continue };
+            if start.as_deref().is_none_or(|x| s0 < x) {
+                start = Some(s0.to_string());
+            }
+            let done = it["actualFinish"].is_string();
+            let pct = if done { 100 } else { it["percentComplete"].as_i64().unwrap_or(0).clamp(0, 100) };
+            let mut v = json!({"id": id, "name": it["name"].as_str().unwrap_or(id), "type": it["type"].as_str().unwrap_or("task"),
+                               "level": level(id), "start": s0, "finish": f0, "critical": ci["critical"] == true, "percentComplete": pct});
+            for k in ["baselineStart", "baselineFinish", "finishVarianceDays"] {
+                if !ci[k].is_null() {
+                    v[k] = ci[k].clone();
+                }
+            }
+            if it["deadline"].is_string() {
+                v["deadline"] = it["deadline"].clone();
+            }
+            items.push(v);
+        }
+        let name = doc["project"]["name"].as_str().unwrap_or(&fallback);
+        let mut plan = json!({"id": m.id, "name": name, "items": items});
+        if let Some(s0) = start {
+            plan["start"] = json!(s0);
+        }
+        for k in ["finish", "baselineFinish"] {
+            if !c[k].is_null() {
+                plan[k] = c[k].clone();
+            }
+        }
+        out.push(plan);
+    }
+    Value::Array(out)
+}

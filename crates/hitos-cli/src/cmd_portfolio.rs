@@ -12,7 +12,7 @@
 use crate::lang::{lang, tr_in};
 use crate::serve::{host_ok, json_reply, open_browser, requests, respond, token};
 use crate::fail;
-use hitos_core::portfolio::{portfolio, Member};
+use hitos_core::portfolio::{gantt, portfolio, Member};
 use hitos_core::{msg, Lang};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -58,7 +58,8 @@ pub(crate) fn plan_paths(file: &str, doc: &Value) -> BTreeMap<String, PathBuf> {
 }
 
 /// The overview of the portfolio in `file`, calculated now. Also returns the program document as read.
-pub(crate) fn data(file: &str, today: Option<i64>, l: Lang) -> Result<(Value, Value), String> {
+/// With `with_gantt`, also the items of every plan for the combined Gantt chart (`gantt`).
+pub(crate) fn data(file: &str, today: Option<i64>, l: Lang, with_gantt: bool) -> Result<(Value, Value), String> {
     let doc = read_json(Path::new(file)).ok_or_else(|| tr_in(l, &msg!("cli.pf.cannot_read", file = file)))?;
     if !is_portfolio(&doc) {
         return Err(tr_in(l, &msg!("cli.pf.not_portfolio", file = file)));
@@ -81,6 +82,9 @@ pub(crate) fn data(file: &str, today: Option<i64>, l: Lang) -> Result<(Value, Va
         .collect();
     let mut out = portfolio(&doc, &members, today, l);
     out["name"] = doc["project"]["name"].clone();
+    if with_gantt {
+        out["gantt"] = gantt(&doc, &members);
+    }
     for p in out["projects"].as_array_mut().into_iter().flatten() {
         if let Some(f) = p["id"].as_str().and_then(|id| paths.get(id)) {
             p["file"] = json!(f.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
@@ -254,7 +258,8 @@ fn run(args: &[String]) {
         Some(d) => day_of(d).unwrap_or_else(|| usage()),
         None => today(),
     };
-    let (out, doc) = data(file, Some(day), l).unwrap_or_else(|e| fail(3, &e));
+    let report = opt(args, "--html").is_some() || opt(args, "--eml").is_some();
+    let (out, doc) = data(file, Some(day), l, report).unwrap_or_else(|e| fail(3, &e));
     keep_last_known(file, &doc, &out, day);
     let write = |path: &str, text: &str| {
         crate::write_atomic(path, text.to_string()).unwrap_or_else(|e| fail(3, &tx!("cli.err.write", path = path, error = e)));
@@ -328,7 +333,7 @@ pub(crate) fn serve(args: &[String], file: &str) {
         }
         match (req.method.as_str(), path.as_str()) {
             ("GET", "/") => respond(&stream, 200, "text/html; charset=utf-8", page(l, &tok, &home, None).as_bytes()),
-            ("GET", "/api/portfolio") => match data(file, Some(today()), l) {
+            ("GET", "/api/portfolio") => match data(file, Some(today()), l, query("gantt") == Some("1")) {
                 Ok((out, doc)) => {
                     keep_last_known(file, &doc, &out, today());
                     let mut out = out;
@@ -338,7 +343,7 @@ pub(crate) fn serve(args: &[String], file: &str) {
                 Err(e) => json_reply(&stream, 422, json!({"ok": false, "error": e})),
             },
             // The report as one HTML file, or an e-mail draft with it attached; the page saves what comes back.
-            ("GET", "/api/report") | ("GET", "/api/eml") => match data(file, Some(today()), l) {
+            ("GET", "/api/report") | ("GET", "/api/eml") => match data(file, Some(today()), l, true) {
                 Ok((out, _)) => {
                     let html = report_html(&out, l);
                     let name = out["name"].as_str().unwrap_or("");
@@ -390,6 +395,8 @@ fn page(l: Lang, tok: &str, home: &str, data: Option<&Value>) -> String {
         "cli.pf.ov_title", "cli.pf.ov_none", "cli.pf.ov_line", "cli.pf.ov_hint", "cli.pf.totals", "cli.pf.budget", "cli.pf.forecast",
         "cli.pf.variance", "cli.pf.mixed", "cli.pf.note_title", "cli.pf.note_ph", "cli.pf.note_save", "cli.pf.note_saved", "cli.pf.note_on",
         "cli.pf.report", "cli.pf.eml", "cli.pf.print", "cli.pf.report_of", "cli.pf.worse_n", "cli.pf.day_ago",
+        "cli.pf.tab_overview", "cli.pf.tab_gantt", "cli.pf.g_show", "cli.pf.g_plans", "cli.pf.g_phases", "cli.pf.g_all", "cli.pf.g_critical",
+        "cli.pf.g_progress", "cli.pf.g_baseline", "cli.pf.g_unavailable", "cli.pf.g_hint", "cli.pf.g_expand",
     ];
     let strings: serde_json::Map<String, Value> = keys.iter().map(|k| (k.trim_start_matches("cli.pf.").to_string(), json!(t(k)))).collect();
     let locale = match l {

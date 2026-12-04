@@ -37,17 +37,29 @@ svg text{fill:var(--muted);font-size:11px;font-family:inherit}
 .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px}
 .cards{display:grid;gap:10px}
 .card{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;padding:8px 12px}
-@media print{body{background:#fff}.tools,#backp,.noprint{display:none!important}section{break-inside:avoid;border-color:#ccc}tr.row:hover td{background:none}}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tabs button{border:none;border-bottom:3px solid transparent;border-radius:0;color:var(--muted);padding:8px 14px;font-size:14px}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+.gctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:10px}
+.gctl label{display:inline-flex;gap:4px;align-items:center;font-size:13px}
+#gantt{overflow-x:auto} #gantt svg{min-width:900px;display:block}
+#gantt .pl{cursor:pointer}
+@media print{.tabs{display:none}body{background:#fff}.tools,#backp,.noprint{display:none!important}section{break-inside:avoid;border-color:#ccc}tr.row:hover td{background:none}}
 </style></head><body><main>
 <header><div><p class="meta" id="backp" hidden><a class="back" id="back"></a></p><h1 id="title">%%TITLE%%</h1><p class="meta" id="sub"></p></div>
 <div class="right"><div class="pills" id="pills"></div><div class="tools" id="tools" hidden><button id="b-report"></button><button id="b-eml"></button><button id="b-print"></button></div></div></header>
+<nav class="tabs" id="tabs"><button data-tab="ov" class="on" id="t-ov"></button><button data-tab="g" id="t-g"></button></nav>
 <p id="err" role="alert" hidden></p>
+<div id="v-g" hidden><section><div class="gctl"><span class="meta" id="g-show"></span><label><input type="radio" name="gl" value="0"><span id="g-l0"></span></label><label><input type="radio" name="gl" value="1" checked><span id="g-l1"></span></label><label><input type="radio" name="gl" value="9"><span id="g-l9"></span></label></div>
+<div id="gantt"></div><div class="legend meta" id="g-legend"></div><p class="meta" id="g-hint"></p></section></div>
+<div id="v-ov" style="display:grid;gap:16px">
 <section><div class="tw"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div><p class="meta" id="note"></p></section>
 <section id="tot" hidden><h2 id="tot-h"></h2><div id="totals"></div></section>
 <section><h2 id="ms-h"></h2><div class="tw" id="ms"></div></section>
 <section><h2 id="ov-h"></h2><div id="ov"></div></section>
 <section><h2 id="tl-h"></h2><div id="tl"></div><div class="legend meta" id="tl-legend"></div></section>
 <section><h2 id="dep-h"></h2><div id="deps"></div></section>
+</div>
 </main><script>
 "use strict";
 const TOKEN="%%TOKEN%%",HOME=%%HOME%%,LOCALE="%%LOCALE%%",T=%%T%%,DATA=%%DATA%%;
@@ -62,6 +74,8 @@ const fill=(s,o)=>String(s).replace(/\{(\w+)\}/g,(m,k)=>o[k]??m);
 const open=new Set(),drafts={};
 if(LIVE&&HOME){$("backp").hidden=false;$("back").href=HOME;$("back").textContent="← "+T.back}
 $("tl-h").textContent=T.timeline;$("dep-h").textContent=T.deps_title;$("ov-h").textContent=T.ov_title;$("tot-h").textContent=T.totals;
+$("t-ov").textContent=T.tab_overview;$("t-g").textContent=T.tab_gantt;$("g-show").textContent=T.g_show;
+$("g-l0").textContent=T.g_plans;$("g-l1").textContent=T.g_phases;$("g-l9").textContent=T.g_all;$("g-hint").textContent=T.g_hint;
 $("b-report").textContent=T.report;$("b-eml").textContent=T.eml;$("b-print").textContent=T.print;
 const cols=[["status",""],["project",""],["why",""],["trend",""],["finish",""],["progress","num"],["cost","num"],["next",""],["late","num"],["updated",""]];
 if(LIVE)cols.push(["",""]);
@@ -99,7 +113,62 @@ function render(d){
 ${LIVE?`<td>${p.status!=="unavailable"?`<a class="btn" target="_blank" rel="noopener" href="/open?s=${encodeURIComponent(p.id)}&t=${TOKEN}">${esc(T.open)}</a>`:""}</td>`:""}</tr>${det}`}).join("");
   $("note").textContent=LIVE?T.readonly:"";
   totals(s);milestones(d);overloads(d);timeline(P,d.today);deps(P);
+  if(tab==="g")gantt(d);
 }
+let tab="ov",depth=1;const flip=new Set();
+try{const t=localStorage.getItem("hitos.pf.tab");if(t==="g"||t==="ov")tab=t;const g=localStorage.getItem("hitos.pf.depth");if(g!=null&&["0","1","9"].includes(g))depth=+g}catch(e){}
+document.querySelectorAll('input[name=gl]').forEach(r=>{r.checked=+r.value===depth;r.onchange=()=>{depth=+r.value;flip.clear();try{localStorage.setItem("hitos.pf.depth",r.value)}catch(e){}if(last)gantt(last)}});
+function showTab(t){tab=t;try{localStorage.setItem("hitos.pf.tab",t)}catch(e){}
+  $("t-ov").classList.toggle("on",t==="ov");$("t-g").classList.toggle("on",t==="g");
+  $("v-ov").style.display=t==="ov"?"grid":"none";$("v-g").hidden=t!=="g";
+  if(t==="g"){if(last&&last.gantt)gantt(last);else if(LIVE)load()}}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b)showTab(b.dataset.tab)});
+function gantt(d){
+  const G=d.gantt;if(!G){$("gantt").innerHTML="";return}
+  const ms=s=>s?new Date(s.length<=10?s+"T00:00":s).getTime():null;
+  const status={};(d.projects||[]).forEach((p,i)=>status[p.id]={st:p.status,i});
+  const plans=G.slice().sort((a,b)=>(status[a.id]?.i??99)-(status[b.id]?.i??99));
+  const rows=[];
+  for(const p of plans){
+    const open=(depth>0)!==flip.has(p.id);
+    rows.push({plan:p});
+    if(open&&!p.unavailable)for(const it of p.items)if(it.level<depth)rows.push({it,p});
+  }
+  const all=plans.flatMap(p=>p.unavailable?[]:[ms(p.start),ms(p.finish),ms(p.baselineFinish)]).filter(Boolean);
+  if(!all.length){$("gantt").innerHTML=`<p class="meta">${esc(T.empty)}</p>`;$("g-legend").innerHTML="";return}
+  let lo=Math.min(...all),hi=Math.max(...all);const tdy=ms(d.today);if(tdy){lo=Math.min(lo,tdy);hi=Math.max(hi,tdy)}
+  const pad=(hi-lo)*0.01+864e5;lo-=pad;hi+=pad;
+  const W=1200,L=300,R=12,top=24,PH=30,IH=22,span=hi-lo,x=t=>L+(t-lo)/span*(W-L-R);
+  let y=top;const ys=rows.map(r=>{const v=y;y+=r.plan?PH:IH;return v});const H=y+6;
+  let g="";
+  const months=[];const m0=new Date(lo);m0.setDate(1);m0.setHours(0,0,0,0);while(m0.getTime()<=hi){if(m0.getTime()>=lo)months.push(m0.getTime());m0.setMonth(m0.getMonth()+1)}
+  if(span<120*864e5){const w=new Date(lo);w.setHours(0,0,0,0);w.setDate(w.getDate()+((8-w.getDay())%7));for(;w.getTime()<=hi;w.setDate(w.getDate()+7))g+=`<line x1="${x(w.getTime())}" x2="${x(w.getTime())}" y1="${top}" y2="${H}" stroke="var(--line)" stroke-dasharray="2 3"/>`}
+  const step=Math.max(1,Math.ceil(months.length/14));
+  g+=months.filter((_,i)=>i%step===0).map(t=>`<line x1="${x(t)}" x2="${x(t)}" y1="${top-6}" y2="${H}" stroke="var(--line)"/><text x="${x(t)+3}" y="14">${esc(new Date(t).toLocaleDateString(LOCALE,{month:"short",year:"numeric"}))}</text>`).join("");
+  const cut=(s,n)=>s.length>n?s.slice(0,n-1)+"…":s;
+  rows.forEach((r,i)=>{const y0=ys[i];
+    if(r.plan){const p=r.plan,st=status[p.id]?.st||"unavailable",open=(depth>0)!==flip.has(p.id);
+      g+=`<rect x="0" y="${y0}" width="${W}" height="${PH}" style="fill:var(--line);opacity:.35"/>`;
+      g+=`<g class="pl" data-plan="${esc(p.id)}"><title>${esc(T.g_expand)}</title><rect x="0" y="${y0}" width="${L-6}" height="${PH}" style="fill:transparent"/><text x="4" y="${y0+19}" style="fill:var(--ink);font-size:13px;font-weight:600">${p.unavailable?"":open?"▾":"▸"} ${esc(cut(p.name,36))}</text></g>`;
+      if(p.unavailable){g+=`<text x="${L}" y="${y0+19}" style="font-size:12px">${esc(T.g_unavailable)}</text>`;return}
+      const a=x(ms(p.start)),b=Math.max(x(ms(p.finish)),a+2);
+      g+=`<rect class="${st}" x="${a}" y="${y0+8}" width="${b-a}" height="14" rx="3" style="fill:var(--c);opacity:.85"><title>${esc(p.name)}: ${esc(dt(p.start))} – ${esc(dt(p.finish))}</title></rect>`;
+      if(p.baselineFinish){const bx=x(ms(p.baselineFinish));g+=`<line x1="${bx}" x2="${bx}" y1="${y0+3}" y2="${y0+PH-3}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 2"><title>${esc(T.baseline)} ${esc(dt(p.baselineFinish))}</title></line>`}
+      return}
+    const it=r.it,ind=8+it.level*14,a=x(ms(it.start)),b=Math.max(x(ms(it.finish)),a+1);
+    const tip=`${it.name}: ${dt(it.start)} – ${dt(it.finish)}`+(it.finishVarianceDays?` (${signed(it.finishVarianceDays)} ${T.days})`:"")+(it.critical?` · ${T.g_critical}`:"");
+    g+=`<text x="${ind}" y="${y0+15}" style="fill:var(--ink);font-size:12px${it.type==="summary"?";font-weight:600":""}">${esc(cut(it.name,Math.max(8,Math.floor((L-ind-8)/6.6))))}</text>`;
+    if(it.baselineStart&&it.baselineFinish){const ba=x(ms(it.baselineStart)),bb=Math.max(x(ms(it.baselineFinish)),ba+1);g+=`<rect x="${ba}" y="${y0+17}" width="${bb-ba}" height="3" style="fill:var(--grey);opacity:.7"/>`}
+    if(it.type==="milestone"){g+=`<path d="M${b} ${y0+4} l6 6 l-6 6 l-6 -6z" style="fill:${it.critical?"var(--red)":"var(--ink)"}"><title>${esc(tip)}</title></path>`;return}
+    if(it.type==="summary"){g+=`<path d="M${a} ${y0+6} H${b} V${y0+14} l-4 -4 H${a+4} l-4 4z" style="fill:var(--ink)"><title>${esc(tip)}</title></path>`;return}
+    g+=`<rect x="${a}" y="${y0+5}" width="${b-a}" height="11" rx="2" style="fill:var(--bar);${it.critical?"stroke:var(--red);stroke-width:1.5":""}"><title>${esc(tip)}</title></rect>`;
+    if(it.percentComplete>0)g+=`<rect x="${a}" y="${y0+8}" width="${(b-a)*it.percentComplete/100}" height="5" style="fill:var(--accent)"/>`;
+  });
+  if(tdy)g+=`<line x1="${x(tdy)}" x2="${x(tdy)}" y1="${top-8}" y2="${H}" stroke="var(--accent)" stroke-width="2"/>`;
+  $("gantt").innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(T.tab_gantt)}">${g}</svg>`;
+  $("g-legend").innerHTML=`<span style="color:var(--accent)">▬ ${esc(T.g_progress)}</span><span style="color:var(--red)">▭ ${esc(T.g_critical)}</span><span>▁ ${esc(T.g_baseline)}</span><span>┆ ${esc(T.baseline)}</span><span style="color:var(--accent)">│ ${esc(T.today)}</span>`;
+}
+$("gantt").addEventListener("click",e=>{const g=e.target.closest("[data-plan]");if(!g)return;const id=g.dataset.plan;flip.has(id)?flip.delete(id):flip.add(id);if(last)gantt(last)});
 function details(p){
   const r=(p.reasons||[]).map(x=>`<li class="${x.level==="red"?"bad":x.level==="amber"?"warn":""}">${esc(x.message)}</li>`).join("");
   const ch=p.change?`<p>${esc(changeText(p))}</p>`:`<p class="meta">${esc(T.no_history)}</p>`;
@@ -166,11 +235,11 @@ $("rows").addEventListener("click",async e=>{const id=e.target.dataset?.save;if(
   try{const r=await fetch("/api/note",{method:"POST",headers:{"x-hitos-token":TOKEN,"content-type":"application/json"},body:JSON.stringify({id,text:drafts[id]??""})});const j=await r.json();
     if(!j.ok)throw new Error(j.error||T.failed);delete drafts[id];await load();const m=$("ns-"+id);if(m)m.textContent=T.note_saved}
   catch(err){$("err").hidden=false;$("err").textContent=err.message||T.failed}});
-async function api(path){const r=await fetch(path+"?lang="+document.documentElement.lang,{headers:{"x-hitos-token":TOKEN}});const j=await r.json();if(!j.ok)throw new Error(j.error||T.failed);return j}
+async function api(path,extra=""){const r=await fetch(path+"?lang="+document.documentElement.lang+extra,{headers:{"x-hitos-token":TOKEN}});const j=await r.json();if(!j.ok)throw new Error(j.error||T.failed);return j}
 async function save(path,type){try{const j=await api(path);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([j.content],{type}));a.download=j.file;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
   catch(e){$("err").hidden=false;$("err").textContent=e.message||T.failed}}
 async function load(){
-  try{const j=await api("/api/portfolio");last=j;render(j)}
+  try{const j=await api("/api/portfolio",tab==="g"?"&gantt=1":"");last=j;render(j)}
   catch(e){$("err").hidden=false;$("err").textContent=T.failed+" "+(e.message||"")}
 }
 if(LIVE){
@@ -183,4 +252,5 @@ if(LIVE){
   setInterval(()=>{if(!document.hidden&&!(document.activeElement&&document.activeElement.tagName==="TEXTAREA"))load()},15000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 }else render(DATA);
+showTab(tab);
 </script></body></html>

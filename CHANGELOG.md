@@ -26,6 +26,8 @@ Each entry says what a user notices, and whether plans saved with an earlier ver
   (`milestoneDays` changes the 30).
 - **People overloaded across projects:** someone whose work in several plans adds up to more than their capacity,
   when and in which plans. The same person is recognised by e-mail, or else by name.
+- **Combined Gantt** tab: all plans on one time scale with their phases or all their tasks, progress, critical
+  tasks and baseline (read-only).
 - **Manager's note** on each plan, kept in the portfolio file with its date, never in the plan.
 - **Report (HTML)** that opens without Hitos, **e-mail draft** (`.eml`) with the summary and the report attached
   (nothing is sent), and **Print / PDF**.
