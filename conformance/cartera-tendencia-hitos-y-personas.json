@@ -1,0 +1,147 @@
+{
+ "name": "cartera-tendencia-hitos-y-personas",
+ "note": "Hoy vie 01/01/2027; el lunes de esta semana es el lun 28/12/2026, así que la referencia es la entrada más nueva del historial anterior a esa fecha (la del lun 21/12; la del lun 28/12 es de esta semana y no cuenta). Ninguno empieza antes del lun 04/01: no hay atrasadas ni falta de fecha de estado. a (Alfa): A1 5 d del lun 4 al vie 8 17:00 con Ana al 100 %; el hito M1 queda el vie 8 17:00 y su fecha límite es el jue 7 (fin del día): rojo por fecha límite; desvío 0 y costo 1000 como la línea base. Frente al 21/12 (verde, fin mié 6 17:00, costo 900): antes verde, el fin se movió 2 días laborables (jue 7 y vie 8), costo +100: peor. b (Beta): B1 3 d del lun 4 al mié 6 con la misma Ana (mismo correo en mayúsculas, otro nombre) al 50 %; M2 tras B1 el mié 6 17:00; B2 25 d del jue 7 al mié 10/02 y M3 después, fuera de los 30 días (hasta el dom 31/01). Costo 500 frente a 480 de la línea base: +20 = 4,2 % < 10: ámbar. Frente al 21/12 (ámbar, mismo fin, mismo costo): sin cambios. Hitos en 30 días por fecha: M2 de Beta (mié 6, verde, sin responsable) y M1 de Alfa (vie 8, rojo, no llega a su fecha límite, responsable Ana Ruiz por su fase). Ana: lun 4 a mié 6 al 100 % en Alfa y al 50 % en Beta, 150 % con capacidad 100 %: 3 días, del 04/01 al 06/01. Totales en EUR: costo 1000 + 500 = 1500, presupuesto 1000 + 480 = 1480, diferencia +20. Un peor.",
+ "portfolio": {
+  "today": "2027-01-01",
+  "program": {
+   "hitos": "0.1",
+   "project": {
+    "id": "cartera",
+    "name": "Cartera",
+    "start": "2027-01-04"
+   },
+   "subprojects": [
+    {
+     "id": "a",
+     "source": "a.hitos",
+     "history": [
+      {"date": "2026-12-14", "status": "green", "finish": "2027-01-05T17:00", "cost": 800},
+      {"date": "2026-12-21", "status": "green", "finish": "2027-01-06T17:00", "cost": 900},
+      {"date": "2026-12-28", "status": "red", "finish": "2027-01-08T17:00", "cost": 1000}
+     ]
+    },
+    {
+     "id": "b",
+     "source": "b.hitos",
+     "note": "Revisar el presupuesto con compras",
+     "noteDate": "2026-12-30",
+     "history": [
+      {"date": "2026-12-21", "status": "amber", "finish": "2027-02-10T17:00", "cost": 500}
+     ]
+    }
+   ]
+  },
+  "plans": {
+   "a": {
+    "hitos": "0.1",
+    "project": {
+     "id": "a",
+     "name": "Alfa",
+     "start": "2027-01-04",
+     "currency": "EUR",
+     "baseline": "BL0"
+    },
+    "resources": [
+     {"id": "ana", "name": "Ana Ruiz", "email": "ana@ejemplo.org", "type": "work"}
+    ],
+    "items": [
+     {"id": "F", "type": "summary", "name": "Fase", "responsible": "ana"},
+     {"id": "A1", "type": "task", "name": "Montaje", "parent": "F", "duration": "P5D", "fixedCost": 1000},
+     {"id": "M1", "type": "milestone", "name": "Entrega", "parent": "F", "deadline": "2027-01-07"}
+    ],
+    "links": [
+     {"from": "A1", "to": "M1", "type": "FS"}
+    ],
+    "assignments": [
+     {"task": "A1", "resource": "ana", "units": "100%"}
+    ],
+    "baselines": [
+     {
+      "id": "BL0",
+      "name": "Contrato",
+      "items": {
+       "A1": {"start": "2027-01-04T08:00", "finish": "2027-01-08T17:00", "cost": 1000},
+       "M1": {"start": "2027-01-08T17:00", "finish": "2027-01-08T17:00"}
+      }
+     }
+    ]
+   },
+   "b": {
+    "hitos": "0.1",
+    "project": {
+     "id": "b",
+     "name": "Beta",
+     "start": "2027-01-04",
+     "currency": "EUR",
+     "baseline": "BL0"
+    },
+    "resources": [
+     {"id": "ar", "name": "Ana R.", "email": "ANA@ejemplo.org", "type": "work"}
+    ],
+    "items": [
+     {"id": "B1", "type": "task", "name": "Diseño", "duration": "P3D", "fixedCost": 500},
+     {"id": "M2", "type": "milestone", "name": "Diseño aprobado"},
+     {"id": "B2", "type": "task", "name": "Obra", "duration": "P25D"},
+     {"id": "M3", "type": "milestone", "name": "Fin de obra"}
+    ],
+    "links": [
+     {"from": "B1", "to": "M2", "type": "FS"},
+     {"from": "M2", "to": "B2", "type": "FS"},
+     {"from": "B2", "to": "M3", "type": "FS"}
+    ],
+    "assignments": [
+     {"task": "B1", "resource": "ar", "units": "50%"}
+    ],
+    "baselines": [
+     {
+      "id": "BL0",
+      "name": "Contrato",
+      "items": {
+       "B1": {"start": "2027-01-04T08:00", "finish": "2027-01-06T17:00", "cost": 480},
+       "M2": {"start": "2027-01-06T17:00", "finish": "2027-01-06T17:00"},
+       "B2": {"start": "2027-01-07T08:00", "finish": "2027-02-10T17:00"},
+       "M3": {"start": "2027-02-10T17:00", "finish": "2027-02-10T17:00"}
+      }
+     }
+    ]
+   }
+  }
+ },
+ "expect": {
+  "order": ["a", "b"],
+  "summary": {
+   "red": 1,
+   "amber": 1,
+   "green": 0,
+   "unavailable": 0,
+   "worse": 1,
+   "cost": 1500,
+   "budget": 1480,
+   "costVariance": 20,
+   "currency": "EUR"
+  },
+  "projects": {
+   "a": {
+    "status": "red",
+    "reasons": ["deadline"],
+    "finishVarianceDays": 0,
+    "cost": 1000,
+    "change": {"since": "2026-12-21", "status": "green", "finishDays": 2, "cost": 100, "trend": "worse"}
+   },
+   "b": {
+    "status": "amber",
+    "reasons": ["cost"],
+    "note": "Revisar el presupuesto con compras",
+    "noteDate": "2026-12-30",
+    "change": {"since": "2026-12-21", "finishDays": 0, "cost": 0, "trend": "same"}
+   }
+  },
+  "milestones": [
+   {"project": "b", "id": "M2", "name": "Diseño aprobado", "finish": "2027-01-06T17:00", "status": "green", "finishVarianceDays": 0},
+   {"project": "a", "id": "M1", "name": "Entrega", "finish": "2027-01-08T17:00", "status": "red", "finishVarianceDays": 0, "deadline": "2027-01-07", "missesDeadline": true, "responsible": "Ana Ruiz"}
+  ],
+  "overloads": [
+   {"person": "Ana Ruiz", "from": "2027-01-04", "to": "2027-01-06", "days": 3, "peak": 150, "capacity": 100, "plans": [{"id": "a", "resource": "ana"}, {"id": "b", "resource": "ar"}]}
+  ]
+ }
+}

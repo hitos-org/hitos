@@ -39,7 +39,8 @@
           "properties": {
             "redSlipDays": {"type": "number", "minimum": 0, "description": "Finish slip in working days from which a plan is red (10)"},
             "redCostPercent": {"type": "number", "minimum": 0, "description": "Cost over the baseline cost, in percent, from which a plan is red (10)"},
-            "staleDays": {"type": "number", "minimum": 0, "description": "A status date older than this many days marks the plan as not updated (14)"}
+            "staleDays": {"type": "number", "minimum": 0, "description": "A status date older than this many days marks the plan as not updated (14)"},
+            "milestoneDays": {"type": "number", "minimum": 0, "description": "Milestones due within this many days from today are listed (30)"}
           }
         }
       }
@@ -138,7 +139,14 @@
     "subprojects": {
       "description": "Program only: the projects it combines, each in its own file",
       "type": "array",
-      "items": {"type": "object", "required": ["id", "source"], "properties": {"id": {"type": "string"}, "source": {"type": "string"}}}
+      "items": {"type": "object", "required": ["id", "source"], "properties": {
+        "id": {"type": "string"}, "source": {"type": "string"},
+        "note": {"type": "string", "description": "Portfolio: the manager's note on this plan (§7.15); it belongs to the portfolio, not to the plan"},
+        "noteDate": {"type": "string", "description": "Portfolio: when the note was written"},
+        "lastKnown": {"type": "object", "description": "Portfolio: name, start and finish of the plan the last time its file could be read"},
+        "history": {"type": "array", "description": "Portfolio: one snapshot per week, to show what changed since last week (§7.15)",
+          "items": {"type": "object", "required": ["date"], "properties": {"date": {"type": "string"}, "status": {"type": "string"}, "finish": {"type": "string"}, "finishVarianceDays": {"type": "number"}, "cost": {"type": "number"}}}}
+      }}
     },
     "extensions": {"type": "object"},
     "computed": {"type": "object"}

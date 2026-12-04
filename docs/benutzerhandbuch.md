@@ -370,7 +370,16 @@ Ein **Portfolio** zeigt mehrere Pläne nebeneinander, den schlechtesten zuerst, 
 
 **Immer aktuell.** Das Portfolio speichert, wo jeder Plan liegt, keine Kopie. Bei jedem Öffnen und alle paar Sekunden, solange es geöffnet ist, liest es die Pläne so, wie ihre Eigentümer sie zuletzt gespeichert haben. Legen Sie Pläne und Portfolio in einen **freigegebenen Ordner** (ein Netzlaufwerk oder eine auf dem Rechner synchronisierte SharePoint-, OneDrive- oder Teams-Bibliothek): Die Pfade werden relativ zum Portfolio gespeichert und funktionieren daher auf jedem Rechner, auch mit anderem Laufwerksbuchstaben. Lässt sich ein Plan nicht lesen, werden seine letzten bekannten Termine grau angezeigt.
 
-Im Terminal: `hitos portfolio bau.hitos` gibt dieselbe Übersicht aus (`--json` für andere Programme).
+**Was das Portfolio außerdem zeigt:**
+- **Trend:** für jeden Plan, ob er schlechter oder besser als letzte Woche ist (▲ schlechter, ▼ besser, = unverändert): seine frühere Farbe, falls sie sich geändert hat, um wie viele Arbeitstage sich sein Ende verschoben hat und wie sich seine Kosten geändert haben. Das Portfolio speichert eine Momentaufnahme pro Woche in seiner eigenen Datei, daher erscheint der Trend ab der zweiten Woche. Oben steht, wie viele Pläne sich verschlechtert haben.
+- **Alle Pläne:** das Budget (die Kosten laut Basisplan), die erwarteten Kosten und die Differenz, wenn alle Pläne dieselbe Währung verwenden.
+- **Meilensteine der nächsten 30 Tage** aller Pläne, nach Datum, mit ihrer Abweichung gegenüber dem Basisplan, ob sie ihren Stichtag verfehlen, und wer verantwortlich ist (der *Verantwortliche* des Meilensteins oder seiner Phase). Die 30 Tage ändern Sie mit `"milestoneDays"`.
+- **Überlastete Personen über Projekte hinweg:** Wer in mehreren Plänen arbeitet, kann in jedem einzelnen gut eingeplant sein und trotzdem mehr Arbeit haben, als er schaffen kann, wenn man die Pläne zusammennimmt. Das Portfolio addiert die tägliche Last jeder Person ab heute und listet, wer seine Kapazität überschreitet, wann und in welchen Plänen. Dieselbe Person wird an der E-Mail erkannt, sonst am Namen; geben Sie Personen daher in jedem Plan dieselbe E-Mail. Die Ampeln ändert das nicht.
+- **Notiz der Leitung** zu jedem Plan: Zeile anklicken, die vereinbarte Maßnahme oder den nächsten Schritt eintragen und **Notiz speichern**. Sie wird mit Datum in der Portfolio-Datei gespeichert, nie im Plan, und erscheint unter dem Namen des Plans.
+
+**Versenden.** **Bericht (HTML)** speichert das Portfolio als eine Datei, die sich in jedem Browser ohne Hitos öffnet. **E-Mail-Entwurf** speichert eine `.eml` mit der Zusammenfassung als Text und dem Bericht im Anhang: Sie öffnet sich in Outlook oder einem anderen Mailprogramm, um Empfänger hinzuzufügen und zu senden; nichts wird automatisch gesendet. **Drucken / PDF** druckt die Seite oder speichert sie als PDF.
+
+Im Terminal: `hitos portfolio bau.hitos` gibt dieselbe Übersicht aus (`--json` für andere Programme, `--html bericht.html` für den Bericht, `--eml entwurf.eml` für den E-Mail-Entwurf).
 
 ### Andere Projekte in Ihrem sehen (Verweise)
 

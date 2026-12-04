@@ -364,7 +364,16 @@ Una **cartera** muestra varios planes juntos, el peor primero, para que un geren
 
 **Siempre al día.** La cartera guarda dónde está cada plan, no una copia. Cada vez que se abre, y cada pocos segundos mientras está abierta, lee los planes tal como sus dueños los guardaron por última vez. Guarda los planes y la cartera en una **carpeta compartida** (una unidad de red, o una biblioteca de SharePoint, OneDrive o Teams sincronizada en el equipo): las rutas se guardan relativas a la cartera, así que funcionan en cualquier equipo aunque cambie la letra de unidad. Si un plan no se puede leer, se muestran en gris sus últimas fechas conocidas.
 
-En la terminal: `hitos portfolio obras.hitos` muestra el mismo resumen (`--json` para otros programas).
+**Qué más muestra la cartera:**
+- **Tendencia:** para cada plan, si está peor o mejor que la semana pasada (▲ peor, ▼ mejor, = sin cambios): su color anterior si cambió, cuántos días laborables se movió su fin y cuánto cambió su costo. La cartera guarda una foto por semana en su propio archivo, así que la tendencia aparece a partir de la segunda semana. Arriba se ve cuántos planes empeoraron.
+- **Todos los planes:** el presupuesto (los costos de la línea base), el costo previsto y la diferencia, si todos los planes usan la misma moneda.
+- **Hitos de los próximos 30 días** de todos los planes, por fecha, con su desvío frente a la línea base, si no llegan a su fecha límite y quién es el responsable (el *responsable* del hito o de su fase). Los 30 días se cambian con `"milestoneDays"`.
+- **Personas sobrecargadas entre proyectos:** alguien que trabaja en varios planes puede estar bien en cada uno y aun así tener más trabajo del que puede hacer cuando se juntan. La cartera suma la carga diaria de cada persona desde hoy y lista quién supera su capacidad, cuándo y en qué planes. Se reconoce a la misma persona por su correo o, si no tiene, por su nombre, así que pon a cada persona el mismo correo en todos los planes. No cambia los semáforos.
+- **Nota del gerente** en cada plan: haz clic en la fila, escribe la acción acordada o el siguiente paso y pulsa **Guardar nota**. Se guarda en el archivo de la cartera con su fecha, nunca en el plan, y aparece bajo el nombre del plan.
+
+**Enviarla.** **Informe (HTML)** guarda la cartera en un solo archivo que se abre en cualquier navegador sin Hitos. **Borrador de correo** guarda un `.eml` con el resumen en texto y el informe adjunto: se abre en Outlook u otro programa de correo para añadir destinatarios y enviarlo; no se envía nada solo. **Imprimir / PDF** imprime la página o la guarda como PDF.
+
+En la terminal: `hitos portfolio obras.hitos` muestra el mismo resumen (`--json` para otros programas, `--html informe.html` para el informe, `--eml borrador.eml` para el borrador de correo).
 
 ### Ver otros proyectos dentro del tuyo (referencias)
 

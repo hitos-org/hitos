@@ -6,7 +6,8 @@
 //! the browser (`hitos serve` on a program file, opened from the start screen).
 //!
 //! Read-only for the plans: they are read and calculated in memory. The only file written is the portfolio's
-//! own, to keep the last known dates of each plan for when its file cannot be read.
+//! own: the last known dates of each plan (for when its file cannot be read), one snapshot per week (to show
+//! what changed since last week) and the manager's note on each plan.
 
 use crate::lang::{lang, tr_in};
 use crate::serve::{host_ok, json_reply, open_browser, requests, respond, token};
@@ -88,11 +89,19 @@ pub(crate) fn data(file: &str, today: Option<i64>, l: Lang) -> Result<(Value, Va
     Ok((out, doc))
 }
 
-/// Keeps in the portfolio file the dates of each plan that could be read (`lastKnown`), for the day it cannot.
-/// Writes only when something changed.
-pub(crate) fn keep_last_known(file: &str, doc: &Value, out: &Value) {
+/// Snapshots kept per plan: about half a year of weeks.
+const HISTORY: usize = 26;
+
+fn ymd(day: i64) -> String {
+    hitos_core::calendar::format_instant(day * 1440)[..10].to_string()
+}
+
+/// Keeps in the portfolio file the dates of each plan that could be read (`lastKnown`), for the day it cannot,
+/// and the first reading of each week (`history`), to compare with next week. Writes only when something changed.
+pub(crate) fn keep_last_known(file: &str, doc: &Value, out: &Value, today: i64) {
     let mut d = doc.clone();
     let mut changed = false;
+    let monday = today - (hitos_core::calendar::weekday(today) - 1);
     for e in d["subprojects"].as_array_mut().into_iter().flatten() {
         let Some(p) = out["projects"].as_array().into_iter().flatten().find(|p| p["id"] == e["id"]) else { continue };
         if p["status"] == "unavailable" || !p["finish"].is_string() {
@@ -101,6 +110,23 @@ pub(crate) fn keep_last_known(file: &str, doc: &Value, out: &Value) {
         let known = json!({"name": p["name"], "start": p["start"], "finish": p["finish"]});
         if e["lastKnown"] != known {
             e["lastKnown"] = known;
+            changed = true;
+        }
+        let this_week = e["history"].as_array().into_iter().flatten().any(|h| h["date"].as_str().and_then(day_of).is_some_and(|x| x >= monday));
+        if !this_week {
+            let mut snap = json!({"date": ymd(today), "status": p["status"], "finish": p["finish"]});
+            for k in ["finishVarianceDays", "cost"] {
+                if !p[k].is_null() {
+                    snap[k] = p[k].clone();
+                }
+            }
+            if !e["history"].is_array() {
+                e["history"] = json!([]);
+            }
+            let h = e["history"].as_array_mut().unwrap();
+            h.push(snap);
+            let extra = h.len().saturating_sub(HISTORY);
+            h.drain(..extra);
             changed = true;
         }
     }
@@ -170,6 +196,40 @@ fn opt<'a>(args: &'a [String], name: &str) -> Option<&'a String> {
     args.iter().position(|a| a == name).and_then(|i| args.get(i + 1))
 }
 
+/// The manager's note on a plan, kept in the portfolio file with its date; an empty text removes it.
+pub(crate) fn set_note(file: &str, id: &str, text: &str, today: i64, l: Lang) -> Result<(), String> {
+    let mut doc = read_json(Path::new(file)).ok_or_else(|| tr_in(l, &msg!("cli.pf.cannot_read", file = file)))?;
+    let text: String = text.trim().chars().take(2000).collect();
+    let e = doc["subprojects"]
+        .as_array_mut()
+        .into_iter()
+        .flatten()
+        .find(|e| e["id"] == id)
+        .ok_or_else(|| tr_in(l, &msg!("cli.pf.no_such_plan", id = id)))?;
+    let Value::Object(m) = e else { return Err(tr_in(l, &msg!("cli.pf.no_such_plan", id = id))) };
+    if text.is_empty() {
+        m.remove("note");
+        m.remove("noteDate");
+    } else {
+        m.insert("note".into(), json!(text));
+        m.insert("noteDate".into(), json!(ymd(today)));
+    }
+    crate::write_atomic(file, serde_json::to_string_pretty(&doc).unwrap() + "\n").map_err(|e| tr_in(l, &msg!("cli.err.write", path = file, error = e)))
+}
+
+/// File name for a report or draft: the portfolio's name and today's date.
+fn out_name(out: &Value, today: i64, ext: &str) -> String {
+    let name: String = out["name"].as_str().unwrap_or("portfolio").chars().map(|c| if c.is_alphanumeric() || c == '-' || c == '_' { c } else { '-' }).collect();
+    let name = name.trim_matches('-');
+    format!("{}-{}.{ext}", if name.is_empty() { "portfolio" } else { name }, ymd(today))
+}
+
+/// The overview as one HTML file that works without Hitos: the same page with the data inside and nothing to click
+/// that needs the program. To send by e-mail or print to PDF.
+pub(crate) fn report_html(out: &Value, l: Lang) -> String {
+    page(l, "", "", Some(out))
+}
+
 /// `hitos portfolio <portfolio.hitos> [--json] [--hoy YYYY-MM-DD]` and `hitos portfolio new <portfolio.hitos> --nombre N <plan.hitos>…`.
 fn run(args: &[String]) {
     let usage = || -> ! { fail(2, &tx!("cli.usage.portfolio")) };
@@ -195,28 +255,29 @@ fn run(args: &[String]) {
         None => today(),
     };
     let (out, doc) = data(file, Some(day), l).unwrap_or_else(|e| fail(3, &e));
-    keep_last_known(file, &doc, &out);
+    keep_last_known(file, &doc, &out, day);
+    let write = |path: &str, text: &str| {
+        crate::write_atomic(path, text.to_string()).unwrap_or_else(|e| fail(3, &tx!("cli.err.write", path = path, error = e)));
+        println!("{}", tx!("cli.pf.written", file = path));
+    };
+    let mut done = false;
+    if let Some(p) = opt(args, "--html") {
+        write(p, &report_html(&out, l));
+        done = true;
+    }
+    if let Some(p) = opt(args, "--eml") {
+        let name = out["name"].as_str().unwrap_or("");
+        write(p, &hitos_core::portfolio::eml(&out, name, &report_html(&out, l), &out_name(&out, day, "html"), l));
+        done = true;
+    }
+    if done {
+        return;
+    }
     if args.iter().any(|a| a == "--json") {
         println!("{}", serde_json::to_string_pretty(&out).unwrap());
         return;
     }
-    let s = &out["summary"];
-    println!("{}", tx!("cli.pf.title", name = out["name"].as_str().unwrap_or(""), red = s["red"].clone(), amber = s["amber"].clone(), green = s["green"].clone(), unavailable = s["unavailable"].clone()));
-    for p in out["projects"].as_array().into_iter().flatten() {
-        let mark = match p["status"].as_str() {
-            Some("red") => tr_in(l, &msg!("cli.pf.red")),
-            Some("amber") => tr_in(l, &msg!("cli.pf.amber")),
-            Some("green") => tr_in(l, &msg!("cli.pf.green")),
-            _ => tr_in(l, &msg!("cli.pf.unavailable")),
-        };
-        let finish = p["finish"].as_str().map(|f| f.get(..10).unwrap_or(f)).unwrap_or("—");
-        let slip = p["finishVarianceDays"].as_f64().map(|x| format!(" ({}{x} d)", if x > 0.0 { "+" } else { "" })).unwrap_or_default();
-        let pct = p["percentComplete"].as_i64().map(|x| format!(" · {x} %")).unwrap_or_default();
-        println!("{mark:<14} {}  {finish}{slip}{pct}", p["name"].as_str().unwrap_or(""));
-        for r in p["reasons"].as_array().into_iter().flatten().filter(|r| r["code"] != "onTrack") {
-            println!("{:<14}   · {}", "", r["message"].as_str().unwrap_or(""));
-        }
-    }
+    println!("{}", hitos_core::portfolio::text(&out, out["name"].as_str().unwrap_or(""), l));
 }
 
 /// `hitos serve` on a portfolio file: the overview in the browser, refreshed while it is open.
@@ -266,16 +327,37 @@ pub(crate) fn serve(args: &[String], file: &str) {
             }
         }
         match (req.method.as_str(), path.as_str()) {
-            ("GET", "/") => respond(&stream, 200, "text/html; charset=utf-8", page(l, &tok, &home).as_bytes()),
+            ("GET", "/") => respond(&stream, 200, "text/html; charset=utf-8", page(l, &tok, &home, None).as_bytes()),
             ("GET", "/api/portfolio") => match data(file, Some(today()), l) {
                 Ok((out, doc)) => {
-                    keep_last_known(file, &doc, &out);
+                    keep_last_known(file, &doc, &out, today());
                     let mut out = out;
                     out["ok"] = json!(true);
                     json_reply(&stream, 200, out);
                 }
                 Err(e) => json_reply(&stream, 422, json!({"ok": false, "error": e})),
             },
+            // The report as one HTML file, or an e-mail draft with it attached; the page saves what comes back.
+            ("GET", "/api/report") | ("GET", "/api/eml") => match data(file, Some(today()), l) {
+                Ok((out, _)) => {
+                    let html = report_html(&out, l);
+                    let name = out["name"].as_str().unwrap_or("");
+                    let reply = if path == "/api/report" {
+                        json!({"ok": true, "file": out_name(&out, today(), "html"), "content": html})
+                    } else {
+                        json!({"ok": true, "file": out_name(&out, today(), "eml"), "content": hitos_core::portfolio::eml(&out, name, &html, &out_name(&out, today(), "html"), l)})
+                    };
+                    json_reply(&stream, 200, reply);
+                }
+                Err(e) => json_reply(&stream, 422, json!({"ok": false, "error": e})),
+            },
+            ("POST", "/api/note") => {
+                let body: Value = serde_json::from_slice(&req.body).unwrap_or(Value::Null);
+                match set_note(file, body["id"].as_str().unwrap_or(""), body["text"].as_str().unwrap_or(""), today(), l) {
+                    Ok(()) => json_reply(&stream, 200, json!({"ok": true})),
+                    Err(e) => json_reply(&stream, 422, json!({"ok": false, "error": e})),
+                }
+            }
             // A row's link: carries the token in the address because a link sends no headers.
             ("GET", "/open") => {
                 let id = query("s").map(crate::home::pct_decode).unwrap_or_default();
@@ -295,13 +377,19 @@ pub(crate) fn serve(args: &[String], file: &str) {
 }
 
 /// The overview page. It asks the server for the data and draws it; texts come in the page's language.
-fn page(l: Lang, tok: &str, home: &str) -> String {
+/// With `data`, a report: the data goes inside the page and nothing needs the server.
+fn page(l: Lang, tok: &str, home: &str, data: Option<&Value>) -> String {
     let t = |k: &'static str| tr_in(l, &hitos_core::i18n::Msg::new(k));
     let keys = [
         "cli.pf.h_status", "cli.pf.h_project", "cli.pf.h_why", "cli.pf.h_finish", "cli.pf.h_slip", "cli.pf.h_progress", "cli.pf.h_cost", "cli.pf.h_next",
         "cli.pf.h_late", "cli.pf.h_deps", "cli.pf.h_updated", "cli.pf.red", "cli.pf.amber", "cli.pf.green", "cli.pf.unavailable", "cli.pf.finish_all",
         "cli.pf.refreshed", "cli.pf.open", "cli.pf.back", "cli.pf.timeline", "cli.pf.deps_title", "cli.pf.no_deps", "cli.pf.days", "cli.pf.days_ago",
         "cli.pf.baseline", "cli.pf.today", "cli.pf.failed", "cli.pf.late_title", "cli.pf.owner", "cli.pf.readonly", "cli.pf.empty",
+        "cli.pf.h_trend", "cli.pf.worse", "cli.pf.better", "cli.pf.same", "cli.pf.since", "cli.pf.was", "cli.pf.no_history", "cli.pf.ms_title",
+        "cli.pf.ms_none", "cli.pf.ms_date", "cli.pf.ms_plan", "cli.pf.ms_name", "cli.pf.ms_state", "cli.pf.ms_who", "cli.pf.ms_deadline",
+        "cli.pf.ov_title", "cli.pf.ov_none", "cli.pf.ov_line", "cli.pf.ov_hint", "cli.pf.totals", "cli.pf.budget", "cli.pf.forecast",
+        "cli.pf.variance", "cli.pf.mixed", "cli.pf.note_title", "cli.pf.note_ph", "cli.pf.note_save", "cli.pf.note_saved", "cli.pf.note_on",
+        "cli.pf.report", "cli.pf.eml", "cli.pf.print", "cli.pf.report_of", "cli.pf.worse_n", "cli.pf.day_ago",
     ];
     let strings: serde_json::Map<String, Value> = keys.iter().map(|k| (k.trim_start_matches("cli.pf.").to_string(), json!(t(k)))).collect();
     let locale = match l {
@@ -316,6 +404,7 @@ fn page(l: Lang, tok: &str, home: &str) -> String {
         .replace("%%HOME%%", &serde_json::to_string(home).unwrap().replace("</", "<\\/"))
         .replace("%%LOCALE%%", locale)
         .replace("%%T%%", &Value::Object(strings).to_string().replace("</", "<\\/"))
+        .replace("%%DATA%%", &data.map_or("null".to_string(), |d| d.to_string().replace("</", "<\\/")))
 }
 
 const PAGE: &str = include_str!("./portfolio.html");

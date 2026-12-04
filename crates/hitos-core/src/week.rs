@@ -316,7 +316,7 @@ pub fn week(doc: &Value, s: &Schedule, today: Option<i64>, weeks: usize, lang: L
 }
 
 /// Base64 for an encoded e-mail subject (RFC 2047).
-fn base64(bytes: &[u8]) -> String {
+pub(crate) fn base64(bytes: &[u8]) -> String {
     const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut o = String::with_capacity(bytes.len() * 4 / 3 + 4);
     for c in bytes.chunks(3) {
@@ -330,7 +330,7 @@ fn base64(bytes: &[u8]) -> String {
 }
 
 /// Display name without characters that would break an address header.
-fn header_name(s: &str) -> String {
+pub(crate) fn header_name(s: &str) -> String {
     s.chars().filter(|c| !matches!(c, '"' | '<' | '>' | '\r' | '\n' | ',' | ';')).collect::<String>().trim().to_string()
 }
 

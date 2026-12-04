@@ -92,6 +92,7 @@ fn same(a: &Value, b: &Value) -> bool {
     match (a, b) {
         (Value::Number(x), Value::Number(y)) => x.as_f64() == y.as_f64(),
         (Value::Object(x), Value::Object(y)) => y.iter().all(|(k, v)| x.get(k).is_some_and(|w| same(w, v))),
+        (Value::Array(x), Value::Array(y)) => x.len() == y.len() && x.iter().zip(y).all(|(a, b)| same(a, b)),
         _ => a == b,
     }
 }
@@ -117,6 +118,11 @@ fn carteras() {
         if let Some(want) = e["order"].as_array() {
             if order != want.iter().collect::<Vec<_>>() {
                 errors.push(format!("{name}: orden {order:?}, esperado {want:?}"));
+            }
+        }
+        for k in ["milestones", "overloads"] {
+            if !e[k].is_null() && !same(&out[k], &e[k]) {
+                errors.push(format!("{name}: {k} {}, esperado {}", out[k], e[k]));
             }
         }
         if !same(&out["summary"], &e["summary"]) {

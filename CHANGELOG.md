@@ -19,7 +19,17 @@ Each entry says what a user notices, and whether plans saved with an earlier ver
 - Thresholds of the traffic light in the portfolio file (`project.portfolio`: `redSlipDays`, `redCostPercent`,
   `staleDays`; defaults 10 working days, 10 % and 14 days).
   A baseline saved without costs gives "at risk" with a note that the cost overrun cannot be measured.
-- In the terminal: `hitos portfolio <portfolio.hitos>` (`--json`) and `hitos portfolio new`.
+- **Trend** per plan: worse, better or no change since last week (its old colour, how far its finish moved and how
+  much its cost changed). The portfolio keeps one snapshot per week in its own file (`history`).
+- **All plans:** budget, expected cost and difference, when all plans use the same currency.
+- **Milestones in the next 30 days** of all plans, with their slip, missed deadlines and who is responsible
+  (`milestoneDays` changes the 30).
+- **People overloaded across projects:** someone whose work in several plans adds up to more than their capacity,
+  when and in which plans. The same person is recognised by e-mail, or else by name.
+- **Manager's note** on each plan, kept in the portfolio file with its date, never in the plan.
+- **Report (HTML)** that opens without Hitos, **e-mail draft** (`.eml`) with the summary and the report attached
+  (nothing is sent), and **Print / PDF**.
+- In the terminal: `hitos portfolio <portfolio.hitos>` (`--json`, `--html`, `--eml`) and `hitos portfolio new`.
 - A portfolio is a program document (`subprojects`); programs made with `hitos program` open as a portfolio too.
   Plans saved with earlier versions are not affected.
 

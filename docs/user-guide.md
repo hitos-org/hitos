@@ -370,7 +370,16 @@ A **portfolio** shows several plans side by side, worst first, so a manager sees
 
 **Always up to date.** The portfolio stores where each plan is, not a copy. Each time it is opened, and every few seconds while it is open, it reads the plans as their owners last saved them. Keep the plans and the portfolio in a **shared folder** (a network drive, or a SharePoint, OneDrive or Teams library synced to the computer): paths are stored relative to the portfolio, so they work on every computer even if the drive letter differs. If a plan cannot be read, its last known dates are shown in grey.
 
-In the terminal: `hitos portfolio works.hitos` prints the same overview (`--json` for other programs).
+**What else the portfolio shows:**
+- **Trend:** for each plan, whether it is worse or better than last week (▲ worse, ▼ better, = no change): its old colour if it changed, how many working days its finish moved and how much its cost changed. The portfolio keeps one snapshot per week in its own file, so the trend appears from the second week on. The top shows how many plans got worse.
+- **All plans:** the budget (the baseline costs), the expected cost and the difference, when all plans use the same currency.
+- **Milestones in the next 30 days** of all plans, by date, with their slip against the baseline, whether they miss their deadline and who is responsible (the milestone's or its phase's *responsible*). Change the 30 days with `"milestoneDays"`.
+- **People overloaded across projects:** someone who works in several plans may be fine in each one and still have more work than they can do when the plans are put together. The portfolio adds up each person's daily load from today on and lists who goes over their capacity, when and in which plans. The same person is recognised by e-mail, or else by name, so give people the same e-mail in every plan. It does not change the traffic lights.
+- **Manager's note** on each plan: click the row, write the agreed action or next step and **Save note**. It is saved in the portfolio file with its date, never in the plan, and appears under the plan's name.
+
+**Send it.** **Report (HTML)** saves the portfolio as one file that opens in any browser without Hitos. **E-mail draft** saves an `.eml` with the summary as text and the report attached: it opens in Outlook or another mail program to add recipients and send; nothing is sent automatically. **Print / PDF** prints the page or saves it as PDF.
+
+In the terminal: `hitos portfolio works.hitos` prints the same overview (`--json` for other programs, `--html report.html` for the report, `--eml draft.eml` for the e-mail draft).
 
 ### Seeing other projects inside yours (references)
 

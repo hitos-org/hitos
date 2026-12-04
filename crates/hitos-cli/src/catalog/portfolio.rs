@@ -8,11 +8,14 @@ use hitos_core::i18n::E;
 
 pub const T: &[E] = &[
     E("cli.usage.portfolio",
-r#"  hitos portfolio <portfolio.hitos> [--json] [--today YYYY-MM-DD]   (status of all its plans, worst first)
+r#"  hitos portfolio <portfolio.hitos> [--json] [--today YYYY-MM-DD] [--html report.html] [--eml draft.eml]
+        (status of all its plans, worst first; --html: a report that opens without Hitos; --eml: an e-mail draft with it)
   hitos portfolio new <portfolio.hitos> --name text <plan.hitos>…   (a portfolio with these plans)"#,
-r#"  hitos portfolio <cartera.hitos> [--json] [--hoy AAAA-MM-DD]   (estado de todos sus planes, el peor primero)
+r#"  hitos portfolio <cartera.hitos> [--json] [--hoy AAAA-MM-DD] [--html informe.html] [--eml borrador.eml]
+        (estado de todos sus planes, el peor primero; --html: un informe que se abre sin Hitos; --eml: un borrador de correo con él)
   hitos portfolio new <cartera.hitos> --nombre texto <plan.hitos>…   (una cartera con estos planes)"#,
-r#"  hitos portfolio <portfolio.hitos> [--json] [--today JJJJ-MM-TT]   (Status aller Pläne, der schlechteste zuerst)
+r#"  hitos portfolio <portfolio.hitos> [--json] [--today JJJJ-MM-TT] [--html bericht.html] [--eml entwurf.eml]
+        (Status aller Pläne, der schlechteste zuerst; --html: ein Bericht, der sich ohne Hitos öffnet; --eml: ein E-Mail-Entwurf damit)
   hitos portfolio new <portfolio.hitos> --name text <plan.hitos>…   (ein Portfolio mit diesen Plänen)"#),
     E("cli.pf.cannot_read", "Cannot read {file}", "No se puede leer {file}", "{file} kann nicht gelesen werden"),
     E("cli.pf.not_portfolio", "{file} is a plan, not a portfolio", "{file} es un plan, no una cartera", "{file} ist ein Plan, kein Portfolio"),
@@ -46,6 +49,7 @@ r#"  hitos portfolio <portfolio.hitos> [--json] [--today JJJJ-MM-TT]   (Status a
     E("cli.pf.no_deps", "None: no plan waits for a late delivery from another.", "Ninguna: ningún plan espera una entrega atrasada de otro.", "Keine: Kein Plan wartet auf eine verspätete Lieferung eines anderen."),
     E("cli.pf.days", "d", "d", "T"),
     E("cli.pf.days_ago", "{n} days ago", "hace {n} días", "vor {n} Tagen"),
+    E("cli.pf.day_ago", "1 day ago", "hace 1 día", "vor 1 Tag"),
     E("cli.pf.baseline", "Baseline finish", "Fin de la línea base", "Ende laut Basisplan"),
     E("cli.pf.today", "Today", "Hoy", "Heute"),
     E("cli.pf.failed", "The portfolio could not be read.", "No se pudo leer la cartera.", "Das Portfolio konnte nicht gelesen werden."),
@@ -53,6 +57,42 @@ r#"  hitos portfolio <portfolio.hitos> [--json] [--today JJJJ-MM-TT]   (Status a
     E("cli.pf.owner", "owner:", "dueño:", "Eigentümer:"),
     E("cli.pf.readonly", "Read-only overview: the plans are read from their files every few seconds and never changed here. Click a row for the details; \u{201c}Open plan\u{201d} opens it in the editor.", "Vista de solo lectura: los planes se leen de sus archivos cada pocos segundos y aquí nunca se modifican. Haz clic en una fila para ver los detalles; «Abrir plan» lo abre en el editor.", "Nur-Lese-Ansicht: Die Pläne werden alle paar Sekunden aus ihren Dateien gelesen und hier nie geändert. Klicken Sie auf eine Zeile für Details; „Plan öffnen“ öffnet ihn im Editor."),
     E("cli.pf.empty", "This portfolio has no plans.", "Esta cartera no tiene planes.", "Dieses Portfolio enthält keine Pläne."),
+    E("cli.pf.written", "Written: {file}", "Escrito: {file}", "Geschrieben: {file}"),
+    E("cli.pf.no_such_plan", "The portfolio has no plan {id}", "La cartera no tiene el plan {id}", "Das Portfolio enthält keinen Plan {id}"),
+    E("cli.pf.h_trend", "Trend", "Tendencia", "Trend"),
+    E("cli.pf.worse", "Worse", "Peor", "Schlechter"),
+    E("cli.pf.better", "Better", "Mejor", "Besser"),
+    E("cli.pf.same", "No change", "Sin cambios", "Unverändert"),
+    E("cli.pf.since", "Compared with {date}", "Comparado con el {date}", "Verglichen mit {date}"),
+    E("cli.pf.was", "was {status}", "antes {status}", "vorher {status}"),
+    E("cli.pf.no_history", "From next week, here you will see what changed since the week before.", "A partir de la semana que viene verás aquí qué cambió desde la semana anterior.", "Ab nächster Woche sehen Sie hier, was sich seit der Vorwoche geändert hat."),
+    E("cli.pf.ms_title", "Milestones in the next {n} days", "Hitos de los próximos {n} días", "Meilensteine der nächsten {n} Tage"),
+    E("cli.pf.ms_none", "No milestones due in this period.", "Ningún hito vence en este periodo.", "In diesem Zeitraum ist kein Meilenstein fällig."),
+    E("cli.pf.ms_date", "Date", "Fecha", "Datum"),
+    E("cli.pf.ms_plan", "Plan", "Plan", "Plan"),
+    E("cli.pf.ms_name", "Milestone", "Hito", "Meilenstein"),
+    E("cli.pf.ms_state", "Against the baseline", "Frente a la línea base", "Gegenüber dem Basisplan"),
+    E("cli.pf.ms_who", "Responsible", "Responsable", "Verantwortlich"),
+    E("cli.pf.ms_deadline", "misses its deadline ({date})", "no llega a su fecha límite ({date})", "verfehlt den Stichtag ({date})"),
+    E("cli.pf.ov_title", "People overloaded across projects", "Personas sobrecargadas entre proyectos", "Überlastete Personen über Projekte hinweg"),
+    E("cli.pf.ov_none", "Nobody: no person has more work across the plans than their capacity.", "Nadie: ninguna persona tiene más trabajo entre los planes que su capacidad.", "Niemand: Keine Person hat über alle Pläne mehr Arbeit als ihre Kapazität."),
+    E("cli.pf.ov_line", "{days} days between {from} and {to}, up to {peak} % of a capacity of {cap} %", "{days} días entre el {from} y el {to}, hasta un {peak} % con una capacidad del {cap} %", "{days} Tage zwischen {from} und {to}, bis zu {peak} % bei einer Kapazität von {cap} %"),
+    E("cli.pf.ov_hint", "Each plan may look fine on its own; together they ask more of these people than they can give. The same person is recognised by e-mail, or else by name.", "Cada plan puede parecer correcto por separado; juntos piden a estas personas más de lo que pueden dar. Se reconoce a la misma persona por su correo o, si no tiene, por su nombre.", "Jeder Plan kann für sich stimmen; zusammen verlangen sie von diesen Personen mehr, als sie leisten können. Dieselbe Person wird an der E-Mail erkannt, sonst am Namen."),
+    E("cli.pf.totals", "All plans", "Todos los planes", "Alle Pläne"),
+    E("cli.pf.budget", "Budget (baseline)", "Presupuesto (línea base)", "Budget (Basisplan)"),
+    E("cli.pf.forecast", "Expected cost", "Costo previsto", "Erwartete Kosten"),
+    E("cli.pf.variance", "Difference", "Diferencia", "Differenz"),
+    E("cli.pf.mixed", "The plans use different currencies: no total.", "Los planes usan monedas distintas: sin total.", "Die Pläne verwenden verschiedene Währungen: keine Summe."),
+    E("cli.pf.note_title", "Manager's note", "Nota del gerente", "Notiz der Leitung"),
+    E("cli.pf.note_ph", "Agreed action, next step… Saved in the portfolio, not in the plan.", "Acción acordada, próximo paso… Se guarda en la cartera, no en el plan.", "Vereinbarte Maßnahme, nächster Schritt … Wird im Portfolio gespeichert, nicht im Plan."),
+    E("cli.pf.note_save", "Save note", "Guardar nota", "Notiz speichern"),
+    E("cli.pf.note_saved", "Saved", "Guardada", "Gespeichert"),
+    E("cli.pf.note_on", "Note of {date}", "Nota del {date}", "Notiz vom {date}"),
+    E("cli.pf.report", "Report (HTML)", "Informe (HTML)", "Bericht (HTML)"),
+    E("cli.pf.eml", "E-mail draft", "Borrador de correo", "E-Mail-Entwurf"),
+    E("cli.pf.print", "Print / PDF", "Imprimir / PDF", "Drucken / PDF"),
+    E("cli.pf.report_of", "Report of {date}", "Informe del {date}", "Bericht vom {date}"),
+    E("cli.pf.worse_n", "{n} worse than last week", "{n} peor que la semana pasada", "{n} schlechter als letzte Woche"),
     E("cli.home.pf_new", "New portfolio", "Nueva cartera", "Neues Portfolio"),
     E("cli.home.pf_hint", "See the status of several plans at once: what is off track, at risk or on track. The portfolio reads the plans from their files and never changes them. To include plans from a shared folder, choose that folder as your plans folder.", "Mira el estado de varios planes a la vez: qué está desviado, en riesgo o en plazo. La cartera lee los planes de sus archivos y nunca los modifica. Para incluir planes de una carpeta compartida, elige esa carpeta como carpeta de planes.", "Sehen Sie den Status mehrerer Pläne auf einmal: was kritisch, gefährdet oder im Plan ist. Das Portfolio liest die Pläne aus ihren Dateien und ändert sie nie. Um Pläne aus einem freigegebenen Ordner aufzunehmen, wählen Sie diesen Ordner als Planordner."),
     E("cli.home.pf_name", "Portfolio name", "Nombre de la cartera", "Name des Portfolios"),
