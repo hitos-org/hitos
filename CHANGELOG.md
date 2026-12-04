@@ -18,6 +18,7 @@ Each entry says what a user notices, and whether plans saved with an earlier ver
   every few seconds while it is open; keep plans and portfolio in a shared folder so everyone sees the latest.
 - Thresholds of the traffic light in the portfolio file (`project.portfolio`: `redSlipDays`, `redCostPercent`,
   `staleDays`; defaults 10 working days, 10 % and 14 days).
+  A baseline saved without costs gives "at risk" with a note that the cost overrun cannot be measured.
 - In the terminal: `hitos portfolio <portfolio.hitos>` (`--json`) and `hitos portfolio new`.
 - A portfolio is a program document (`subprojects`); programs made with `hitos program` open as a portfolio too.
   Plans saved with earlier versions are not affected.

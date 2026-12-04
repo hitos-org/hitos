@@ -1,6 +1,6 @@
 {
  "name": "cartera-costo-plazo-y-actualizacion",
- "note": "Hoy lun 01/02/2027. c: Montaje terminado con costo fijo 1100 frente a 1000 de la línea base: +100 = 10 % del costo de la línea base, al menos 10: rojo; fechas como la línea base (desvío 0); fecha de estado lun 25/01, 7 días. d: Entrega queda el vie 15 17:00 (Obra 10 d desde el lun 4) y su fecha límite es el mié 13: rojo; la fecha de estado es el lun 04/01, 28 días > 14: sin actualizar (ámbar); con referencia lun 4 nada está atrasado (Obra empieza el lun 4 08:00). n: sin línea base (ámbar) y sin fecha de estado con hoy después de su inicio (ámbar); con referencia hoy, Replanteo debía terminar el mié 6 y no está terminada: atrasada. Orden: los dos rojos con desvío 0, por nombre (Coste alto, Fecha límite), luego n.",
+ "note": "Hoy lun 01/02/2027. c: Montaje terminado con costo fijo 1100 frente a 1000 de la línea base: +100 = 10 % del costo de la línea base, al menos 10: rojo; fechas como la línea base (desvío 0); fecha de estado lun 25/01, 7 días. d: Entrega queda el vie 15 17:00 (Obra 10 d desde el lun 4) y su fecha límite es el mié 13: rojo; la fecha de estado es el lun 04/01, 28 días > 14: sin actualizar (ámbar); con referencia lun 4 nada está atrasado (Obra empieza el lun 4 08:00). n: sin línea base (ámbar) y sin fecha de estado con hoy después de su inicio (ámbar); con referencia hoy, Replanteo debía terminar el mié 6 y no está terminada: atrasada. Orden: los dos rojos con desvío 0, por nombre (Coste alto, Fecha límite), luego n. z (Base sin costos): costo fijo 500 frente a 0 en la línea base, que se guardó sin costos: el sobrecosto no se puede medir, baselineNoCost (ámbar), no rojo; fechas como la línea base, fecha de estado del lun 25/01. Entre los ámbar, z (desvío 0) va antes que n, que no tiene línea base.",
  "portfolio": {
   "today": "2027-02-01",
   "program": {
@@ -22,6 +22,10 @@
     {
      "id": "c",
      "source": "c.hitos"
+    },
+    {
+     "id": "z",
+     "source": "z.hitos"
     }
    ]
   },
@@ -125,6 +129,42 @@
      }
     ],
     "links": []
+   },
+   "z": {
+    "hitos": "0.1",
+    "project": {
+     "id": "z",
+     "name": "Base sin costos",
+     "start": "2027-01-04",
+     "statusDate": "2027-01-25",
+     "baseline": "BL0"
+    },
+    "items": [
+     {
+      "id": "A",
+      "type": "task",
+      "name": "Montaje",
+      "duration": "P5D",
+      "fixedCost": 500,
+      "actualStart": "2027-01-04",
+      "actualFinish": "2027-01-08T17:00",
+      "percentComplete": 100
+     }
+    ],
+    "links": [],
+    "baselines": [
+     {
+      "id": "BL0",
+      "name": "Contrato",
+      "items": {
+       "A": {
+        "start": "2027-01-04T08:00",
+        "finish": "2027-01-08T17:00",
+        "cost": 0
+       }
+      }
+     }
+    ]
    }
   }
  },
@@ -132,11 +172,12 @@
   "order": [
    "c",
    "d",
+   "z",
    "n"
   ],
   "summary": {
    "red": 2,
-   "amber": 1,
+   "amber": 2,
    "green": 0,
    "unavailable": 0
   },
@@ -178,6 +219,18 @@
     ],
     "lateTasks": 1,
     "percentComplete": 0
+   },
+   "z": {
+    "status": "amber",
+    "reasons": [
+     "baselineNoCost"
+    ],
+    "finishVarianceDays": 0.0,
+    "cost": 500.0,
+    "baselineCost": 0.0,
+    "costVariance": 500.0,
+    "percentComplete": 100,
+    "statusAgeDays": 7
    }
   }
  }

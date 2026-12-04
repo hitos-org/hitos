@@ -196,11 +196,13 @@ fn member(entry: &Value, m: &Member, today: Option<i64>, opt: PortfolioOptions, 
         None => reasons.push(reason(lang, Light::Amber, "noBaseline", msg!("portfolio.r.no_baseline"))),
     }
     if let (Some(cv), Some(bc)) = (c["costVariance"].as_f64(), c["baselineCost"].as_f64()) {
-        if cv > 0.0 {
-            let pct = if bc > 0.0 { cv / bc * 100.0 } else { f64::INFINITY };
+        if cv > 0.0 && bc > 0.0 {
+            let pct = cv / bc * 100.0;
             let level = if pct >= opt.red_cost_pct { Light::Red } else { Light::Amber };
-            let shown = if pct.is_finite() { format!("{}", pct.round() as i64) } else { "—".into() };
-            reasons.push(reason(lang, level, "cost", msg!("portfolio.r.cost", pct = shown)));
+            reasons.push(reason(lang, level, "cost", msg!("portfolio.r.cost", pct = format!("{}", pct.round() as i64))));
+        } else if cv > 0.0 {
+            // Usually a baseline saved before costs were entered: the overrun cannot be measured.
+            reasons.push(reason(lang, Light::Amber, "baselineNoCost", msg!("portfolio.r.baseline_no_cost")));
         }
     }
     // Deadlines that the computed finish misses (own unfinished items).

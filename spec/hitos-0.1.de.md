@@ -721,7 +721,7 @@ Eine Engine KANN eine Portfolioübersicht eines Programms (§5.1) anbieten; tut 
 - **Kennzahlen** eines lesbaren Plans, berechnet mit seinen Verweisen: `finish`, `baselineFinish`, `finishVarianceDays`, `cost`, `baselineCost`, `costVariance`, `currency`, `spi`, `cpi`, `eac` wie in §4.12 und §7.12; `start`; `percentComplete`, die eigenen Vorgänge des Plans (keine Meilensteine oder Sammelvorgänge) nach Dauer gewichtet, ein abgeschlossener (§7.14) zählt 100, gerundet; `nextMilestone`, der eigene nicht abgeschlossene Meilenstein mit dem frühesten berechneten Ende (bei Gleichstand nach Zeilenreihenfolge), `{id, name, finish, finishVarianceDays?}`; `lateTasks` und `late` (`[{id, name, note}]`), die Elemente, deren Wochenstatus (§7.14, eine Woche, mit `today`) `late` ist, nur wenn der Plan ein Statusdatum hat oder `today` angegeben ist; `dependencyRisks` (`[{code, message}]`), die Diagnosen `HIT-M023`, `HIT-M024`, `HIT-M001` und `HIT-M011` der Berechnung mit Verweisen; `statusDate` und `statusAgeDays` (Tage vom Statusdatum bis `today`).
 - **Gründe**, jeweils `{code, level, message}`:
   - `slip`: `finishVarianceDays > 0`; rot ab `redSlipDays`, sonst gelb. Ohne Basisplan-Ende `noBaseline` (gelb).
-  - `cost`: `costVariance > 0`; rot ab `redCostPercent` von `baselineCost` (oder wenn `baselineCost` 0 ist), sonst gelb.
+  - `cost`: `costVariance > 0`; bei `baselineCost > 0` rot ab `redCostPercent` von `baselineCost`, sonst gelb. Bei `baselineCost` 0 (ein Basisplan ohne Kosten) stattdessen `baselineNoCost` (gelb).
   - `deadline` (rot): ein eigener nicht abgeschlossener Vorgang oder Meilenstein, dessen berechnetes Ende nach seinem `deadline` liegt.
   - `late` (gelb): `lateTasks > 0`.
   - `dependencies` (gelb): `dependencyRisks` ist nicht leer.

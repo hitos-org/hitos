@@ -90,7 +90,7 @@ function timeline(P,today){
   const W=1000,L=220,R=16,H=30,top=22,span=Math.max(hi-lo,864e5),x=t=>L+(t-lo)/span*(W-L-R);
   const months=[];const d=new Date(lo);d.setDate(1);d.setHours(0,0,0,0);while(d.getTime()<=hi){if(d.getTime()>=lo)months.push(d.getTime());d.setMonth(d.getMonth()+1)}
   const step=Math.max(1,Math.ceil(months.length/12));
-  let g=months.filter((_,i)=>i%step===0).map(t=>`<line x1="${x(t)}" x2="${x(t)}" y1="${top-4}" y2="${top+rows.length*H}" stroke="var(--line)"/><text x="${x(t)+3}" y="12">${esc(new Date(t).toLocaleDateString(LOCALE,{month:"short",year:"2-digit"}))}</text>`).join("");
+  let g=months.filter((_,i)=>i%step===0).map(t=>`<line x1="${x(t)}" x2="${x(t)}" y1="${top-4}" y2="${top+rows.length*H}" stroke="var(--line)"/><text x="${x(t)+3}" y="12">${esc(new Date(t).toLocaleDateString(LOCALE,{month:"short",year:"numeric"}))}</text>`).join("");
   rows.forEach((p,i)=>{const y=top+i*H,a=x(ms(p.start)),b=Math.max(x(ms(p.finish)),a+2);
     g+=`<text x="0" y="${y+18}" style="fill:var(--ink);font-size:12px">${esc(p.name.length>30?p.name.slice(0,29)+"…":p.name)}</text>`;
     g+=`<rect class="${p.status}" x="${a}" y="${y+8}" width="${b-a}" height="14" rx="3" style="fill:var(--c);opacity:.85"><title>${esc(p.name)}: ${esc(dt(p.start))} – ${esc(dt(p.finish))}</title></rect>`;

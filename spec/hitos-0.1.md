@@ -721,7 +721,7 @@ An engine MAY offer a portfolio overview of a program (§5.1); one that does MUS
 - **Figures** of a readable plan, calculated with its references: `finish`, `baselineFinish`, `finishVarianceDays`, `cost`, `baselineCost`, `costVariance`, `currency`, `spi`, `cpi`, `eac` as in §4.12 and §7.12; `start`; `percentComplete`, the plan's own tasks (not milestones or summaries) weighted by duration, a finished one (§7.14) counting 100, rounded; `nextMilestone`, the own unfinished milestone with the earliest calculated finish (ties in row order), `{id, name, finish, finishVarianceDays?}`; `lateTasks` and `late` (`[{id, name, note}]`), the items whose weekly status (§7.14, one week, with `today`) is `late`, only when the plan has a status date or `today` is given; `dependencyRisks` (`[{code, message}]`), the diagnostics `HIT-M023`, `HIT-M024`, `HIT-M001` and `HIT-M011` of the calculation with references; `statusDate` and `statusAgeDays` (days from the status date to `today`).
 - **Reasons**, each `{code, level, message}`:
   - `slip`: `finishVarianceDays > 0`; red when it is at least `redSlipDays`, otherwise amber. Without a baseline finish, `noBaseline` (amber).
-  - `cost`: `costVariance > 0`; red when it is at least `redCostPercent` of `baselineCost` (or `baselineCost` is 0), otherwise amber.
+  - `cost`: `costVariance > 0`; with `baselineCost > 0`, red when it is at least `redCostPercent` of `baselineCost`, otherwise amber. With `baselineCost` 0 (a baseline without costs), `baselineNoCost` (amber) instead.
   - `deadline` (red): some own unfinished task or milestone whose calculated finish is after its `deadline`.
   - `late` (amber): `lateTasks > 0`.
   - `dependencies` (amber): `dependencyRisks` is not empty.

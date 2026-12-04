@@ -10,6 +10,7 @@ pub const T: &[E] = &[
     E("portfolio.r.slip", "Finishes {days} working days after the baseline", "Termina {days} días laborables después de la línea base", "Endet {days} Arbeitstage nach dem Basisplan"),
     E("portfolio.r.no_baseline", "No baseline: the slip cannot be measured", "Sin línea base: no se puede medir el desvío", "Kein Basisplan: Die Abweichung lässt sich nicht messen"),
     E("portfolio.r.cost", "Cost {pct} % over the baseline", "Costo un {pct} % por encima de la línea base", "Kosten {pct} % über dem Basisplan"),
+    E("portfolio.r.baseline_no_cost", "The baseline has no costs: the cost overrun cannot be measured", "La línea base no tiene costos: no se puede medir el sobrecosto", "Der Basisplan enthält keine Kosten: Mehrkosten lassen sich nicht messen"),
     E("portfolio.r.deadline", "Misses a deadline: {list}", "No llega a una fecha límite: {list}", "Verfehlt einen Stichtag: {list}"),
     E("portfolio.r.late", "Late tasks: {n}", "Tareas atrasadas: {n}", "Verspätete Vorgänge: {n}"),
     E("portfolio.r.dependencies", "Dependencies on other plans at risk: {n}", "Dependencias de otros planes en riesgo: {n}", "Gefährdete Abhängigkeiten zu anderen Plänen: {n}"),

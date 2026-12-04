@@ -721,7 +721,7 @@ Un motor PUEDE ofrecer un resumen de cartera de un programa (§5.1); si lo ofrec
 - **Cifras** de un plan legible, calculado con sus referencias: `finish`, `baselineFinish`, `finishVarianceDays`, `cost`, `baselineCost`, `costVariance`, `currency`, `spi`, `cpi`, `eac` como en §4.12 y §7.12; `start`; `percentComplete`, las tareas propias del plan (no hitos ni resúmenes) ponderadas por duración, contando 100 una terminada (§7.14), redondeado; `nextMilestone`, el hito propio sin terminar con el fin calculado más temprano (empates por orden de fila), `{id, name, finish, finishVarianceDays?}`; `lateTasks` y `late` (`[{id, name, note}]`), los elementos cuyo estado semanal (§7.14, una semana, con `today`) es `late`, solo si el plan tiene fecha de estado o se da `today`; `dependencyRisks` (`[{code, message}]`), los diagnósticos `HIT-M023`, `HIT-M024`, `HIT-M001` y `HIT-M011` del cálculo con referencias; `statusDate` y `statusAgeDays` (días desde la fecha de estado hasta `today`).
 - **Motivos**, cada uno `{code, level, message}`:
   - `slip`: `finishVarianceDays > 0`; rojo si es al menos `redSlipDays`, si no ámbar. Sin fin de línea base, `noBaseline` (ámbar).
-  - `cost`: `costVariance > 0`; rojo si es al menos `redCostPercent` de `baselineCost` (o `baselineCost` es 0), si no ámbar.
+  - `cost`: `costVariance > 0`; con `baselineCost > 0`, rojo si es al menos `redCostPercent` de `baselineCost`, si no ámbar. Con `baselineCost` 0 (una línea base sin costos), en su lugar `baselineNoCost` (ámbar).
   - `deadline` (rojo): alguna tarea o hito propio sin terminar cuyo fin calculado es posterior a su `deadline`.
   - `late` (ámbar): `lateTasks > 0`.
   - `dependencies` (ámbar): `dependencyRisks` no está vacío.
